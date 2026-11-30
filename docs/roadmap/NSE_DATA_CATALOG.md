@@ -1,7 +1,7 @@
 # NSE Data Catalogue and Import Contract
 
-**Version:** 1.6  
-**Status:** Owner approval recorded for P01-03 through P01-06 (10+1 session structure, next-session target and official NSE report inventory/download procedure), P01-07 (normalized contract-field policy and seven source-data safeguards), P01-09 (full available selected-expiry strike-range analysis), and P01-14 (NIFTY 50 dividend-yield carry input and RBI Treasury Bill auction-yield rate source for European BSM repricing). Actual field definitions, source units and date coverage remain subject to real-file audit in Phase 4; source-age and model-parameter validation remain pending.  
+**Version:** 1.7  
+**Status:** Owner approval recorded for P01-03 through P01-06 (10+1 session structure, next-session target and official NSE report inventory/download procedure), P01-07 (normalized contract-field policy and seven source-data safeguards), P01-09 (full available selected-expiry strike-range analysis), P01-14 (NIFTY 50 dividend-yield carry input and RBI Treasury Bill auction-yield rate source for European BSM repricing), and P01-15 (India VIX expected-move formula candidates and proximity multiplier test grid). Actual field definitions, source units and date coverage remain subject to real-file audit in Phase 4; source-age and model-parameter validation remain pending.  
 **Parent:** [Master Roadmap](MASTER_ROADMAP.md)
 
 ---
@@ -133,6 +133,16 @@ The European BSM premium-repricing residual uses two additional official histori
 - RBI T-Bill yields are a discrete-tenor proxy, not a full daily zero-coupon curve. Report the proxy/interpolation method and its limitations in every relevant diagnostic.
 
 These are manually acquired supporting pricing inputs. They do not change the approved NSE EOD market-data source policy, permit automatic scraping or send any market data to a server.
+
+### 2.6 Approved India VIX expected-move and proximity use (P01-15)
+
+SRC-04 (official India VIX history) supplies the annualized market-wide volatility input for the next-session proximity experiment. Use only the validated analysis-date D value; do not forward-fill or substitute a missing value. The standard volatility-aware run remains blocked when the required India VIX value is missing or invalid.
+
+The owner approved two expected-move comparison formulas:
+- Calendar-day candidate: `S_D × (VIX_D / 100) × sqrt(Δcalendar_days / 365)`, using actual elapsed calendar days from analysis EOD to target-session EOD.
+- Trading-session candidate: `S_D × (VIX_D / 100) × sqrt(N_trading_sessions / 252)`, using actual valid exchange sessions in the forecast horizon.
+
+For each method, compare proximity multipliers `0.50, 0.75, 1.00, 1.25, 1.50` (ten total formula/multiplier combinations). Apply the resulting symmetric proximity band only after full selected-expiry chain discovery, validation and coverage accounting. The expected move is an approximation, not a guaranteed range or probability; no final method/multiplier winner is selected under P01-15. Retain all calculation inputs, boundaries, candidate counts and excluded candidates for audit.
 
 ### 2.5 Supplementary participant-report rule
 

@@ -1,7 +1,7 @@
 # Requirements Traceability Matrix
 
-**Version:** 2.4  
-**Status:** Owner approval recorded for P01-02 (writing-consistent inference only), P01-03 and P01-04 (10 analysis sessions plus one separate baseline), P01-05 (next valid exchange session as fixed-level target), P01-06 (official NSE source inventory and manual download procedure), P01-07 (normalized contract-field policy and source-data safeguards), P01-08 (selected-expiry output isolation and CE/PE calculation separation), P01-09 (full selected-expiry strike-range coverage without ATM/fixed pre-truncation), P01-10 (FSF component set and candidate weights), P01-11 (PPF component set and candidate weights), P01-12 (60:40 FSF/PPF combined-score baseline candidate), P01-13 (comparable-group normalization and strict missing-data policy), and P01-14 (European BSM repricing and official rate/carry source policy); remaining Phase 1 approval pending.  
+**Version:** 2.5  
+**Status:** Owner approval recorded for P01-02 (writing-consistent inference only), P01-03 and P01-04 (10 analysis sessions plus one separate baseline), P01-05 (next valid exchange session as fixed-level target), P01-06 (official NSE source inventory and manual download procedure), P01-07 (normalized contract-field policy and source-data safeguards), P01-08 (selected-expiry output isolation and CE/PE calculation separation), P01-09 (full selected-expiry strike-range coverage without ATM/fixed pre-truncation), P01-10 (FSF component set and candidate weights), P01-11 (PPF component set and candidate weights), P01-12 (60:40 FSF/PPF combined-score baseline candidate), P01-13 (comparable-group normalization and strict missing-data policy), P01-14 (European BSM repricing and official rate/carry source policy), and P01-15 (India VIX expected-move formula candidates and proximity-multiplier test grid); remaining Phase 1 approval pending.  
 **Parent:** [Master Roadmap](MASTER_ROADMAP.md)
 
 This matrix maps each fixed product requirement to its phase checklist, test evidence and report. It is a navigation/traceability aid, not a separate source of requirements. The Master Roadmap and its companion specifications remain authoritative.
@@ -88,7 +88,7 @@ For every checkbox in the Master Roadmap:
 | Requirement ID | Requirement | Phase/checklist | Verification | Output/report |
 |---|---|---|---|---|
 | ZONE-01 | Previous NIFTY close is the proximity reference | P09 | Reference-price test | RPT-08 |
-| ZONE-02 | VIX expected-move scaling is versioned and backtested | P09–P11 | Scaling sensitivity test | RPT-08, RPT-11 |
+| ZONE-02 | Owner-approved P01-15 expected-move candidates use calendar-day `S × (VIX/100) × sqrt(Δcalendar_days/365)` and trading-session `S × (VIX/100) × sqrt(N/252)` scaling; test each with multipliers 0.50/0.75/1.00/1.25/1.50 (ten combinations), with full-chain coverage before proximity filtering and no final winner selected before chronological validation | P01, P09–P11 | Owner approval record; calendar/holiday elapsed-time tests; India VIX missing/stale-date tests; ten-combination reproducible sensitivity tests on identical chronological samples; report coverage/candidate/unavailable-level counts | RPT-08, RPT-11 |
 | ZONE-03 | Zone width obeys the approved maximum | P09 | Wide-cluster rejection test | RPT-08 |
 | ZONE-04 | Only adjacent eligible strikes can be grouped | P09 | Gap/no-bridge test | RPT-08 |
 | ZONE-05 | Supports remain below close and resistances above close | P09 | Boundary tests | RPT-08 |
