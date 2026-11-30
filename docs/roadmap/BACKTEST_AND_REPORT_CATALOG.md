@@ -1,6 +1,6 @@
 # Backtesting, Engine Output and Report Catalogue
 
-**Version:** 1.3  
+**Version:** 1.4  
 **Status:** P01-17 next-session outcome definitions, P01-18 EOD-only operating limits and P01-19 model-evaluation protocol are owner-approved; the complete report catalogue remains subject to P01-20 owner approval.
 **Parent:** [Master Roadmap](MASTER_ROADMAP.md)  
 **Companions:** [Analytical Engine Specification](ANALYTICAL_ENGINE_SPEC.md), [NSE Data Catalogue](NSE_DATA_CATALOG.md)
@@ -93,10 +93,10 @@ Required fields:
 - For each session: F&O Bhavcopy, MII contract file, NIFTY 50 and India VIX file status.
 - Number of validated records for each source.
 - Missing/holiday/special-session explanation.
-- Full-mode/degraded-mode status.
+- Standard-mode availability (`AVAILABLE` or `UNAVAILABLE`) and the affected calculations/features, with each missing/invalid mandatory input and its reason. No degraded mode is permitted under the current approved baseline.
 - Final coverage numerator/denominator.
 
-Acceptance: the report distinguishes a non-trading holiday from a missing report and never counts an unavailable session as valid.
+Acceptance: the report distinguishes a non-trading holiday from a missing report and never counts an unavailable session as valid. If a mandatory input required for a standard calculation is missing or invalid, mark the affected standard analysis/calculation unavailable; do not silently substitute another value, use zero, forward-fill or run a degraded calculation. Any future degraded mode requires separate explicit owner approval, versioned requirements and tests.
 
 ## 5. RPT-03 — Expiry and Contract Coverage Report
 
@@ -105,7 +105,7 @@ Required fields:
 - Auto or manual selection mode.
 - All eligible expiry dates found in source contract data.
 - Reason the automatic expiry was selected.
-- MII contract filename/hash/date and any fallback used.
+- Date-matched historical MII contract filename/hash/date and availability status; list missing historical files and the affected contract/expiry coverage. Do not use a current contract master or another source to replace missing historical MII data unless separately approved by the owner and versioned.
 - Contract count by session.
 - CE count and PE count by session.
 - Full available strike range and number of distinct strikes.
@@ -114,7 +114,7 @@ Required fields:
 - Contract identifier reconciliation.
 - Coverage percentage and all warnings.
 
-Acceptance: expiry selection is reproducible from the dated official source; a weekday guess cannot be the sole basis for selection.
+Acceptance: expiry selection is reproducible from the date-matched official historical source; a weekday guess cannot be the sole basis for selection. Missing historical MII data must be disclosed with its impact on contract coverage; it must not be reconstructed or silently substituted. Any alternate source requires separate explicit owner approval and versioning.
 
 ## 6. RPT-04 — Normalized Data Quality and Reconciliation Report
 
