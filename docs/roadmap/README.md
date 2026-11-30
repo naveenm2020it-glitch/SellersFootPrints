@@ -10,6 +10,7 @@ This folder is the fixed project planning and acceptance baseline for NIFTY Sell
 4. [Backtesting and Report Catalogue](BACKTEST_AND_REPORT_CATALOG.md) — outcome definitions, backtest metrics and every report the app must generate.
 5. [Requirements Traceability Matrix](TRACEABILITY_MATRIX.md) — requirement-to-phase/test/report mapping.
 6. [Phase Closeout Template](PHASE_CLOSEOUT_TEMPLATE.md) — mandatory end-of-phase evidence and approval record.
+7. [Unresolved Assumptions Register](UNRESOLVED_ASSUMPTIONS_REGISTER.md) — deferred decisions, evidence gates, owner resolutions and mandatory phase-start review.
 
 ## Control rule
 
