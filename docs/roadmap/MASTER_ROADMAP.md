@@ -157,8 +157,10 @@ Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until e
 
 ## Phase 1 — Complete requirements, data contract and methodology approval
 
-**Status:** IN_PROGRESS  
+**Status:** COMPLETED  
 **Objective:** Freeze all analytical definitions and acceptance requirements before implementation.
+
+**Completion record — 30 November 2026:** Phase 1 completed after explicit owner approval of the closeout report and merge of [PR #28](https://github.com/naveenm2020it-glitch/SellersFootPrints/pull/28) into `main`. **Merge commit SHA:** `0822121b0e60204768834a9622e4163f50b96768`. **Closeout evidence:** [PHASE-1-CLOSEOUT.md](../phase-reports/PHASE-1-CLOSEOUT.md). P01-01–P01-22 and applicable U-01–U-15 are closed with evidence. U-04 application automated tests and U-05 manual/mobile tests were approved N/A because Phase 1 introduced no application code, UI or build. This completion records requirements and methodology approval only; it does not claim NSE archive verification, model calibration, backtesting or application implementation are complete. Phase 2 remains NOT_STARTED and must pass its own phase-start gate.
 
 **Owner decision recorded — 30 November 2026:** The product is for previous-session official NSE EOD analysis that generates reference support/resistance levels for use during the next eligible session's intraday observation. The owner approved the 10+1 session structure under P01-03 and P01-04: ten analysis observations (selected completed EOD date D plus the nine previous valid NSE F&O/index sessions), and one immediately preceding valid session as a separate baseline for the oldest analysis observation. The baseline is not counted among the ten. If its report/data is missing or invalid, baseline-dependent features for the oldest observation are non-computable; no imputation or forward-fill is allowed. The 22-session (17 + 4 + 1) split is not the routine daily signal window. This approval does not add live intraday data, live seller detection or intraday order-flow claims.
 
@@ -768,5 +770,6 @@ The project cannot be declared complete or ready for use if any of the following
 | 2.1 | 30-Nov-2026 | Recorded owner approval under P01-09 for full available strike-range analysis in the selected expiry, without ATM-only or fixed pre-analysis truncation | Owner approved Option 2; P01-09 completed; Phase 1 remains IN_PROGRESS |
 
 | 2.2 | 30-Nov-2026 | Recorded owner approval under P01-10 of FSF components and 40:30:20:10 candidate weights; retained experimental status pending backtest comparison | Owner approved P01-10; Phase 1 remains IN_PROGRESS |
+| 2.3 | 30-Nov-2026 | Completed Phase 1 after owner approval of U-04/U-05 N/A and overall closeout; merged closeout PR #28 and recorded final merge SHA and closeout evidence | Owner approved; PR #28 merged; Phase 1 COMPLETED |
 
 **End of master roadmap.** All project work must trace back to a phase checklist, analytical requirement, data contract or approved change record in this roadmap pack.
