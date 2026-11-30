@@ -177,9 +177,9 @@ For selected analysis date D, the owner-selected candidate operational window is
 
 For selected analysis date D:
 - Ten analysis observations: D and the nine previous valid NSE F&O/index sessions.
-- One earlier valid session is the separate calculation baseline for first-window change calculations, where available; it is not counted among the ten observations.
-- If the baseline is unavailable or invalid, do not invent or forward-fill it. Mark first-observation change-dependent features non-computable and disclose the coverage/quality limitation.
-- Target session: the next valid NSE trading session after D. Generate fixed reference zones after D's EOD reports are validated, for use during that target session; they are not live intraday signals or live-updating levels.
+- Baseline (P01-04, owner-approved 30-Nov-2026): use the immediately preceding valid NSE F&O/index session before the earliest of the ten analysis observations. It is separate and is not counted among the ten.
+- If the baseline is unavailable or invalid, do not invent or forward-fill it. Mark only the earliest observation's baseline-dependent change features non-computable and disclose the coverage/quality limitation; later consecutive-session changes may still be calculated when their required inputs are valid.
+- Target session (P01-05, owner-approved 30-Nov-2026): the next valid NSE trading session after D. Generate fixed reference zones after D's EOD reports are validated, for use during that target session; they are not live intraday signals or live-updating levels.
 - The ten-session window plus the separate baseline is the daily operational signal input only. Backtesting still requires a materially longer local history and chronological evaluation.
 - Every date in the selected analysis window must have required core reports for a full-coverage run.
 - Report per-source coverage independently. Ten dates in a file list do not mean ten valid sessions unless every required file passes validation.
