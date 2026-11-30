@@ -79,8 +79,8 @@ Each U-ID is evaluated for Phase 1 only. Items requiring a separate owner decisi
 - [x] `U-01` Every phase-specific checkbox has been reviewed.
 - [x] `U-02` Every checked item has verifiable evidence linked or recorded.
 - [x] `U-03` Every failed or incomplete item remains unchecked; no deferred assumption is represented as resolved.
-- [ ] `U-04` Automated-test applicability/waiver requires owner confirmation. The repository data-boundary guardrail workflow passed on PR #5 (run [46367934695](https://github.com/naveenm2020it-glitch/SellersFootPrints/actions/runs/46367934695)); subsequent PRs changed documentation only and no later PR-triggered workflow run was recorded. No application test suite exists or was run because Phase 1 introduced no application code.
-- [ ] `U-05` Manual/mobile-test non-applicability requires owner confirmation. No application UI or mobile build was introduced in this requirements-only phase.
+- [x] `U-04` Application automated-test suite is N/A for Phase 1, owner-approved on 30-Nov-2026: this phase introduced requirements and documentation only, with no application code or application test suite. The repository data-boundary guardrail workflow passed on PR #5 (run [46367934695](https://github.com/naveenm2020it-glitch/SellersFootPrints/actions/runs/46367934695)); later PRs were documentation-only and no later PR-triggered workflow run was recorded.
+- [x] `U-05` Manual/mobile testing is N/A for Phase 1, owner-approved on 30-Nov-2026: no application UI or mobile build was introduced in this requirements-only phase.
 - [x] `U-06` No known release-blocking defect is hidden or omitted; no application release was produced in this phase.
 - [x] `U-07` No unapproved requirement, formula, source, scope or acceptance change was introduced; the requirements PRs contain the owner-approved documentation scope.
 - [x] `U-08` No raw NSE report, user market data or backtest data was included in the reviewed Phase 1 PR changes; the changes are documentation-only.
@@ -98,13 +98,13 @@ Each U-ID is evaluated for Phase 1 only. Items requiring a separate owner decisi
 |---|---|---|---|---|
 | Repository data-boundary guardrail | GitHub Actions workflow on PR #5 | PASS | [Run 46367934695](https://github.com/naveenm2020it-glitch/SellersFootPrints/actions/runs/46367934695) | Workflow job “Check repository data boundaries” completed successfully. |
 | Later Phase 1 documentation PRs | Changed-file review | PASS — documentation-only | [Merged PR sequence](https://github.com/naveenm2020it-glitch/SellersFootPrints/pulls?q=is%3Apr+is%3Amerged+) | No application code, raw market data or synthetic fixture changes in the reviewed PR scopes. No later PR-triggered workflow run was recorded. |
-| Application automated tests | Not applicable — no application code in Phase 1 | NOT RUN | Phase 1 scope and merged PR file lists | Owner confirmation requested under U-04. |
-| Manual/mobile tests | Not applicable — no application UI/build in Phase 1 | NOT RUN | Phase 1 scope and merged PR file lists | Owner confirmation requested under U-05. |
+| Application automated tests | N/A — owner-approved | NOT RUN | Phase 1 scope and merged PR file lists | No application code or app test suite exists in this phase; U-04 approved N/A on 30-Nov-2026. |
+| Manual/mobile tests | N/A — owner-approved | NOT RUN | Phase 1 scope and merged PR file lists | No application UI/build exists in this phase; U-05 approved N/A on 30-Nov-2026. |
 
 - **Automated test total:** One repository guardrail workflow verified; no app test suite exists for this phase.
 - **Passed:** Repository data-boundary guardrail workflow.
 - **Failed:** None observed.
-- **Skipped (with reason):** Application/unit/build tests and manual/mobile tests; Phase 1 is requirements/documentation only. Owner confirmation of N/A is pending.
+- **Skipped (with reason):** Application/unit/build tests and manual/mobile tests; Phase 1 is requirements/documentation only. Owner approved N/A for U-04 and U-05 on 30-Nov-2026.
 - **Manual test device/browser:** Not applicable; no application UI was built.
 - **Build result:** Not applicable; no application build was in Phase 1 scope.
 - **Privacy/network audit result:** Reviewed Phase 1 PR changes were documentation-only; repository data-boundary workflow passed on PR #5. No real NSE files or user market data were included in those PR changes.
@@ -126,8 +126,8 @@ Each U-ID is evaluated for Phase 1 only. Items requiring a separate owner decisi
 
 | ID | Checklist reference | Description | Severity | Owner/action | Blocking? |
 |---|---|---|---|---|---|
-| CLOSE-01 | U-04 | Confirm application automated-test suites are not applicable because Phase 1 contains no application code; record the repository guardrail workflow evidence. | Closeout review | Owner to approve N/A rationale | Yes |
-| CLOSE-02 | U-05 | Confirm manual/mobile testing is not applicable because no application UI/build exists in Phase 1. | Closeout review | Owner to approve N/A rationale | Yes |
+| CLOSE-01 | U-04 | Confirm application automated-test suites are not applicable because Phase 1 contains no application code; record the repository guardrail workflow evidence. | Closeout review | CLOSED — owner approved N/A on 30-Nov-2026 | No |
+| CLOSE-02 | U-05 | Confirm manual/mobile testing is not applicable because no application UI/build exists in Phase 1. | Closeout review | CLOSED — owner approved N/A on 30-Nov-2026 | No |
 | CLOSE-03 | U-13 | Explicitly approve or request changes to this overall Phase 1 closeout report. | Closeout approval | Project owner | Yes |
 | CLOSE-04 | U-15 | After approval, create/merge the closeout PR and record the final status/date/merge SHA in the roadmap. | Closeout record | Project owner and maintainer | Yes |
 
@@ -148,7 +148,7 @@ No application defects are known from this requirements-only phase. UA-03–UA-2
 - [ ] **BLOCKED**
 - [x] **REVIEW_REQUIRED**
 
-**Decision rationale:** All P01-01–P01-22 owner-approval items are complete and the requirements PR sequence is merged into `main`. However, U-04/U-05 non-applicability and the overall Phase 1 closeout have not yet received explicit owner approval. U-15 final roadmap completion record is intentionally pending. Phase 1 must not be marked COMPLETED, and Phase 2 must not begin, until these closeout items are resolved.
+**Decision rationale:** All P01-01–P01-22 owner-approval items are complete and the requirements PR sequence is merged into `main`. However, U-04/U-05 non-applicability has now been owner-approved. The overall Phase 1 closeout under U-13 is still awaiting explicit owner approval. U-15 final roadmap completion record is intentionally pending. Phase 1 must not be marked COMPLETED, and Phase 2 must not begin, until these closeout items are resolved.
 
 ## 10. If completed — roadmap update values
 
@@ -166,7 +166,7 @@ Leave blank until the owner approves the closeout and the closeout PR is merged.
 
 - **Owner decision:** PENDING — APPROVE / REQUEST CHANGES / REJECT
 - **Decision date:** Pending
-- **Comments:** Please confirm U-04 and U-05 N/A because Phase 1 is requirements/documentation-only, then review the closeout decision. No phase completion is claimed until this approval is explicit.
+- **Comments:** Owner approved U-04 and U-05 N/A on 30-Nov-2026. Final overall Phase 1 closeout decision remains pending. No phase completion is claimed until U-13 approval and the closeout PR merge.
 
 ---
 
