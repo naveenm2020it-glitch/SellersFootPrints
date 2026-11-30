@@ -1,6 +1,6 @@
 # Analytical Engine Specification — FSF, PPF and NIFTY Zones
 
-**Version:** 1.5  
+**Version:** 1.7  
 **Status:** Owner approval recorded for P01-02 (writing-consistent inference only; no confirmed seller identity), P01-03 and P01-04 (10 analysis sessions plus one separate baseline), P01-05 (next valid NSE session as fixed-level target), and P01-07 (normalized contract-field policy and source-data safeguards); remaining Phase 1 methodology approval pending.  
 **Parent:** [Master Roadmap](MASTER_ROADMAP.md)  
 **Companion:** [NSE Data Catalogue](NSE_DATA_CATALOG.md)
@@ -300,12 +300,20 @@ Rules:
 - Search the full selected-expiry chain and then rank eligible candidates inside the approved distance range.
 - If India VIX is unavailable, either run an explicitly degraded non-VIX mode with a warning or block the full volatility-aware run according to the owner's Phase 1 decision. Never fabricate VIX.
 
+
+
+**Owner-approved selected-expiry output rule (P01-08, 30 November 2026):** After the user selects an expiry, S1, S2, R1 and R2 must be derived solely from that expiry's validated option contracts and evidence. Data from another expiry must not be pooled, used as a substitute, or used to improve, supplement or alter the selected-expiry levels. This rule is approved together with the side-isolation rule below.
+
+
+
+**Owner-approved calculation separation (P01-08, 30 November 2026):** The owner approved both (a) selected-expiry output isolation: S1/S2/R1/R2 use only the expiry selected by the user, and another expiry's OI/scores/observations cannot supplement or alter those levels; and (b) side isolation: PE contracts are calculated independently and provide support candidates only, while CE contracts are calculated independently and provide resistance candidates only. Do not mix CE and PE OI, volume or scores in their individual calculations. Preserve side-specific calculations and audit trails.
+
 ## 9. Zone construction and level selection
 
 ### 9.1 Candidate eligibility
 
 A candidate strike must:
-- Belong to the selected NIFTY expiry.
+- Belong to the user-selected NIFTY expiry; contracts from other expiries are ineligible for the selected-expiry level calculation.
 - Be a valid CE or PE contract for the analysis date.
 - Have adequate source and contract validation.
 - Meet the approved minimum evidence and liquidity requirements.
@@ -314,7 +322,11 @@ A candidate strike must:
 
 ### 9.2 Strike grouping
 
+- Calculate PE-side candidates independently; PE evidence may produce support candidates only.
+- Calculate CE-side candidates independently; CE evidence may produce resistance candidates only.
+- Do not mix CE and PE OI, volume or scores during their individual calculations; retain separate side-specific diagnostics and provenance.
 - Create candidate clusters separately for PE and CE, within the same expiry.
+- For the selected-expiry output, construct and rank candidates only from the user-selected expiry; do not pool scores or OI from other expiries.
 - Only adjacent listed strikes may be grouped.
 - Do not bridge an invalid, missing, illiquid or below-threshold strike.
 - Initial maximum zone width is no wider than one observed adjacent strike interval. This is a candidate constraint that may be tightened after testing, but cannot be silently widened to force a level.
@@ -325,8 +337,8 @@ A candidate strike must:
 
 ### 9.3 Selection
 
-- Support candidates come from PE writing-consistent/persistent-positioning evidence below the previous close.
-- Resistance candidates come from CE writing-consistent/persistent-positioning evidence above the previous close.
+- Support candidates come only from PE writing-consistent/persistent-positioning evidence below the previous close.
+- Resistance candidates come only from CE writing-consistent/persistent-positioning evidence above the previous close.
 - S1 is the nearest qualifying support zone below close.
 - S2 is the next distinct qualifying support zone below S1.
 - R1 is the nearest qualifying resistance zone above close.
