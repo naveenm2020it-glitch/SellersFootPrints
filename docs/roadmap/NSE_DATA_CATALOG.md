@@ -1,7 +1,7 @@
 # NSE Data Catalogue and Import Contract
 
-**Version:** 1.0  
-**Status:** Proposed baseline; confirm exact headers and units with actual official files during Phase 4  
+**Version:** 1.1  
+**Status:** Owner direction recorded for next-session intraday reference levels and the candidate 10+1 operational window; full Phase 1 data-contract approval pending. Confirm exact headers and units with actual official files during Phase 4.  
 **Parent:** [Master Roadmap](MASTER_ROADMAP.md)
 
 ---
@@ -177,9 +177,10 @@ For selected analysis date D, the owner-selected candidate operational window is
 
 For selected analysis date D:
 - Ten analysis observations: D and the nine previous valid NSE F&O/index sessions.
-- One earlier baseline observation may be used for first-window change calculations.
-- Target session: next valid NSE trading session after D; generated levels are reference zones for that session, not intraday observations.
-- The ten-session window plus the earlier baseline is the operational signal input only. Backtesting still requires a materially longer local history and chronological evaluation.
+- One earlier valid session is the separate calculation baseline for first-window change calculations, where available; it is not counted among the ten observations.
+- If the baseline is unavailable or invalid, do not invent or forward-fill it. Mark first-observation change-dependent features non-computable and disclose the coverage/quality limitation.
+- Target session: the next valid NSE trading session after D. Generate fixed reference zones after D's EOD reports are validated, for use during that target session; they are not live intraday signals or live-updating levels.
+- The ten-session window plus the separate baseline is the daily operational signal input only. Backtesting still requires a materially longer local history and chronological evaluation.
 - Every date in the selected analysis window must have required core reports for a full-coverage run.
 - Report per-source coverage independently. Ten dates in a file list do not mean ten valid sessions unless every required file passes validation.
 
@@ -187,8 +188,8 @@ For selected analysis date D:
 
 For every simulated analysis date D:
 - Use only data at or before D to calculate the prediction.
-- Use ten analysis sessions ending at D plus the necessary earlier calculation baseline.
-- Use next valid session D+1 only for outcome labels.
+- Use ten analysis sessions ending at D plus the separate earlier calculation baseline where available; do not count the baseline as an analysis observation.
+- Use the next valid session after D as the target session for the generated intraday reference levels and only for outcome labels in backtesting. Daily OHLC outcomes remain range-intersection/close-location proxies, not intraday touch-order or rejection evidence.
 - Do not use future contract masters, revised data or next-session information to choose expiry or calculate the prediction.
 - A backtest archive must include enough earlier sessions for the first test date's ten-session window plus baseline and enough later sessions for the target outcomes.
 - Missing report dates are not reconstructed from third-party datasets.
