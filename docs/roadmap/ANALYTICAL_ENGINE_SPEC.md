@@ -9,7 +9,7 @@
 
 ## 1. Purpose and strict interpretation
 
-The engine produces next-session NIFTY support/resistance candidates from official EOD data. It has two independent evidence engines:
+The engine produces NIFTY support/resistance reference zones from official EOD data after the selected session closes, for use during the next eligible session. It has two independent evidence engines. These are prior-EOD-derived reference levels, not live intraday signals or live seller-detection outputs:
 
 - **FSF — Fresh Seller Footprint:** measures fresh option-contract changes that are *consistent with* writing activity.
 - **PPF — Persistent Positioning Footprint:** measures the size and persistence of existing open-interest concentrations.
@@ -33,9 +33,11 @@ The interface, CSV/PDF exports and model cards must use these limitations consis
 ### 2.1 Analysis date and target date
 
 - `analysis_date` is a completed NSE EOD session selected by the user.
-- The target is the next valid NSE trading session after `analysis_date`.
-- The ten-observation analysis window is `analysis_date` plus the previous nine completed exchange sessions.
-- A further earlier session may be used only as the baseline needed to calculate first-window changes. It is not counted among the ten observations.
+- The target is the next valid NSE trading session after `analysis_date`; the resulting zones are intended for use as intraday reference levels during that target session.
+- The candidate ten-observation analysis window is `analysis_date` plus the previous nine completed exchange sessions.
+- A further earlier valid session may be used only as the baseline needed to calculate first-window changes. It is not counted among the ten observations.
+- The previously discussed 22-session (17 + 4 + 1) split is not the routine daily signal window. A change requires an owner-approved, versioned decision.
+- The levels are static EOD-derived references; this specification does not include live intraday data, live OI refresh or live seller detection.
 - For every backtest simulation date D, only data available on or before D may affect the signal. The next valid exchange session is used only for outcome measurement.
 
 ### 2.2 Contract identity
