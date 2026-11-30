@@ -1,6 +1,6 @@
 # Analytical Engine Specification — FSF, PPF and NIFTY Zones
 
-**Version:** 1.7  
+**Version:** 1.8  
 **Status:** Owner approval recorded for P01-02 (writing-consistent inference only; no confirmed seller identity), P01-03 and P01-04 (10 analysis sessions plus one separate baseline), P01-05 (next valid NSE session as fixed-level target), and P01-07 (normalized contract-field policy and source-data safeguards); remaining Phase 1 methodology approval pending.  
 **Parent:** [Master Roadmap](MASTER_ROADMAP.md)  
 **Companion:** [NSE Data Catalogue](NSE_DATA_CATALOG.md)
@@ -310,6 +310,10 @@ Rules:
 
 ## 9. Zone construction and level selection
 
+
+
+**Owner-approved full-chain rule (P01-09, 30 November 2026):** Analyse every valid available strike across the entire strike range in the user-selected expiry before candidate selection. Do not pre-filter discovery to ATM, nearby strikes, a fixed number of strikes or a fixed price-distance band. Assess and report full-chain contract/side coverage first. Any approved evidence, liquidity or proximity filter is applied only after that full-chain assessment; it may exclude a candidate from final zone selection but must not erase it from coverage accounting. Missing or invalid contract observations remain missing/non-computable and are not fabricated or treated as zero.
+
 ### 9.1 Candidate eligibility
 
 A candidate strike must:
@@ -318,7 +322,7 @@ A candidate strike must:
 - Have adequate source and contract validation.
 - Meet the approved minimum evidence and liquidity requirements.
 - Have sufficient FSF/PPF component coverage.
-- Fall within the approved search distance from the previous NIFTY close.
+- Fall within the approved search distance from the previous NIFTY close. This is a post-full-chain candidate-eligibility filter; it must not be used to truncate initial strike discovery, data import or full-chain coverage assessment.
 
 ### 9.2 Strike grouping
 
@@ -419,12 +423,14 @@ All methods must use the same analysis dates, expiry constraints, data coverage 
 - A candidate zone never crosses close.
 - A wide cluster is rejected or split according to the fixed algorithm.
 - A missing/low-score strike gap is never bridged.
+- All valid available selected-expiry strikes are assessed before candidate filtering; ATM-only, fixed-count and pre-analysis distance truncation fail the full-chain coverage requirement.
 - S1/S2 and R1/R2 are ordered correctly.
 - Missing qualified levels remain unavailable.
 - Expiry remains explicit in every candidate and output.
 
 ### Backtest safety tests
 - No observation after analysis date is used for a signal.
+- Full-chain discovery and coverage include all valid available strikes for the selected expiry before any ATM, fixed-count or proximity-based candidate filter; no such pre-filter is allowed.
 - Contract universe is resolved as of the simulated analysis date.
 - Next-session OHLC is used only for outcome labels.
 - Holdout data is not used to adjust model weights or thresholds.
