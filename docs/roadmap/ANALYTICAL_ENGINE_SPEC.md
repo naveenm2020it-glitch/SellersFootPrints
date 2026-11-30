@@ -1,6 +1,6 @@
 # Analytical Engine Specification — FSF, PPF and NIFTY Zones
 
-**Version:** 1.0  
+**Version:** 1.1  
 **Status:** Proposed baseline; owner approval required in Phase 1  
 **Parent:** [Master Roadmap](MASTER_ROADMAP.md)  
 **Companion:** [NSE Data Catalogue](NSE_DATA_CATALOG.md)
@@ -9,7 +9,7 @@
 
 ## 1. Purpose and strict interpretation
 
-The engine produces next-session NIFTY support/resistance candidates from official EOD data. It has two independent evidence engines:
+After the selected completed analysis date D closes, the engine uses official NSE EOD data to produce NIFTY support/resistance candidates for the next valid exchange session D+1. These zones are intended as pre-session reference levels for use during that session. The engine does not consume live/intraday feeds, detect same-session seller activity or refresh levels intraday. It has two independent evidence engines:
 
 - **FSF — Fresh Seller Footprint:** measures fresh option-contract changes that are *consistent with* writing activity.
 - **PPF — Persistent Positioning Footprint:** measures the size and persistence of existing open-interest concentrations.
@@ -35,7 +35,7 @@ The interface, CSV/PDF exports and model cards must use these limitations consis
 - `analysis_date` is a completed NSE EOD session selected by the user.
 - The target is the next valid NSE trading session after `analysis_date`.
 - The ten-observation analysis window is `analysis_date` plus the previous nine completed exchange sessions.
-- A further earlier session may be used only as the baseline needed to calculate first-window changes. It is not counted among the ten observations.
+- Use one earlier completed, validated session as the calculation baseline for first-window OI/premium changes when the required source reports are available. It is not counted among the ten observations; if unavailable, mark affected changes non-computable rather than zero or fabricated.
 - For every backtest simulation date D, only data available on or before D may affect the signal. The next valid exchange session is used only for outcome measurement.
 
 ### 2.2 Contract identity
