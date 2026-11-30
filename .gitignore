@@ -33,6 +33,11 @@ local-data/
 user-data/
 
 # NSE source archives and locally processed market data
+*.csv
+*.xls
+*.xlsx
+!tests/fixtures/synthetic/
+!tests/fixtures/synthetic/**/*.csv
 data/raw/
 data/processed/
 market-data/
