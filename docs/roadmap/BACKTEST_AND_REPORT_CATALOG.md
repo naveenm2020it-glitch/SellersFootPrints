@@ -1,7 +1,7 @@
 # Backtesting, Engine Output and Report Catalogue
 
-**Version:** 1.1  
-**Status:** P01-17 next-session outcome definitions are owner-approved; the complete report catalogue remains subject to P01-20 owner approval.
+**Version:** 1.2  
+**Status:** P01-17 next-session outcome definitions and P01-18 EOD-only operating limits are owner-approved; the complete report catalogue remains subject to P01-20 owner approval.
 **Parent:** [Master Roadmap](MASTER_ROADMAP.md)  
 **Companions:** [Analytical Engine Specification](ANALYTICAL_ENGINE_SPEC.md), [NSE Data Catalogue](NSE_DATA_CATALOG.md)
 
@@ -257,7 +257,7 @@ Let ZL be the zone lower boundary, ZU its upper boundary, and H/L/C the target-s
 
 Gap-through is intentionally separate from ordinary NO_TOUCH because those outcomes describe opposite sides of the predicted zone. Report counts and denominators separately for support gap-through and resistance gap-through.
 
-These are daily EOD outcome labels/proxies, not an intraday touch sequence or proof of rejection, seller defence or trading success. If multiple zones intersect the same daily range, their touch order is UNKNOWN from daily OHLC. The report must never call these outcomes an intraday win rate.
+These are daily EOD outcome labels/proxies, not an intraday touch sequence or proof of rejection, seller defence or trading success. If multiple zones intersect the same daily range, their touch order is UNKNOWN from daily OHLC. The report must never call these outcomes an intraday win rate. State prominently that the evaluated levels were static prior-EOD references, not live monitoring or live intraday signals; the application does not ingest live prices/OI/order flow or issue live touch/rejection alerts.
 
 ## 12. RPT-10 — Backtest Results Report
 
