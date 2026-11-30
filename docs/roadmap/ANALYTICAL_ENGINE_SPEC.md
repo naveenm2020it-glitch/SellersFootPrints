@@ -1,7 +1,7 @@
 # Analytical Engine Specification — FSF, PPF and NIFTY Zones
 
-**Version:** 1.4  
-**Status:** Owner approval recorded for P01-02 (writing-consistent inference only; no confirmed seller identity), P01-03 and P01-04 (10 analysis sessions plus one separate baseline), and P01-05 (next valid NSE session as fixed-level target); remaining Phase 1 methodology approval pending.  
+**Version:** 1.5  
+**Status:** Owner approval recorded for P01-02 (writing-consistent inference only; no confirmed seller identity), P01-03 and P01-04 (10 analysis sessions plus one separate baseline), P01-05 (next valid NSE session as fixed-level target), and P01-07 (normalized contract-field policy and source-data safeguards); remaining Phase 1 methodology approval pending.  
 **Parent:** [Master Roadmap](MASTER_ROADMAP.md)  
 **Companion:** [NSE Data Catalogue](NSE_DATA_CATALOG.md)
 
@@ -47,6 +47,10 @@ The interface, CSV/PDF exports and model cards must use these limitations consis
 
 **Owner-approved target-session rule (P01-05, 30 November 2026):** The target is the first valid NSE exchange session after D, with weekends and exchange holidays skipped. Levels are fixed from D's completed EOD data for the whole target session. No live OI refresh or intraday recalculation is allowed; target-session data is reserved for backtest outcome evaluation only.
 
+
+
+**Owner-approved contract-data safeguards (P01-07, 30 November 2026):** Preserve raw NSE values; independently audit OI, change-in-OI and volume units; use date-specific lot size; keep CE/PE and expiries separate; keep missing values distinct from zero; and never guess a UDiFF/MII contract mapping when source details conflict. Actual field/unit meanings must be established from official documentation and real files before analytical use.
+
 ### 2.2 Contract identity
 
 A contract observation key must be stable and explicit:
@@ -57,13 +61,16 @@ The exact key and instrument-type filters must be confirmed against the official
 
 ### 2.3 Separation rules
 
-- Calculate CE and PE independently.
-- Calculate each expiry independently.
+- Calculate CE and PE independently; do not aggregate or normalize one side using the other side's observations.
+- Calculate each expiry independently; never combine weekly and monthly expiries or carry values across expiries.
 - Do not sum weekly and monthly OI.
 - Do not carry OI across a changed contract identifier without an audited continuity rule.
 - Do not forward-fill missing observations.
-- Do not compare raw volume with OI until their source units and lot-size conventions are validated.
-- Preserve native source values and separately store any normalized unit.
+- Audit OI, change in OI and traded-volume units independently; do not assume they share units or compare them until the applicable definitions are verified.
+- Resolve lot size from the contract metadata applicable to each contract date; never apply today's lot size to historical observations.
+- Preserve original source values, source field names, source units and row provenance separately from any normalized values. Record conversion factors and rule versions where conversions are justified.
+- A missing field, report or contract row remains missing, not zero; an explicitly reported zero remains zero.
+- If UDiFF and MII identifiers or contract attributes conflict, do not guess or force a mapping; flag and exclude the affected record/calculation until reconciled.
 
 ## 3. Required normalized contract observations
 
@@ -82,6 +89,7 @@ For each selected NIFTY option contract and EOD date, the analytical layer requi
 - Lot size from the appropriate contract master.
 - Source filename, source report date, source SHA-256 and row provenance.
 - Source schema version and native units.
+- Original source values, source field names, source units, row provenance and file hashes; any normalized values and conversion rules must be stored separately.
 - Quality flags: zero volume, stale price, missing baseline, newly listed, illiquid, non-convergent IV, reconciliation warning, missing report.
 
 For NIFTY 50, require official daily OHLC and close. For India VIX, require the official daily close and date for the full volatility-aware mode.

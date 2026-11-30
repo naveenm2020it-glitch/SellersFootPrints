@@ -1,10 +1,10 @@
 # SellersFootPrints — Master Roadmap and Phase Acceptance Checklists
 
-**Document version:** 1.7  
+**Document version:** 1.8  
 **Baseline date:** 30 November 2026  
 **Repository:** https://github.com/naveenm2020it-glitch/SellersFootPrints  
 **Default branch:** `main`  
-**Roadmap branch:** `phase/1-p01-06-nse-report-inventory-approval`  
+**Roadmap branch:** `phase/1-p01-07-normalized-contract-unit-approval`  
 **Product:** NIFTY Seller Footprints — EOD-derived next-session intraday reference levels  
 **Status:** Owner-approved controlled baseline — implementation remains gated by phase acceptance and PR review
 
@@ -155,6 +155,10 @@ Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until e
 
 **Owner approval recorded — 30 November 2026 (P01-06):** The owner approved the NSE source inventory and manual download procedure in `NSE_DATA_CATALOG.md`: core inputs are (1) F&O UDiFF Common Bhavcopy Final, (2) date-matched NSE-exclusive F&O-MII contract files where historically available, (3) official NIFTY 50 historical OHLC, (4) official India VIX history for the full volatility-aware mode, and (5) official F&O holiday circulars and special-session notices. Conditional sources are NIFTY 50 dividend-yield history (only if the approved carry model requires it), F&O Daily Settlement Prices and F&O Daily Volatility (diagnostics only after schema/use approval). Participant-wise reports, clearing-member reports, NCL/combined OI reports, market-activity reports and spread-contract files are excluded from routine analysis. Missing files or fields are not reconstructed or substituted; source coverage and historical contract-master availability must be disclosed. This approval does not approve the remaining Phase 1 items or close Phase 1.
 
+
+
+**Owner approval recorded — 30 November 2026 (P01-07):** The owner approved the normalized option-contract field policy and seven source-data safeguards: (1) preserve original NSE source values; (2) audit OI, change in OI and traded-volume units independently; (3) use the lot size applicable to the contract date; (4) calculate CE and PE separately; (5) keep each expiry separate; (6) never convert a missing value or missing contract row into zero; and (7) never guess a contract mapping when UDiFF and MII details conflict. This approves the policy only; it does not claim that actual NSE units, field definitions or historical files have already been audited. The real-file/schema/unit audit remains required in the relevant data-validation phase. This approval does not approve the remaining Phase 1 items or close Phase 1.
+
 ### Checklist
 - [x] `P01-01` Approve the product objective and every project-wide constraint in Section 2. Owner approved on 30-Nov-2026; see the P01-01 owner approval record above.
 - [x] `P01-02` Approve the distinction between writing-consistent inference and confirmed seller identity. Owner approved on 30-Nov-2026; see the P01-02 owner approval record above.
@@ -162,7 +166,7 @@ Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until e
 - [x] `P01-04` Approve one immediately preceding valid NSE F&O/index session as a separate calculation baseline for the oldest analysis observation's OI/premium changes; it is additional to and not counted among the ten observations. If its data is missing or invalid, affected baseline-dependent features remain non-computable; no imputation or forward-fill. Owner approved on 30-Nov-2026.
 - [x] `P01-05` Approve the first valid NSE exchange session after analysis date D as the target session. Skip weekends and exchange holidays; generate levels only from D's completed EOD data and keep them fixed throughout the target session, with no live OI refresh or intraday recalculation. Use target-session data only for backtest outcome evaluation, never signal generation. Owner approved on 30-Nov-2026.
 - [x] `P01-06` Approve the core, conditional and supplementary official NSE source inventory and the manual download/coverage procedure in `NSE_DATA_CATALOG.md`. Owner approved on 30-Nov-2026; missing files are not reconstructed or substituted and historical MII contract-master availability must be disclosed.
-- [ ] `P01-07` Approve the normalized option-contract field contract and source-unit audit requirement.
+- [x] `P01-07` Approve the normalized option-contract field policy and mandatory source-unit audit: preserve original values; independently verify OI, change-in-OI and volume units; use date-specific lot size; keep CE/PE and expiries separate; never convert missing data to zero; and never guess conflicting UDiFF/MII mappings. Owner approved on 30-Nov-2026. Actual source-unit/schema verification remains pending for the data-validation phase.
 - [ ] `P01-08` Approve expiry-specific, CE/PE-separated calculation.
 - [ ] `P01-09` Approve full-chain coverage and prohibit ATM-only/fixed-strike discovery.
 - [ ] `P01-10` Approve FSF component definitions and candidate weights in `ANALYTICAL_ENGINE_SPEC.md`.
@@ -699,5 +703,7 @@ The project cannot be declared complete or ready for use if any of the following
 ---
 
 | 1.7 | 30-Nov-2026 | Recorded owner approval of the core, conditional and supplementary official NSE source inventory and manual download/coverage procedure under P01-06 | Owner approved P01-06; Phase 1 remains IN_PROGRESS |
+
+| 1.8 | 30-Nov-2026 | Recorded owner approval of normalized option-contract fields and seven source-data safeguards under P01-07 | Owner approved P01-07; actual source-unit audit remains pending; Phase 1 remains IN_PROGRESS |
 
 **End of master roadmap.** All project work must trace back to a phase checklist, analytical requirement, data contract or approved change record in this roadmap pack.
