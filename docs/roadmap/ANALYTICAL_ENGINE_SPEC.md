@@ -1,7 +1,7 @@
 # Analytical Engine Specification — FSF, PPF and NIFTY Zones
 
-**Version:** 1.3  
-**Status:** Owner approval recorded for P01-02 (writing-consistent inference only; no confirmed seller identity), P01-03 and P01-04 (10 analysis sessions plus one separate baseline); remaining Phase 1 methodology approval pending.  
+**Version:** 1.4  
+**Status:** Owner approval recorded for P01-02 (writing-consistent inference only; no confirmed seller identity), P01-03 and P01-04 (10 analysis sessions plus one separate baseline), and P01-05 (next valid NSE session as fixed-level target); remaining Phase 1 methodology approval pending.  
 **Parent:** [Master Roadmap](MASTER_ROADMAP.md)  
 **Companion:** [NSE Data Catalogue](NSE_DATA_CATALOG.md)
 
@@ -35,13 +35,17 @@ The interface, CSV/PDF exports and model cards must use these limitations consis
 ### 2.1 Analysis date and target date
 
 - `analysis_date` is a completed NSE EOD session selected by the user.
-- The target is the next valid NSE trading session after `analysis_date`; the resulting zones are intended for use as intraday reference levels during that target session.
+- The target is the first valid NSE exchange trading session after `analysis_date`; skip weekends and exchange holidays using the validated official exchange-session calendar. The resulting zones are intended for use as intraday reference levels during that target session.
+- Generate the levels only after the completed EOD data for `analysis_date` is available. Freeze the resulting levels for the entire target session: no live OI refresh, live-market input or intraday recalculation is permitted.
+- In backtests, target-session data is strictly for outcome evaluation; it must never generate, revise or select that session's signal levels.
 - The owner-approved ten-observation analysis window is `analysis_date` plus the previous nine valid NSE F&O/index sessions.
 - One immediately preceding valid NSE F&O/index session is the separate calculation baseline for the oldest observation in the ten-session window. It is additional to, and not counted among, the ten observations.
 - If the baseline report/data is missing or invalid, only the affected baseline-dependent features for the oldest observation remain non-computable; do not impute or forward-fill them.
 - The previously discussed 22-session (17 + 4 + 1) split is not the selected routine daily signal window. A change requires an owner-approved, versioned decision.
 - The levels are static EOD-derived references; this specification does not include live intraday data, live OI refresh or live seller detection.
 - For every backtest simulation date D, only data available on or before D may affect the signal. The next valid exchange session is used only for outcome measurement.
+
+**Owner-approved target-session rule (P01-05, 30 November 2026):** The target is the first valid NSE exchange session after D, with weekends and exchange holidays skipped. Levels are fixed from D's completed EOD data for the whole target session. No live OI refresh or intraday recalculation is allowed; target-session data is reserved for backtest outcome evaluation only.
 
 ### 2.2 Contract identity
 
