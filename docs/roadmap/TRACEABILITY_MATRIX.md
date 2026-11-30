@@ -1,7 +1,7 @@
 # Requirements Traceability Matrix
 
-**Version:** 1.5  
-**Status:** Owner approval recorded for P01-02 (writing-consistent inference only), P01-03 and P01-04 (10 analysis sessions plus one separate baseline), and P01-05 (next valid exchange session as fixed-level target), and P01-06 (official NSE source inventory and manual download procedure); remaining Phase 1 approval pending.  
+**Version:** 1.6  
+**Status:** Owner approval recorded for P01-02 (writing-consistent inference only), P01-03 and P01-04 (10 analysis sessions plus one separate baseline), and P01-05 (next valid exchange session as fixed-level target), P01-06 (official NSE source inventory and manual download procedure), and P01-07 (normalized contract-field policy and source-data safeguards); remaining Phase 1 approval pending.  
 **Parent:** [Master Roadmap](MASTER_ROADMAP.md)
 
 This matrix maps each fixed product requirement to its phase checklist, test evidence and report. It is a navigation/traceability aid, not a separate source of requirements. The Master Roadmap and its companion specifications remain authoritative.
@@ -46,6 +46,7 @@ For every checkbox in the Master Roadmap:
 | NSE-09 | Missing or invalid reports are rejected/flagged, not fabricated or substituted; historical MII master gaps are disclosed | P01, P04–P06 | Negative fixtures and date-coverage tests | RPT-01, RPT-02 |
 | NSE-10 | F&O calendar and special-session validity are sourced from official F&O circulars/notices, not a different segment's calendar | P01, P05 | Owner-approved inventory; holiday/special-session test cases | RPT-02 |
 | NSE-11 | NIFTY 50 historical dividend yield is conditional on the approved P01-14 carry policy; F&O Daily Volatility and Daily Settlement Prices are conditional diagnostics only | P01, P04, P06, P07 | Conditional report schema audit and explicit feature approval before use | RPT-01, RPT-05 |
+| CON-01 | Preserve raw NSE values; independently audit OI/change-in-OI/volume units; use date-specific lot size; isolate CE/PE and expiries; keep missing distinct from zero; reject guessed UDiFF/MII mappings | P01, P04, P06 | Owner approval of policy; real-file schema/unit audit, date-specific MII reconciliation and negative fixtures remain required before analytics | RPT-01, RPT-03, RPT-04 |
 
 ## 4. Date, expiry and historical-window requirements
 
