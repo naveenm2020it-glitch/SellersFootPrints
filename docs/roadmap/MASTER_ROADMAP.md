@@ -112,19 +112,19 @@ Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until e
 **Objective:** Establish a controlled, reproducible project in the supplied repository.
 
 ### Checklist
-- [ ] `P00-01` Confirm repository identity is exactly `naveenm2020it-glitch/SellersFootPrints`.
-- [ ] `P00-02` Confirm `main` is the base branch and inspect its current contents before each new phase.
-- [ ] `P00-03` Record the owner-approved project name, objective and fixed constraints in the README.
-- [ ] `P00-04` Create the documented folder structure for frontend, public assets, tests, documentation and synthetic fixtures.
-- [ ] `P00-05` Establish branch and pull-request naming conventions.
-- [ ] `P00-06` Establish code formatting, linting and test commands.
-- [ ] `P00-07` Establish frontend dependency and lockfile policy.
-- [ ] `P00-08` Add a strict `.gitignore` for local market data, raw/processed archives, browser exports, databases, secrets and build output.
-- [ ] `P00-09` Add a repository data-handling warning stating that real NSE reports and user data must never be committed.
-- [ ] `P00-10` Configure CI to use synthetic fixtures only.
-- [ ] `P00-11` Verify the repository has no user NSE reports, personal data, credentials or database dumps.
-- [ ] `P00-12` Record the exact build/test commands in the README.
-- [ ] `P00-13` Confirm no paid service, backend or database is provisioned.
+- [x] `P00-01` Confirm repository identity is exactly `naveenm2020it-glitch/SellersFootPrints`.
+- [x] `P00-02` Confirm `main` is the base branch and inspect its current contents before each new phase.
+- [ ] `P00-03` Record the owner-approved project name, objective and fixed constraints in the README. **Pending owner approval.**
+- [x] `P00-04` Create the documented folder structure for frontend, public assets, tests, documentation and synthetic fixtures.
+- [x] `P00-05` Establish branch and pull-request naming conventions.
+- [x] `P00-06` Establish code formatting, linting and test commands.
+- [x] `P00-07` Establish frontend dependency and lockfile policy.
+- [x] `P00-08` Add a strict `.gitignore` for local market data, raw/processed archives, browser exports, databases, secrets and build output.
+- [x] `P00-09` Add a repository data-handling warning stating that real NSE reports and user data must never be committed.
+- [x] `P00-10` Configure CI to use synthetic fixtures only.
+- [x] `P00-11` Verify the repository has no user NSE reports, personal data, credentials or database dumps.
+- [x] `P00-12` Record the exact build/test commands in the README.
+- [ ] `P00-13` Confirm no paid service, backend or database is provisioned. **Repository and Render workspace checked; owner confirmation of other providers is pending.**
 
 **Deliverables:** README, folder structure, development standards, ignore rules and CI baseline.
 
