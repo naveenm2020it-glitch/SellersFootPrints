@@ -1,7 +1,7 @@
 # Requirements Traceability Matrix
 
-**Version:** 1.9  
-**Status:** Owner approval recorded for P01-02 (writing-consistent inference only), P01-03 and P01-04 (10 analysis sessions plus one separate baseline), and P01-05 (next valid exchange session as fixed-level target), P01-06 (official NSE source inventory and manual download procedure), and P01-07 (normalized contract-field policy and source-data safeguards); P01-08 (selected-expiry output isolation and CE/PE calculation separation) and P01-09 (full selected-expiry strike-range coverage without ATM/fixed pre-truncation) owner-approved; remaining Phase 1 approval pending.  
+**Version:** 2.0  
+**Status:** Owner approval recorded for P01-02 (writing-consistent inference only), P01-03 and P01-04 (10 analysis sessions plus one separate baseline), and P01-05 (next valid exchange session as fixed-level target), P01-06 (official NSE source inventory and manual download procedure), and P01-07 (normalized contract-field policy and source-data safeguards); P01-08 (selected-expiry output isolation and CE/PE calculation separation), P01-09 (full selected-expiry strike-range coverage without ATM/fixed pre-truncation), and P01-10 (FSF component set and candidate weights) owner-approved; remaining Phase 1 approval pending.  
 **Parent:** [Master Roadmap](MASTER_ROADMAP.md)
 
 This matrix maps each fixed product requirement to its phase checklist, test evidence and report. It is a navigation/traceability aid, not a separate source of requirements. The Master Roadmap and its companion specifications remain authoritative.
@@ -70,7 +70,7 @@ For every checkbox in the Master Roadmap:
 | ANA-01 | Full available strike range of the user-selected expiry is analysed before candidate filtering; ATM-only, nearby-strike, fixed-count or fixed pre-analysis distance truncation is prohibited (owner-approved under P01-09) | P01, P06–P09 | Reconcile MII listed contracts and UDiFF rows; report total eligible strikes, CE/PE counts, matched rows and missing/invalid rows; prove no pre-analysis truncation | RPT-03, RPT-04, RPT-07, RPT-08 |
 | ANA-02 | PE calculations independently produce support-side evidence; CE calculations independently produce resistance-side evidence; OI, volume and scores are never mixed between sides (owner-approved under P01-08) | P01, P06–P09 | Side-isolation tests, support/resistance side mapping and auditability checks | RPT-05, RPT-06, RPT-08 |
 | ANA-03 | FSF measures fresh writing-consistent evidence, not confirmed sellers; owner approved this distinction under P01-02 | P01, P07 | Owner approval record; synthetic classification tests and wording audit | RPT-05 |
-| ANA-04 | FSF includes OI, adjusted premium residual, activity and recent consistency | P07 | Component unit tests | RPT-05 |
+| ANA-04 | FSF includes owner-approved candidate components and weights: Fresh OI build-up 40%, premium repricing residual 30%, relative volume/activity 20%, recent-session consistency 10% (P01-10); weights remain experimental pending chronological comparison | P01, P07, P11 | Owner approval record; component unit tests, versioned configuration and predeclared alternative-weight backtest comparisons | RPT-05, RPT-11, RPT-12 |
 | ANA-05 | OI or volume alone cannot establish seller writing | P07 | Adversarial tests | RPT-05 |
 | ANA-06 | PPF measures current concentration, persistence and retention | P08 | Synthetic persistence/unwind tests | RPT-06 |
 | ANA-07 | PPF never describes OI as confirmed seller-owned | P08, P12 | Text/label audit | RPT-06 |
