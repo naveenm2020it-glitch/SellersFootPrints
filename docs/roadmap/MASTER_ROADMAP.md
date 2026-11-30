@@ -1,10 +1,10 @@
 # SellersFootPrints — Master Roadmap and Phase Acceptance Checklists
 
-**Document version:** 2.0  
+**Document version:** 2.1  
 **Baseline date:** 30 November 2026  
 **Repository:** https://github.com/naveenm2020it-glitch/SellersFootPrints  
 **Default branch:** `main`  
-**Roadmap branch:** `phase/1-p01-08-selected-expiry-output-approval`  
+**Roadmap branch:** `phase/1-p01-09-full-chain-coverage-approval`  
 **Product:** NIFTY Seller Footprints — EOD-derived next-session intraday reference levels  
 **Status:** Owner-approved controlled baseline — implementation remains gated by phase acceptance and PR review
 
@@ -167,6 +167,10 @@ Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until e
 
 **Owner approval recorded — 30 November 2026 (P01-08):** The owner also approved the CE/PE calculation separation: calculate PE contracts independently and use PE-side evidence only for support candidates; calculate CE contracts independently and use CE-side evidence only for resistance candidates. Do not mix CE and PE OI, volume or scores in their individual calculations, and retain separate, auditable side-specific results. Together with the previously recorded selected-expiry output-isolation decision, the P01-08 requirement is complete.
 
+
+
+**Owner approval recorded — 30 November 2026 (P01-09):** The owner selected Option 2: analyse every valid available strike across the full strike range in the user-selected expiry. Do not restrict initial strike discovery or analysis to ATM, nearby strikes, a fixed number of strikes, or a fixed pre-analysis price-distance band. Apply any separately approved evidence, liquidity or proximity filters only after full-chain coverage has been assessed. Reconcile the listed contract universe with daily UDiFF observations; missing or invalid rows remain disclosed as missing/non-computable and are never fabricated or converted to zero. This completes P01-09; it does not approve the remaining Phase 1 items or close Phase 1.
+
 ### Checklist
 - [x] `P01-01` Approve the product objective and every project-wide constraint in Section 2. Owner approved on 30-Nov-2026; see the P01-01 owner approval record above.
 - [x] `P01-02` Approve the distinction between writing-consistent inference and confirmed seller identity. Owner approved on 30-Nov-2026; see the P01-02 owner approval record above.
@@ -176,7 +180,7 @@ Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until e
 - [x] `P01-06` Approve the core, conditional and supplementary official NSE source inventory and the manual download/coverage procedure in `NSE_DATA_CATALOG.md`. Owner approved on 30-Nov-2026; missing files are not reconstructed or substituted and historical MII contract-master availability must be disclosed.
 - [x] `P01-07` Approve the normalized option-contract field policy and mandatory source-unit audit: preserve original values; independently verify OI, change-in-OI and volume units; use date-specific lot size; keep CE/PE and expiries separate; never convert missing data to zero; and never guess conflicting UDiFF/MII mappings. Owner approved on 30-Nov-2026. Actual source-unit/schema verification remains pending for the data-validation phase.
 - [x] `P01-08` Approve expiry-specific, CE/PE-separated calculation. Owner approved both selected-expiry output isolation and CE/PE separation on 30-Nov-2026; see the P01-08 owner approval records above.
-- [ ] `P01-09` Approve full-chain coverage and prohibit ATM-only/fixed-strike discovery.
+- [x] `P01-09` Approve full-chain coverage and prohibit ATM-only/fixed-strike discovery. Owner selected Option 2 on 30-Nov-2026: analyse every valid available strike across the full range of the selected expiry; do not pre-truncate discovery to ATM, nearby strikes, a fixed strike count or a fixed price-distance band. Apply approved candidate filters only after full-chain coverage is assessed; disclose missing/invalid rows without fabrication.
 - [ ] `P01-10` Approve FSF component definitions and candidate weights in `ANALYTICAL_ENGINE_SPEC.md`.
 - [ ] `P01-11` Approve PPF component definitions and candidate weights in `ANALYTICAL_ENGINE_SPEC.md`.
 - [ ] `P01-12` Approve that the initial 60:40 FSF/PPF combination is a baseline candidate, not an empirically proven winner.
@@ -717,5 +721,7 @@ The project cannot be declared complete or ready for use if any of the following
 | 1.9 | 30-Nov-2026 | Recorded partial owner approval under P01-08: S1/S2/R1/R2 use only the user-selected expiry; other-expiry data cannot alter those levels | Partial rule approved; P01-08 remains pending completion |
 
 | 2.0 | 30-Nov-2026 | Completed P01-08 after owner approval of selected-expiry-only S1/S2/R1/R2 derivation and separate PE-support / CE-resistance calculations | Owner approved P01-08; Phase 1 remains IN_PROGRESS |
+
+| 2.1 | 30-Nov-2026 | Recorded owner approval under P01-09 for full available strike-range analysis in the selected expiry, without ATM-only or fixed pre-analysis truncation | Owner approved Option 2; P01-09 completed; Phase 1 remains IN_PROGRESS |
 
 **End of master roadmap.** All project work must trace back to a phase checklist, analytical requirement, data contract or approved change record in this roadmap pack.
