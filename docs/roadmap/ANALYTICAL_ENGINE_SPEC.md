@@ -1,7 +1,7 @@
 # Analytical Engine Specification — FSF, PPF and NIFTY Zones
 
-**Version:** 2.1  
-**Status:** Owner approval recorded for P01-02 (writing-consistent inference only; no confirmed seller identity), P01-03 and P01-04 (10 analysis sessions plus one separate baseline), P01-05 (next valid NSE session as fixed-level target), P01-07 (normalized contract-field policy and source-data safeguards), P01-10 (FSF candidate components/weights), P01-11 (PPF candidate components/weights) and P01-12 (60:40 FSF/PPF combined-score baseline candidate); remaining Phase 1 methodology approval pending.  
+**Version:** 2.2  
+**Status:** Owner approval recorded for P01-02 (writing-consistent inference only; no confirmed seller identity), P01-03 and P01-04 (10 analysis sessions plus one separate baseline), P01-05 (next valid NSE session as fixed-level target), P01-07 (normalized contract-field policy and source-data safeguards), P01-10 (FSF candidate components/weights), P01-11 (PPF candidate components/weights), P01-12 (60:40 FSF/PPF combined-score baseline candidate) and P01-13 (comparable-group normalization and strict missing-data policy); remaining Phase 1 methodology approval pending.  
 **Parent:** [Master Roadmap](MASTER_ROADMAP.md)  
 **Companion:** [NSE Data Catalogue](NSE_DATA_CATALOG.md)
 
@@ -269,14 +269,19 @@ Do not label these as confirmed seller positions.
 
 ## 6. Score normalization and missing evidence
 
-- Transform comparable component values to a documented common scale (baseline 0–100) within the correct expiry, side and session group.
-- Record raw value, transformed score, sample size and normalization version.
-- Use robust methods and guard against outliers.
-- A component with missing or invalid input is non-computable, not zero.
-- Do not automatically renormalize remaining weights unless a preapproved minimum-component-coverage rule permits it. If renormalization is allowed, disclose which components were omitted and the effective weights.
-- If critical OI or premium/price inputs are missing, the contract cannot receive a full writing-consistent FSF classification.
-- Separate evidence score from evidence quality/confidence. A high score with poor coverage must not be presented as high confidence.
-- A score is not a probability of success.
+**Owner-approved policy (P01-13, 30 November 2026):**
+
+- Transform component inputs to a documented common 0–100 scale before combining or comparing component scores.
+- Normalize only within comparable groups that share the relevant expiry, option side (CE or PE) and analysis session. Do not mix CE with PE, one expiry with another, or non-comparable session groups.
+- Preserve each original raw input. Expose the raw value, normalized score, valid sample count/denominator, missing or invalid-data reason, comparison-group identity and normalization-method version.
+- A missing or invalid component input is `NON_COMPUTABLE`; it is not zero, a neutral observation or a value that may be fabricated, interpolated or forward-filled.
+- Do not automatically increase, redistribute or renormalize the remaining component weights when an input is missing.
+- If an FSF or PPF aggregate score cannot be validly computed under the approved component definitions and weights, mark that aggregate score invalid. If either FSF or PPF aggregate score is invalid, the combined score is `INSUFFICIENT_DATA`.
+- Partial component scoring, minimum-coverage thresholds or weight renormalization are not allowed by default. They require a separate, explicit owner-approved minimum-component-coverage rule before use. Until then, do not calculate a partial aggregate score.
+- Keep evidence score distinct from data quality/confidence. A numerically high score must not hide poor coverage or missing components.
+- A score is an evidence ranking, not a probability of success.
+
+**Normalization method boundary:** P01-13 approves the common 0–100 scale and the comparable-group/missing-data policy. It does not select a specific statistical transform (for example, percentile ranking, min-max scaling or robust scaling). The selected transform, outlier handling and any required minimum group size must be documented, versioned and tested before implementation; do not assume or silently choose a method from this approval.
 
 ## 7. Combined ranking
 
