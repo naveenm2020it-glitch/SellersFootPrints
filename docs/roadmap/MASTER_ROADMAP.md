@@ -1,10 +1,10 @@
 # SellersFootPrints — Master Roadmap and Phase Acceptance Checklists
 
-**Document version:** 2.2  
+**Document version:** 2.3  
 **Baseline date:** 30 November 2026  
 **Repository:** https://github.com/naveenm2020it-glitch/SellersFootPrints  
 **Default branch:** `main`  
-**Roadmap branch:** `phase/1-p01-10-fsf-components-approval`  
+**Roadmap branch:** `phase/1-p01-11-ppf-components-approval`  
 **Product:** NIFTY Seller Footprints — EOD-derived next-session intraday reference levels  
 **Status:** Owner-approved controlled baseline — implementation remains gated by phase acceptance and PR review
 
@@ -175,6 +175,8 @@ Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until e
 
 **Owner approval recorded — 30 November 2026 (P01-10):** The owner approved the four FSF evidence components and their initial candidate weights: Fresh OI build-up (40%), premium repricing residual (30%), relative volume/activity (20%) and recent-session consistency (10%). These weights total 100% and are an experimental baseline candidate only, not a historically validated optimum or a probability of success. Score normalization, missing-component treatment and comparable-group rules remain under P01-13; option-pricing, rate/carry, IV-solver and residual computability assumptions remain under P01-14. Alternative weights must be evaluated during backtesting before any final model selection. This approval does not approve the remaining Phase 1 items or close Phase 1.
 
+**Owner approval recorded — 30 November 2026 (P01-11):** The owner approved the four PPF components and their initial candidate weights: current OI concentration (40%), ten-session persistence (30%), position retention (20%) and contract activity/liquidity quality (10%). These weights total 100% and are an experimental baseline candidate, not a historically validated optimum, confirmed seller-ownership measure or probability of success. Current concentration is ranked only within the full selected-expiry and option-side chain; persistence uses valid observed sessions and exposes its denominator; retention shows current OI against observed recent levels and flags latest-session unwinding; activity/liquidity qualifies data usability but does not establish trade direction. Missing contract observations are never treated as zero or forward-filled. The detailed PPF diagnostics and labels remain as defined in `ANALYTICAL_ENGINE_SPEC.md`; normalization and missing-component handling remain subject to P01-13. Alternative weights must be compared using chronological backtests before model selection. This approval does not approve the remaining Phase 1 items or close Phase 1.
+
 ### Checklist
 - [x] `P01-01` Approve the product objective and every project-wide constraint in Section 2. Owner approved on 30-Nov-2026; see the P01-01 owner approval record above.
 - [x] `P01-02` Approve the distinction between writing-consistent inference and confirmed seller identity. Owner approved on 30-Nov-2026; see the P01-02 owner approval record above.
@@ -186,7 +188,7 @@ Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until e
 - [x] `P01-08` Approve expiry-specific, CE/PE-separated calculation. Owner approved both selected-expiry output isolation and CE/PE separation on 30-Nov-2026; see the P01-08 owner approval records above.
 - [x] `P01-09` Approve full-chain coverage and prohibit ATM-only/fixed-strike discovery. Owner selected Option 2 on 30-Nov-2026: analyse every valid available strike across the full range of the selected expiry; do not pre-truncate discovery to ATM, nearby strikes, a fixed strike count or a fixed price-distance band. Apply approved candidate filters only after full-chain coverage is assessed; disclose missing/invalid rows without fabrication.
 - [x] `P01-10` Approve the four FSF evidence components and initial candidate weights in `ANALYTICAL_ENGINE_SPEC.md`: Fresh OI build-up 40%, premium repricing residual 30%, relative volume/activity 20%, recent-session consistency 10%. Owner approved on 30-Nov-2026. These are experimental candidate weights; normalization/missing-input rules remain under P01-13 and pricing/residual assumptions remain under P01-14.
-- [ ] `P01-11` Approve PPF component definitions and candidate weights in `ANALYTICAL_ENGINE_SPEC.md`.
+- [x] `P01-11` Approve the four PPF components and initial candidate weights in `ANALYTICAL_ENGINE_SPEC.md`: current OI concentration 40%, ten-session persistence 30%, position retention 20%, and contract activity/liquidity quality 10%. Owner approved on 30-Nov-2026. These are experimental candidate weights, not a validated winner or confirmed seller-ownership measure; normalization/missing-input treatment remains under P01-13.
 - [ ] `P01-12` Approve that the initial 60:40 FSF/PPF combination is a baseline candidate, not an empirically proven winner.
 - [ ] `P01-13` Approve that all score inputs are normalized within comparable expiry/side/session groups and that missing inputs are flagged, not fabricated.
 - [ ] `P01-14` Approve the option repricing/residual assumptions, rate/carry source policy and non-computable conditions.

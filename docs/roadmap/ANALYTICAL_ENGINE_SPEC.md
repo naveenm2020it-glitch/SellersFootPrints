@@ -1,7 +1,7 @@
 # Analytical Engine Specification — FSF, PPF and NIFTY Zones
 
-**Version:** 1.9  
-**Status:** Owner approval recorded for P01-02 (writing-consistent inference only; no confirmed seller identity), P01-03 and P01-04 (10 analysis sessions plus one separate baseline), P01-05 (next valid NSE session as fixed-level target), and P01-07 (normalized contract-field policy and source-data safeguards); remaining Phase 1 methodology approval pending.  
+**Version:** 2.0  
+**Status:** Owner approval recorded for P01-02 (writing-consistent inference only; no confirmed seller identity), P01-03 and P01-04 (10 analysis sessions plus one separate baseline), P01-05 (next valid NSE session as fixed-level target), P01-07 (normalized contract-field policy and source-data safeguards), P01-10 (FSF candidate components/weights) and P01-11 (PPF candidate components/weights); remaining Phase 1 methodology approval pending.  
 **Parent:** [Master Roadmap](MASTER_ROADMAP.md)  
 **Companion:** [NSE Data Catalogue](NSE_DATA_CATALOG.md)
 
@@ -227,6 +227,8 @@ Identify current and historically persistent OI concentrations by strike, CE/PE 
 | **Total** | **100%** | |
 
 Weights are experimental and versioned; compare alternatives during backtesting.
+
+**Owner approval recorded — 30 November 2026 (P01-11):** The owner approved these four PPF components and candidate baseline weights: current OI concentration 40%, ten-session persistence 30%, position retention 20%, and contract activity/liquidity quality 10%. The weights total 100% but remain experimental; approval does not establish an empirically optimal model, confirm seller ownership or convert the score into a probability. The component definitions, full-chain/side-specific comparisons, observed-session denominator, retention/unwinding treatment, quality diagnostics and classification labels in Sections 5.3–5.6 remain the specification. Score normalization and missing-component treatment are governed separately by P01-13. Alternative weights must be compared using chronological backtests before model selection.
 
 ### 5.3 Current OI concentration
 
