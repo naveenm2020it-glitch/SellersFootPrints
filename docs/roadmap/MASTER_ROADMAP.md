@@ -1,10 +1,10 @@
 # SellersFootPrints — Master Roadmap and Phase Acceptance Checklists
 
-**Document version:** 2.8  
+**Document version:** 2.9  
 **Baseline date:** 30 November 2026  
 **Repository:** https://github.com/naveenm2020it-glitch/SellersFootPrints  
 **Default branch:** `main`  
-**Roadmap branch:** `phase/1-p01-16-zone-construction-approval`  
+**Roadmap branch:** `phase/1-p01-17-next-session-outcomes-approval`  
 **Product:** NIFTY Seller Footprints — EOD-derived next-session intraday reference levels  
 **Status:** Owner-approved controlled baseline — implementation remains gated by phase acceptance and PR review
 
@@ -118,6 +118,8 @@ Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until e
 
 **Owner approval recorded — 30 November 2026 (P01-16):** The owner approved the baseline zone-construction and level-selection rules. Assess the entire valid selected-expiry chain before applying the P01-15 proximity search radius; eligibility is limited to validated contracts with sufficient FSF/PPF component coverage and the applicable evidence/liquidity requirements. Keep PE and CE calculations separate: PE candidates below the previous NIFTY close are support-only, and CE candidates above it are resistance-only. Group only adjacent listed strikes within the same expiry and option side; never bridge a missing, invalid, illiquid or below-threshold strike. The initial maximum zone width is no wider than one observed adjacent strike interval and may be tightened after testing, but not widened to force a level. A single-strike zone uses half-step boundaries at the midpoints to the nearest listed strike on either side; do not extrapolate at a chain edge, and reject a band that exceeds the width cap. Multi-strike zone bounds use the outer qualifying constituent strikes and remain subject to the same width cap. A zone must not cross the previous close: clip a crossing boundary at the close and record CLOSE_BOUNDARY_CLIPPED; reject the zone if clipping leaves no positive width. S1/R1 are the nearest qualifying support/resistance zones; S2/R2 are the next distinct zones farther from the close. Equal-distance ties are resolved by higher combined score, then higher data quality, then narrower width. Never force an unavailable level; retain constituent strikes, scores, exclusions and reasons. Each output records its boundaries, selected expiry and selection mode, side, scores, confidence/data-quality reasons, distance, width, coverage and methodology version. The P01-15 formula/multiplier grid remains a comparison set; P01-16 selects no winner. Numeric evidence/liquidity thresholds and confidence cutoffs are not fixed by this approval and must be calibrated, versioned and frozen before holdout evaluation. This approval does not approve the remaining Phase 1 items or close Phase 1.
 
+**Owner approval recorded — 30 November 2026 (P01-17):** The owner approved the next-valid-session daily OHLC outcome rules for each predicted zone independently. A touch occurs when target-session High is greater than or equal to the zone lower boundary and Low is less than or equal to the zone upper boundary; equality counts as an intersection. For PE support, a non-intersecting range entirely above the zone is `NO_TOUCH`, while a range entirely below the zone is separately `GAP_THROUGH_SUPPORT`. For CE resistance, a non-intersecting range entirely below the zone is `NO_TOUCH`, while a range entirely above the zone is separately `GAP_THROUGH_RESISTANCE`. After a touch, support close above the zone upper boundary is `TOUCH_CLOSE_HOLD_PROXY`, support close below the lower boundary is `TOUCH_CLOSE_BREAK_PROXY`; resistance close below the lower boundary is `TOUCH_CLOSE_HOLD_PROXY`, and resistance close above the upper boundary is `TOUCH_CLOSE_BREAK_PROXY`. A close within or exactly on either zone boundary is `TOUCH_CLOSE_INSIDE`. Missing, mismatched, malformed or inconsistent target OHLC/zone data is `AMBIGUOUS_MISSING_OR_INVALID`, with a reason; it is never counted as no-touch. Evaluate S1/S2/R1/R2 independently. If multiple zones intersect the same daily range, touch order is `UNKNOWN` from daily OHLC. These daily labels are measurement proxies only and do not establish intraday touch order, rejection, seller defence or trading success. Report counts, denominators and gap-through separately. This approval does not approve the remaining Phase 1 items or close Phase 1.
+
 ### Checklist
 - [x] `P00-01` Confirm repository identity is exactly `naveenm2020it-glitch/SellersFootPrints`.
 - [x] `P00-02` Confirm `main` is the base branch and inspect its current contents before each new phase.
@@ -205,7 +207,7 @@ Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until e
 - [x] `P01-14` Approve the European BSM option repricing baseline for NIFTY 50 options, UDiFF close as primary premium, previous-session IV held constant during current-session repricing, RBI 91/182/364-day T-Bill weighted-average YTM as the risk-free source (91-day proxy below 91 days; interpolate only within 91–364 days; no extrapolation beyond 364), official NIFTY 50 historical dividend yield as an index-level carry proxy, calendar-time/365 convention, bounded Brent IV solver with bisection fallback, and strict `NON_COMPUTABLE` conditions. Owner approved on 30-Nov-2026. Source coverage/schema, rate-age limit, near-expiry threshold and solver numeric parameters remain validation/versioning items before implementation.
 - [x] `P01-15` Approve both expected-move formula candidates—calendar-day scaling `S × (IndiaVIX/100) × sqrt(Δcalendar_days/365)` and trading-session scaling `S × (IndiaVIX/100) × sqrt(N/252)`—and the five proximity multipliers `0.50, 0.75, 1.00, 1.25, 1.50` for a ten-combination chronological backtest grid. Use validated analysis-date India VIX only; missing/invalid VIX blocks the standard volatility-aware run. Complete full-chain coverage before applying the proximity band; PE below close is support-only and CE above close is resistance-only. Owner accepted the recommendation on 30-Nov-2026. No final formula/multiplier winner is selected; expected move is an approximation, not a guaranteed range or probability.
 - [x] `P01-16` Approve zone construction and selection: selected-expiry, full-chain-first eligibility; post-coverage P01-15 proximity filtering; separate PE-below-close support and CE-above-close resistance; adjacent-strike-only grouping with no gap bridging; maximum width of one observed adjacent strike interval; single-strike half-step bands and qualifying-constituent multi-strike bounds; no zone crossing the previous close; nearest distinct S1/S2 and R1/R2 ranking with score/quality/width tie-breaks; explicit unavailable levels and auditable output fields. Owner approved on 30-Nov-2026. Numeric evidence/liquidity thresholds and confidence cutoffs remain to be calibrated/versioned; no P01-15 formula/multiplier winner is selected.
-- [ ] `P01-17` Approve the exact definitions of next-session touch, close-hold, close-break, no-touch and ambiguous daily outcomes.
+- [x] `P01-17` Approve next-session daily OHLC outcomes for each level independently: inclusive zone-range intersection; ordinary no-touch on the favourable side; separate gap-through support/resistance when the entire range is beyond the zone on the adverse side; touch + favourable close-side proxy; touch + adverse close-side proxy; close-inside including exact boundary closes; missing/invalid data as ambiguous with reasons; multiple-zone touch order unknown. Owner approved on 30-Nov-2026. These are EOD measurement proxies, not intraday rejection or trading-success claims.
 - [ ] `P01-18` Approve EOD-only limitations: next-session intraday use means fixed reference zones from prior-session EOD data, not live intraday monitoring; daily OHLC cannot prove intraday touch order, rejection or order flow.
 - [ ] `P01-19` Approve model-selection metrics, chronological splits, baseline comparisons and minimum reporting requirements.
 - [ ] `P01-20` Approve the full report catalogue in `BACKTEST_AND_REPORT_CATALOG.md`.
@@ -484,15 +486,15 @@ Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until e
 - [ ] `P10-10` Preserve an untouched final holdout period.
 - [ ] `P10-11` Implement walk-forward evaluation where sample size permits.
 - [ ] `P10-12` Compare against a simple maximum-OI/nearest-OI baseline and any approved transparent benchmark.
-- [ ] `P10-13` Define zone touch using the target session's OHLC range intersection.
-- [ ] `P10-14` Define support close-hold proxy: target close finishes above the support zone's upper boundary.
-- [ ] `P10-15` Define resistance close-hold proxy: target close finishes below the resistance zone's lower boundary.
-- [ ] `P10-16` Define support close-break proxy: target close finishes below the support zone's lower boundary.
-- [ ] `P10-17` Define resistance close-break proxy: target close finishes above the resistance zone's upper boundary.
-- [ ] `P10-18` Define close-inside-zone and missing-data outcomes as ambiguous/unclassified.
-- [ ] `P10-19` Mark daily OHLC touch order as unknown when multiple zones are inside the same day's range.
-- [ ] `P10-20` Do not claim intraday rejection or first-touch ordering from daily OHLC.
-- [ ] `P10-21` Calculate S/R coverage, touch rate, close-hold proxy, close-break rate, no-touch rate and ambiguous rate.
+- [ ] `P10-13` Classify touch using inclusive target-session OHLC range intersection: High >= zone lower boundary and Low <= zone upper boundary; exact range-boundary contact counts as a touch.
+- [ ] `P10-14` Classify support close-hold proxy only after a touch when target close is strictly above the support zone's upper boundary.
+- [ ] `P10-15` Classify resistance close-hold proxy only after a touch when target close is strictly below the resistance zone's lower boundary.
+- [ ] `P10-16` Classify support close-break proxy only after a touch when target close is strictly below the support zone's lower boundary.
+- [ ] `P10-17` Classify resistance close-break proxy only after a touch when target close is strictly above the resistance zone's upper boundary.
+- [ ] `P10-18` Classify a touched zone with target close inside or exactly on either boundary as close-inside; missing, mismatched, malformed or inconsistent OHLC/zone inputs are ambiguous with reason codes, never no-touch.
+- [ ] `P10-19` Mark ordinary no-touch separately from gap-through: support no-touch when the entire range is above the zone and gap-through support when the entire range is below it; reverse these directions for resistance.
+- [ ] `P10-20` Mark daily OHLC touch order as UNKNOWN when multiple zones intersect the same day's range; do not infer sequence.
+- [ ] `P10-21` Do not claim intraday rejection, seller defence, first-touch ordering or trading success from daily OHLC.
 - [ ] `P10-22` Calculate average/median zone width, distance from previous close and distance in expected-move units.
 - [ ] `P10-23` Report sample counts and denominators for every metric.
 - [ ] `P10-24` Break results down by expiry, CE/PE side, volatility regime and date period.
