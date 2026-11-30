@@ -15,11 +15,13 @@ Official starting points:
 - NSE F&O historical/current reports: https://www.nseindia.com/all-reports-derivatives
 - NSE capital-market/index reports, including historical India VIX: https://www.nseindia.com/all-reports
 - NSE Indices historical index data and NIFTY 50 P/E, P/B and dividend-yield history: https://niftyindices.com/reports/historical-data
-- NSE F&O circulars archive: https://www.nseindia.com/market-data/circulars
+- NSE F&O circulars archive: https://www.nseindia.com/resources/exchange-communication-circulars
 - NSE historical reports, including index and India VIX history: https://www.nseindia.com/resources/historical-reports-capital-market-daily-monthly-archives
 - NSE India VIX methodology and historical value entry point: https://www.nseindia.com/static/products-services/indices-indiavix-index
 - NSE NIFTY 50 index information: https://www.nseindia.com/static/products-services/indices-nifty50-index
-- NSE F&O 2026 holiday circular (year-specific example): https://nsearchives.nseindia.com/content/circulars/FAOP71777.pdf. For each new calendar year, use that year's official NSE F&O trading-holiday circular; do not carry a prior year's calendar forward.
+- Official 2026 F&O trading-holiday circular (year-specific example): https://nsearchives.nseindia.com/content/circulars/FAOP71777.pdf. For each calendar year, use that year's official F&O trading-holiday circular and subsequent amendments; do not carry a prior year's calendar forward.
+- NSE circular on daily MII contract-file dissemination (effective 5 February 2024): https://nsearchives.nseindia.com/content/circulars/MSD60315.pdf.
+- NSE circular describing separate NSE-exclusive and NSE/BSE F&O MII contract-file website variants (effective 13 April 2026): https://nsearchives.nseindia.com/content/circulars/FAOP73629.pdf.
 
 The report catalogue currently exposes the UDiFF Common Bhavcopy Final ZIP, MII contract files, participant-wise OI, participant-wise trading volume, daily settlement prices, daily volatility and related F&O reports. The old Common Bhavcopy format is marked discontinued from July 2024; do not build the importer around the discontinued format.
 
@@ -88,7 +90,7 @@ Official NSE page: https://www.nseindia.com/all-reports
 
 **D. F&O calendar and special-session notices**
 
-1. Open the official NSE circulars archive: https://www.nseindia.com/market-data/circulars
+1. Open the official NSE Exchange Communication Circulars page: https://www.nseindia.com/resources/exchange-communication-circulars.
 2. Search for the F&O department's annual `Trading holidays for the calendar year YYYY` circular.
 3. Download the original circular PDF for each year in the analysis/backtest period.
 4. Check later F&O notices for changes, unscheduled openings/closures and special/Muhurat sessions. Download and retain relevant amendments.
@@ -174,8 +176,9 @@ Purpose:
 - Detect contract changes, actual expiry adjustments and new listings.
 
 Requirements:
-- Import the dated contract file for the analysis date where available.
-- If the same-date contract file is unavailable, permit only a documented previous-session fallback when the file is verified and the contract is valid for the analysis date; show a visible fallback warning.
+- Import the dated contract file for each observation date where historically available; the D-date contract file alone does not prove which contracts were present on earlier dates in the ten-observation window.
+- For the selected analysis date only, a previous-valid-session contract file may be used as a fallback when the D-date file is unavailable, but only after contract-by-contract verification against D's UDiFF rows proves that each used contract is valid for D; show a visible fallback warning.
+- Do not use that fallback to claim historical contract-master coverage for earlier observation dates or backtest dates. Mark historical contract-master coverage gaps explicitly.
 - Never infer expiry based solely on a weekly/monthly weekday rule.
 - Build the eligible expiry list from contracts actually present in the verified data.
 - Default to the minimum eligible expiry strictly later than the analysis date.
