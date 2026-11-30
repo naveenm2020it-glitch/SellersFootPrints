@@ -115,7 +115,7 @@ For one analysis date D, use 10 analysis observations plus the separate baseline
 
 For a historical backtest, extend SRC-01 through SRC-04 across the full local archive, including sufficient earlier sessions for each 10+1 signal window and the next valid session after each analysis date for outcome measurement. Do not confuse the routine 11-session input with the longer backtest history.
 
-### 2.5 Approved pricing-model carry inputs (P01-14)
+### 2.4 Approved pricing-model carry inputs (P01-14)
 
 The European BSM premium-repricing residual uses two additional official historical inputs:
 
@@ -134,7 +134,7 @@ The European BSM premium-repricing residual uses two additional official histori
 
 These are manually acquired supporting pricing inputs. They do not change the approved NSE EOD market-data source policy, permit automatic scraping or send any market data to a server.
 
-### 2.4 Supplementary participant-report rule
+### 2.5 Supplementary participant-report rule
 
 Participant-wise OI and participant-wise volume are aggregate category reports. They are not strike-level participant disclosures and do not identify the aggressor of a trade. They may appear in a separate broad market-context panel only after schema validation. They must never be used to assign an FII/client/proprietary seller to a particular NIFTY strike.
 
