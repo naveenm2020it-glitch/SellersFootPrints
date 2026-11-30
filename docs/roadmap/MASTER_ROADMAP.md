@@ -5,14 +5,14 @@
 **Repository:** https://github.com/naveenm2020it-glitch/SellersFootPrints  
 **Default branch:** `main`  
 **Roadmap branch:** `docs/final-roadmap-checklists-2026-11-30`  
-**Product:** NIFTY Seller Footprints — next-session EOD positioning analysis  
+**Product:** NIFTY Seller Footprints — EOD-derived next-session intraday reference levels  
 **Status:** Owner-approved controlled baseline — implementation remains gated by phase acceptance and PR review
 
 ---
 
 ## 1. Product objective
 
-Build a free-first, mobile-first Progressive Web App (PWA) that uses verified official NSE end-of-day (EOD) reports to estimate fresh and persistent option-positioning footprints and derive evidence-backed, narrow NIFTY support and resistance zones for the next eligible trading session.
+Build a free-first, mobile-first Progressive Web App (PWA) that uses verified official NSE end-of-day (EOD) reports to estimate fresh and persistent option-positioning footprints and derive evidence-backed, narrow NIFTY support and resistance zones after the selected session closes, for use as reference levels during the next eligible trading session.
 
 The intended output is:
 
@@ -21,6 +21,7 @@ The intended output is:
 - Separate Fresh Seller Footprint (FSF) and Persistent Positioning Footprint (PPF) evidence.
 - Expiry-specific calculations, data coverage, quality flags, zone-width measurements and an explanation for every selected or unavailable level.
 - Historical validation reports that measure what the EOD data can genuinely establish.
+- Levels are calculated from the completed prior-session EOD data and are intended for intraday reference during the next eligible session; they are not live intraday signals and do not refresh from live OI or order flow.
 
 **Terminology safeguard:** Public EOD OI does not identify the aggressor or prove who owns the short side of an individual contract. The application must use terms such as *writing-consistent activity*, *fresh positioning evidence* and *persistent OI concentration*. It must never describe an EOD inference as a confirmed seller, named participant, defended level or guaranteed support/resistance.
 
@@ -39,14 +40,14 @@ These are project-wide constraints and apply to every phase.
 - Use official NSE reports as the authoritative market-data source. A third-party repository may not silently replace or fill missing NSE data.
 - Keep original source files immutable. Parsing is read-only.
 - Never invent, interpolate, forward-fill or silently substitute missing EOD reports, contracts, prices, OI, volume, expiries or trading sessions.
-- The default operational analysis window is 10 completed trading-session observations, including the selected EOD analysis date. One earlier session may be imported as a calculation baseline for the first observation; it is not counted as one of the ten analysis observations.
+- The candidate daily operational analysis window selected for Phase 1 is 10 completed trading-session observations: the selected EOD analysis date plus the nine previous valid sessions. One earlier valid session may be imported solely as the calculation baseline for the first observation; it is not counted among the ten observations. This means up to 11 sessions of source data are needed when the baseline is available. The earlier 22-session (17 + 4 + 1) split is not the selected routine daily signal window. Any later change requires an owner-approved, versioned change record.
 - Backtests must use a longer, locally imported history and strictly time-ordered evaluation. Ten sessions are not a sufficient model-validation sample.
 - Analyse the full available NIFTY option chain for the selected expiry; do not limit discovery to ATM or a fixed number of strikes.
 - Keep CE and PE separate, and keep every expiry separate until the explicitly documented ranking step.
 - The user can select an EOD analysis date, receives a validated nearest eligible expiry automatically, and can manually select another expiry actually present in validated local data.
 - A missing or weak level remains unavailable. The application must never force four levels.
-- No live-market feed, intraday order-flow claim, broker integration, order placement, automated trading, alerts or P&L strategy is in scope.
-- EOD data can test next-session range interaction and close-location proxies. It cannot establish intraday touch sequence or true intraday rejection without intraday observations. The app must disclose this limitation.
+- The first release generates prior-EOD-derived reference levels for use during the next session. No live-market feed, live OI refresh, live intraday seller detection, intraday order-flow claim, broker integration, order placement, automated trading, alerts or P&L strategy is in scope.
+- EOD data can test whether the next session's daily range intersects a level and where that session closes relative to it. Daily OHLC cannot establish intraday touch sequence, first-touch order, true intraday rejection or live seller activity. The app must disclose these limitations and describe levels only as next-session reference zones.
 - Work on a branch and propose changes through a pull request. Do not merge, deploy, change repository visibility or approve a winning model without the owner's explicit approval.
 
 ## 3. Phase status and completion rules
@@ -135,15 +136,17 @@ Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until e
 
 ## Phase 1 — Complete requirements, data contract and methodology approval
 
-**Status:** NOT_STARTED  
+**Status:** IN_PROGRESS  
 **Objective:** Freeze all analytical definitions and acceptance requirements before implementation.
+
+**Owner decision recorded — 30 November 2026:** The product is for previous-session official NSE EOD analysis that generates reference support/resistance levels for use during the next eligible session's intraday trading/observation. The selected candidate daily window is 10 analysis sessions (selected date plus nine prior valid sessions) with one earlier baseline session where available. This is a Phase 1 candidate decision; P01-03 and P01-04 remain unchecked until the complete methodology and data contract are reviewed and approved. The 22-session (17 + 4 + 1) split is not the routine daily signal window. This does not add live intraday data, live seller detection or intraday order-flow claims.
 
 ### Checklist
 - [ ] `P01-01` Approve the product objective and every project-wide constraint in Section 2.
 - [ ] `P01-02` Approve the distinction between writing-consistent inference and confirmed seller identity.
-- [ ] `P01-03` Approve the 10-session convention: analysis date plus nine prior completed sessions.
-- [ ] `P01-04` Approve the extra earlier baseline observation needed to compute the first session's OI/premium changes, where available.
-- [ ] `P01-05` Approve the next eligible exchange session as the forecast/observation target date.
+- [ ] `P01-03` Approve the 10-session convention for next-session reference levels: selected analysis date plus nine prior completed sessions. Owner selected this as the candidate operational window on 30-Nov-2026; formal methodology approval remains pending.
+- [ ] `P01-04` Approve one extra earlier valid session as the calculation baseline for first-window OI/premium changes, where available; it is not part of the ten analysis observations. Owner selected this as part of the candidate window on 30-Nov-2026; formal methodology approval remains pending.
+- [ ] `P01-05` Approve the next eligible exchange session as the target date for the EOD-derived intraday reference levels and the subsequent outcome observation.
 - [ ] `P01-06` Approve the exact core, conditional and supplementary NSE report inventory in `NSE_DATA_CATALOG.md`.
 - [ ] `P01-07` Approve the normalized option-contract field contract and source-unit audit requirement.
 - [ ] `P01-08` Approve expiry-specific, CE/PE-separated calculation.
