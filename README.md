@@ -30,6 +30,23 @@ Read the [Master Roadmap](docs/roadmap/MASTER_ROADMAP.md) first. It defines 15 p
 - Do not deploy a backend/database for the first phone-local version.
 - Do not introduce paid services without explicit owner approval.
 
+## Development workflow
+
+- Phase work is performed on a dedicated branch using the naming rules in [docs/development/FOUNDATION.md](docs/development/FOUNDATION.md).
+- Pull requests target main and must include checklist IDs, verification evidence and open items.
+- Use npm with a committed package-lock.json once the frontend package is introduced.
+- Required frontend commands when available: npm ci, npm run format:check, npm run lint, npm test -- --run and npm run build.
+- Before the frontend package exists, run: bash scripts/check-repository-hygiene.sh.
+- CI runs repository data-boundary checks only; future automated test fixtures must be synthetic and stored under tests/fixtures/synthetic/.
+
+## Repository structure
+
+See [docs/development/FOUNDATION.md](docs/development/FOUNDATION.md) for the documented layout covering frontend source/public assets, tests, synthetic fixtures, scripts, roadmap documents and phase reports.
+
+## Data-handling warning
+
+**Never commit real NSE reports, raw/normalized market data, strike-level results, user backtests, personal exports, local databases, credentials or secrets.** Real market data and derived user-specific outputs must remain on the user's phone. Do not add live NSE downloads, backend services, cloud databases or paid services in this foundation phase.
+
 ## Development status
 
-The repository is at the documentation/foundation stage. See the Master Roadmap for phase status. No analytical engine or production deployment should be considered complete until its phase acceptance evidence and closeout report are recorded.
+Phase 0 repository foundation is in progress on the phase/0-repository-foundation branch. No analytical engine or production deployment should be considered complete until its phase acceptance evidence and closeout report are recorded.
