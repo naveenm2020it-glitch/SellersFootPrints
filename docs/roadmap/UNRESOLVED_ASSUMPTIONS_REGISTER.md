@@ -3,7 +3,7 @@
 **Version:** 1.0  
 **Decision baseline date:** 30 November 2026  
 **Repository:** https://github.com/naveenm2020it-glitch/SellersFootPrints  
-**Status:** Owner-approved under P01-22; changes are proposed through the Phase 1 documentation PR and are not yet merged.  
+**Status:** Owner-approved baseline under P01-22; merged into `main` through Phase 1 PRs #27 and #28.  
 **Parent:** [Master Roadmap](MASTER_ROADMAP.md)  
 **Companions:** [NSE Data Catalogue](NSE_DATA_CATALOG.md), [Analytical Engine Specification](ANALYTICAL_ENGINE_SPEC.md), [Traceability Matrix](TRACEABILITY_MATRIX.md)
 
@@ -80,6 +80,18 @@ At the start of each phase, append a short dated review entry here or link the p
 - links to approved changes, tests and owner decisions.
 
 No Phase 2 or later review is recorded by this initial P01-22 baseline. The first review must be made when the next phase is formally started; it must not be pre-filled or represented as completed.
+
+### Phase 2 start review — 30 November 2026
+
+- **Phase:** Phase 2 — Mobile PWA foundation and interface shell.
+- **Working branch:** `phase/2-mobile-pwa-foundation`.
+- **Starting branch/commit:** `main` at `67a92568ab1f5fb75e57090fd354e4f09a3fac40`; Phase 1 closeout is merged.
+- **Applicable unresolved assumptions:** None. UA-03–UA-21 were reviewed; their recorded resolution phases begin in Phase 4 or later, so none is scheduled for resolution in Phase 2 or a prerequisite to the Phase 2 shell.
+- **Items reviewed:** All deferred assumptions remain DEFERRED. DEC-01 (no previous-session MII fallback) remains approved; DEC-02 (no partial/degraded score output) remains prohibited.
+- **Evidence available:** Owner-approved Phase 1 requirements baseline; Phase 2 checklist P02-01–P02-16 in the Master Roadmap.
+- **Decisions requested:** None for Phase 2 start. No formula, threshold, market-data source or analytical default is selected by this review.
+- **Deferred/blocked items:** UA-03–UA-21 remain DEFERRED for their existing evidence gates. They do not block the static PWA foundation.
+- **Scope guard:** Work is limited to the existing Phase 2 checklist. No analytical engine, NSE report ingestion, market-data storage implementation or backtesting work is authorized by this phase start.
 
 ## 6. Change history
 
