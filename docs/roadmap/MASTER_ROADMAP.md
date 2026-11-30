@@ -1,6 +1,6 @@
 # SellersFootPrints — Master Roadmap and Phase Acceptance Checklists
 
-**Document version:** 1.2  
+**Document version:** 1.3  
 **Baseline date:** 30 November 2026  
 **Repository:** https://github.com/naveenm2020it-glitch/SellersFootPrints  
 **Default branch:** `main`  
@@ -141,8 +141,10 @@ Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until e
 
 **Owner decision recorded — 30 November 2026:** The product is for previous-session official NSE EOD analysis that generates reference support/resistance levels for use during the next eligible session's intraday trading/observation. The selected candidate daily window is 10 analysis sessions (selected date plus nine prior valid sessions) with one earlier baseline session where available. This is a Phase 1 candidate decision; P01-03 and P01-04 remain unchecked until the complete methodology and data contract are reviewed and approved. The 22-session (17 + 4 + 1) split is not the routine daily signal window. This does not add live intraday data, live seller detection or intraday order-flow claims.
 
+**Owner approval recorded — 30 November 2026 (P01-01):** The owner explicitly approved the product objective and the fixed constraints presented for review: official NSE EOD-only data; the 10-session analysis window plus one separate earlier baseline as the selected candidate; prior-session EOD-derived levels for use during the next eligible session; no live intraday data, live seller detection or intraday recalculation; all market data remains on the phone; no backend, paid data provider or paid infrastructure without approval; full-chain analysis with CE/PE and expiries kept separate; and a longer locally imported archive for backtesting. This records P01-01 approval. It does not complete P01-03 or P01-04, which remain pending full methodology and data-contract approval.
+
 ### Checklist
-- [ ] `P01-01` Approve the product objective and every project-wide constraint in Section 2.
+- [x] `P01-01` Approve the product objective and every project-wide constraint in Section 2. Owner approved on 30-Nov-2026; see the P01-01 owner approval record above.
 - [ ] `P01-02` Approve the distinction between writing-consistent inference and confirmed seller identity.
 - [ ] `P01-03` Approve the candidate daily operational window of 10 observations for next-session reference levels: selected completed EOD date plus the nine previous valid NSE F&O/index sessions. Owner selected this candidate on 30-Nov-2026; formal methodology approval remains pending.
 - [ ] `P01-04` Approve one earlier valid NSE F&O/index session as a separate calculation baseline for first-window OI/premium changes, where available; it is not counted among the ten observations. If unavailable, affected baseline-dependent features remain non-computable. Owner selected this candidate on 30-Nov-2026; formal methodology approval remains pending.
@@ -680,6 +682,7 @@ The project cannot be declared complete or ready for use if any of the following
 | 1.0 | 30-Nov-2026 | Initial complete phase roadmap and fixed acceptance checklist baseline | Owner approved project objective and constraints |
 | 1.1 | 30-Nov-2026 | Recorded Phase 0 approval, PR #2 merge, merge SHA and closeout evidence | Owner approved; PR #2 merged |
 | 1.2 | 30-Nov-2026 | Recorded owner direction for previous-EOD-derived next-session intraday reference levels, the candidate 10+1 operational window and explicit exclusion of live intraday monitoring; Phase 1 approvals remain pending | Owner-directed scope decision; full Phase 1 approval pending |
+| 1.3 | 30-Nov-2026 | Recorded explicit owner approval of the product objective and reviewed fixed constraints under P01-01; kept P01-03 and P01-04 pending full methodology/data-contract approval | Owner approved P01-01; Phase 1 remains IN_PROGRESS |
 
 ---
 
