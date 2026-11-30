@@ -1,7 +1,7 @@
 # Analytical Engine Specification — FSF, PPF and NIFTY Zones
 
-**Version:** 2.6  
-**Status:** Owner approval recorded for P01-02 (writing-consistent inference only; no confirmed seller identity), P01-03 and P01-04 (10 analysis sessions plus one separate baseline), P01-05 (next valid NSE session as fixed-level target), P01-07 (normalized contract-field policy and source-data safeguards), P01-10 (FSF candidate components/weights), P01-11 (PPF candidate components/weights), P01-12 (60:40 FSF/PPF combined-score baseline candidate), P01-13 (comparable-group normalization and strict missing-data policy), P01-14 (European BSM repricing and official rate/carry source policy), P01-15 (calendar/trading-session expected-move candidates and proximity-multiplier test grid), P01-16 (selected-expiry, adjacent-strike zone construction and level ranking), and P01-17 (next-session daily OHLC outcome labels and gap-through separation); remaining Phase 1 methodology approval pending.
+**Version:** 2.7  
+**Status:** Owner approval recorded for P01-02 (writing-consistent inference only; no confirmed seller identity), P01-03 and P01-04 (10 analysis sessions plus one separate baseline), P01-05 (next valid NSE session as fixed-level target), P01-07 (normalized contract-field policy and source-data safeguards), P01-10 (FSF candidate components/weights), P01-11 (PPF candidate components/weights), P01-12 (60:40 FSF/PPF combined-score baseline candidate), P01-13 (comparable-group normalization and strict missing-data policy), P01-14 (European BSM repricing and official rate/carry source policy), P01-15 (calendar/trading-session expected-move candidates and proximity-multiplier test grid), P01-16 (selected-expiry, adjacent-strike zone construction and level ranking), P01-17 (next-session daily OHLC outcome labels and gap-through separation), and P01-18 (permanent first-release EOD-only/static-reference limitations); remaining Phase 1 methodology approval pending.
 **Parent:** [Master Roadmap](MASTER_ROADMAP.md)  
 **Companion:** [NSE Data Catalogue](NSE_DATA_CATALOG.md)
 
@@ -28,7 +28,7 @@ The engines must remain separate until the combined-ranking stage.
 
 **Owner-approved interpretation (P01-02, 30 November 2026):** Official NSE EOD OI, premium repricing, volume and persistence may be combined to rank activity as *writing-consistent*; they cannot identify the trader, prove which side initiated the trade, or establish confirmed seller ownership. OI increase alone and volume alone are insufficient. FSF and PPF remain evidence scores, not confirmed-seller measures, guaranteed outcomes or calibrated probabilities.
 
-The interface, CSV/PDF exports and model cards must use these limitations consistently.
+The interface, CSV/PDF exports and model cards must use these limitations consistently. Under P01-18, they must also identify the output as static prior-EOD reference zones and must not imply live monitoring, live seller detection, intraday rejection or guaranteed trading levels.
 
 ## 2. Time and data conventions
 
@@ -46,6 +46,10 @@ The interface, CSV/PDF exports and model cards must use these limitations consis
 - For every backtest simulation date D, only data available on or before D may affect the signal. The next valid exchange session is used only for outcome measurement.
 
 **Owner-approved target-session rule (P01-05, 30 November 2026):** The target is the first valid NSE exchange session after D, with weekends and exchange holidays skipped. Levels are fixed from D's completed EOD data for the whole target session. No live OI refresh or intraday recalculation is allowed; target-session data is reserved for backtest outcome evaluation only.
+
+**Owner-approved EOD-only operating boundary (P01-18, 30 November 2026):** The engine runs only after the selected analysis date's official EOD inputs are complete. It generates prior-EOD-derived reference zones for the first next valid exchange session, then freezes those exact boundaries for that entire target session. The application may show the static zones during the session, but it does not ingest or monitor live NIFTY/index prices, option prices, OI, ticks, order flow or third-party chart data. No live refresh, intraday recalculation, live seller detection or touch/rejection alerts are part of the first release. The user may independently compare the displayed fixed levels with an external live chart; this does not authorize the application to consume that live data.
+
+Daily NIFTY OHLC may be used after the target session to apply the P01-17 outcome labels: inclusive daily-range intersection and close location relative to each fixed zone. Daily OHLC cannot reveal the intraday path, which zone was touched first, the first-touch sequence, whether price rejected the zone intraday, whether any seller defended it, or the aggressor/order-flow direction. FSF/PPF remain EOD evidence scores and never prove seller identity or live seller activity. The UI, exports and reports must identify the levels as static prior-EOD estimates/reference zones, not live signals, guaranteed levels or intraday monitoring outputs.
 
 
 
