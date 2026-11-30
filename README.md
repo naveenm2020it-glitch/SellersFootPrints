@@ -50,4 +50,4 @@ See [docs/development/FOUNDATION.md](docs/development/FOUNDATION.md) for the doc
 
 ## Development status
 
-Phase 0 repository foundation was completed and merged into `main` on 30-Nov-2026 (PR #2). Phase 1 is in progress: the owner selected previous-session NSE EOD analysis for next-session intraday reference levels and a 10-session analysis window plus one earlier baseline as the candidate operational window. The remaining Phase 1 methodology and data-contract approvals are still open. No application implementation has started.
+Phase 0 repository foundation was completed and merged into `main` on 30-Nov-2026 (PR #2). Phase 1 owner approvals P01-01 through P01-22 are recorded in the roadmap PR chain. Phase 1 remains IN_PROGRESS until its full closeout evidence is reviewed and the approved phase PRs are merged into main. The Unresolved Assumptions Register is the canonical record for deferred technical decisions and must be reviewed at the start of every phase. No application implementation has started.

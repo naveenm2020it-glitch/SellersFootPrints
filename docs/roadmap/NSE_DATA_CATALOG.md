@@ -1,7 +1,7 @@
 # NSE Data Catalogue and Import Contract
 
-**Version:** 1.7  
-**Status:** Owner approval recorded for P01-03 through P01-06 (10+1 session structure, next-session target and official NSE report inventory/download procedure), P01-07 (normalized contract-field policy and seven source-data safeguards), P01-09 (full available selected-expiry strike-range analysis), P01-14 (NIFTY 50 dividend-yield carry input and RBI Treasury Bill auction-yield rate source for European BSM repricing), and P01-15 (India VIX expected-move formula candidates and proximity multiplier test grid). Actual field definitions, source units and date coverage remain subject to real-file audit in Phase 4; source-age and model-parameter validation remain pending.  
+**Version:** 1.8  
+**Status:** Owner approval recorded for P01-03 through P01-07, P01-09, P01-14, P01-15 and P01-22. Under P01-22, the selected analysis date requires its date-matched MII contract file; a previous-session file is not an allowed fallback. Actual field definitions, source units and date coverage remain subject to real-file audit in Phases 4–6; source-age and model-parameter validation remain pending.  
 **Parent:** [Master Roadmap](MASTER_ROADMAP.md)
 
 ---
@@ -66,7 +66,7 @@ Official page: https://www.nseindia.com/all-reports-derivatives
 5. Use the page's download control. Do not select all reports and do not download intraday SPAN/margin files.
 6. Repeat for every required valid F&O session. Keep each original ZIP/GZ unchanged.
 
-For SRC-02, use the date-matched contract file for each session where it is historically available. NSE's public F&O contract-file dissemination began in February 2024; separate NSE-exclusive and NSE/BSE variants were displayed from 13 April 2026. For dates before the split, use only the date-specific historical NSE contract file whose provenance and scope can be verified. If a dated file is unavailable, record a contract-master coverage gap; do not use today's master to reconstruct a historical contract universe. The older single file may be used only after confirming it represents the required NSE contract universe for that date.
+For SRC-02, use the date-matched contract file for each session where it is historically available. NSE's public F&O contract-file dissemination began in February 2024; separate NSE-exclusive and NSE/BSE variants were displayed from 13 April 2026. For dates before the split, use only the date-specific historical NSE contract file whose provenance and scope can be verified. If the date-matched file is unavailable, record a contract-master coverage gap; for the selected analysis date D, block the standard contract/expiry-dependent analysis. Do not use a previous-session file, today's master or another date/source as a fallback. The older single file may be used only after confirming it represents the required NSE contract universe for that date.
 
 **B. NIFTY 50 historical OHLC**
 
@@ -207,15 +207,15 @@ Purpose:
 - Detect contract changes, actual expiry adjustments and new listings.
 
 Requirements:
-- Import the dated contract file for each observation date where historically available; the D-date contract file alone does not prove which contracts were present on earlier dates in the ten-observation window.
-- For the selected analysis date only, a previous-valid-session contract file may be used as a fallback when the D-date file is unavailable, but only after contract-by-contract verification against D's UDiFF rows proves that each used contract is valid for D; show a visible fallback warning.
-- Do not use that fallback to claim historical contract-master coverage for earlier observation dates or backtest dates. Mark historical contract-master coverage gaps explicitly.
+- Import the date-matched contract file for each observation date where historically available; the D-date file is mandatory for validating the selected analysis date's contract universe and expiry selection. The D-date file alone does not prove which contracts were present on earlier dates in the ten-observation window.
+- A previous-valid-session MII file, current contract master, or another date/source must never be used as a fallback for missing date-matched MII data. If the D-date MII file is missing or invalid, block the standard contract/expiry-dependent analysis and disclose the exact coverage gap.
+- For earlier observation dates and backtest dates, mark missing historical contract-master coverage explicitly; affected contract-history calculations remain unavailable rather than using a substitute.
 - Never infer expiry based solely on a weekly/monthly weekday rule.
 - Build the eligible expiry list from contracts actually present in the verified data.
 - Default to the minimum eligible expiry strictly later than the analysis date.
 - Manual selection is restricted to other eligible expiry dates in the verified local data.
 - For historical backtesting, use contract metadata available as of that historical analysis date. Do not use a current contract master to reconstruct past availability.
-- Store source filename/hash, date, schema version and fallback status.
+- Store source filename/hash, date, schema version, date-match status and validation status.
 
 ## 5. SRC-03 — Historical Index Data: NIFTY 50
 

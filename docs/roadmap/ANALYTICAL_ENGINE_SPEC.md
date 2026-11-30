@@ -1,9 +1,9 @@
 # Analytical Engine Specification — FSF, PPF and NIFTY Zones
 
-**Version:** 2.8  
-**Status:** Owner approval recorded for P01-02 (writing-consistent inference only; no confirmed seller identity), P01-03 and P01-04 (10 analysis sessions plus one separate baseline), P01-05 (next valid NSE session as fixed-level target), P01-07 (normalized contract-field policy and source-data safeguards), P01-10 (FSF candidate components/weights), P01-11 (PPF candidate components/weights), P01-12 (60:40 FSF/PPF combined-score baseline candidate), P01-13 (comparable-group normalization and strict missing-data policy), P01-14 (European BSM repricing and official rate/carry source policy), P01-15 (calendar/trading-session expected-move candidates and proximity-multiplier test grid), P01-16 (selected-expiry, adjacent-strike zone construction and level ranking), P01-17 (next-session daily OHLC outcome labels and gap-through separation), and P01-18 (permanent first-release EOD-only/static-reference limitations); remaining Phase 1 methodology approval pending.
+**Version:** 2.9  
+**Status:** Owner approvals recorded for P01-02 through P01-05, P01-07 and P01-10 through P01-18 (see the Master Roadmap); P01-19 chronological model-evaluation protocol and P01-22 unresolved-assumption governance/no-partial-or-degraded-score rule are also approved. Numeric pricing, normalization, scoring and confidence parameters remain deferred in the [Unresolved Assumptions Register](UNRESOLVED_ASSUMPTIONS_REGISTER.md) until their evidence gates.
 **Parent:** [Master Roadmap](MASTER_ROADMAP.md)  
-**Companion:** [NSE Data Catalogue](NSE_DATA_CATALOG.md)
+**Companions:** [NSE Data Catalogue](NSE_DATA_CATALOG.md), [Unresolved Assumptions Register](UNRESOLVED_ASSUMPTIONS_REGISTER.md)
 
 ---
 
@@ -350,7 +350,7 @@ Do not label these as confirmed seller positions.
 - A missing or invalid component input is `NON_COMPUTABLE`; it is not zero, a neutral observation or a value that may be fabricated, interpolated or forward-filled.
 - Do not automatically increase, redistribute or renormalize the remaining component weights when an input is missing.
 - If an FSF or PPF aggregate score cannot be validly computed under the approved component definitions and weights, mark that aggregate score invalid. If either FSF or PPF aggregate score is invalid, the combined score is `INSUFFICIENT_DATA`.
-- Partial component scoring, minimum-coverage thresholds or weight renormalization are not allowed by default. They require a separate, explicit owner-approved minimum-component-coverage rule before use. Until then, do not calculate a partial aggregate score.
+- Partial component scoring, minimum-coverage thresholds or weight renormalization are not permitted under the current owner-approved baseline. Do not calculate or report a partial/degraded aggregate score. Any future exception requires separate explicit owner approval, versioned requirements and acceptance tests before use.
 - Keep evidence score distinct from data quality/confidence. A numerically high score must not hide poor coverage or missing components.
 - A score is an evidence ranking, not a probability of success.
 

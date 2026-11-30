@@ -13,7 +13,7 @@ This folder is the fixed project planning and acceptance baseline for NIFTY Sell
 
 ## Control rule
 
-The Master Roadmap and its companion documents are the complete baseline checklist pack. During development, do not add new checklist types, report families, data sources or analytical features without an owner-approved change request. Existing checklist items must be completed with evidence. Incomplete items remain unchecked and the phase remains open.
+The Master Roadmap and its companion documents are the complete baseline checklist pack. At the start of every phase, review the Unresolved Assumptions Register and identify items due in that phase. Do not silently convert a deferred assumption into a production formula or default. During development, do not add new checklist types, report families, data sources or analytical features without an owner-approved change request. Existing checklist items must be completed with evidence. Incomplete items remain unchecked and the phase remains open.
 
 ## Data privacy
 
