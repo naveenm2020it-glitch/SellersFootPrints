@@ -53,8 +53,8 @@ For every checkbox in the Master Roadmap:
 | DATE-01 | User selects a completed EOD analysis date | P05 | Valid/invalid date tests | RPT-02 |
 | DATE-02 | Weekends/holidays/future dates are validated | P05 | Calendar tests | RPT-02 |
 | DATE-03 | Daily next-session reference-level run uses 10 observations: selected completed EOD date plus nine previous valid NSE F&O/index sessions | P01, P05, P06 | Exact 10-session list tests | RPT-02 |
-| DATE-04 | One earlier valid session is a separate baseline, not a 10th analysis observation; missing baseline-dependent changes remain non-computable | P01, P05, P06 | OI/premium delta and missing-baseline tests | RPT-02 |
-| DATE-05 | Next valid exchange session is the target for intraday use of fixed EOD-derived levels and for backtest outcome observation | P01, P05, P10 | Holiday/next-session alignment; verify no live intraday recalculation or intraday-order claim | RPT-02, RPT-09 |
+| DATE-04 | Immediately preceding valid NSE F&O/index session before the earliest analysis observation is a separate baseline, not counted among the ten; if unavailable, earliest-observation baseline-dependent changes are non-computable | P01, P05, P06 | OI/premium delta and missing-baseline tests | RPT-02 |
+| DATE-05 | Next valid exchange session after analysis date D is the target for intraday use of fixed EOD-derived levels and for backtest outcome observation | P01, P05, P10 | Holiday/next-session alignment; verify no live intraday recalculation or intraday-order claim | RPT-02, RPT-09 |
 | EXP-01 | Nearest expiry is derived from date-specific verified contract data | P05 | Historical expiry-resolution tests | RPT-03 |
 | EXP-02 | User can override only to an available expiry | P05 | Override tests | RPT-03 |
 | EXP-03 | Changing date resets default expiry; changing expiry preserves date/window | P05 | UI/state tests | RPT-03 |
