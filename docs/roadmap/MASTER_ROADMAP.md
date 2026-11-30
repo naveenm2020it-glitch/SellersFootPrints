@@ -1,6 +1,6 @@
 # SellersFootPrints — Master Roadmap and Phase Acceptance Checklists
 
-**Document version:** 1.0  
+**Document version:** 1.2  
 **Baseline date:** 30 November 2026  
 **Repository:** https://github.com/naveenm2020it-glitch/SellersFootPrints  
 **Default branch:** `main`  
@@ -144,9 +144,9 @@ Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until e
 ### Checklist
 - [ ] `P01-01` Approve the product objective and every project-wide constraint in Section 2.
 - [ ] `P01-02` Approve the distinction between writing-consistent inference and confirmed seller identity.
-- [ ] `P01-03` Approve the 10-session convention for next-session reference levels: selected analysis date plus nine prior completed sessions. Owner selected this as the candidate operational window on 30-Nov-2026; formal methodology approval remains pending.
-- [ ] `P01-04` Approve one extra earlier valid session as the calculation baseline for first-window OI/premium changes, where available; it is not part of the ten analysis observations. Owner selected this as part of the candidate window on 30-Nov-2026; formal methodology approval remains pending.
-- [ ] `P01-05` Approve the next eligible exchange session as the target date for the EOD-derived intraday reference levels and the subsequent outcome observation.
+- [ ] `P01-03` Approve the candidate daily operational window of 10 observations for next-session reference levels: selected completed EOD date plus the nine previous valid NSE F&O/index sessions. Owner selected this candidate on 30-Nov-2026; formal methodology approval remains pending.
+- [ ] `P01-04` Approve one earlier valid NSE F&O/index session as a separate calculation baseline for first-window OI/premium changes, where available; it is not counted among the ten observations. If unavailable, affected baseline-dependent features remain non-computable. Owner selected this candidate on 30-Nov-2026; formal methodology approval remains pending.
+- [ ] `P01-05` Approve the next valid NSE exchange session as the target session for intraday use of the fixed EOD-derived reference levels and for subsequent daily-outcome observation.
 - [ ] `P01-06` Approve the exact core, conditional and supplementary NSE report inventory in `NSE_DATA_CATALOG.md`.
 - [ ] `P01-07` Approve the normalized option-contract field contract and source-unit audit requirement.
 - [ ] `P01-08` Approve expiry-specific, CE/PE-separated calculation.
@@ -159,7 +159,7 @@ Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until e
 - [ ] `P01-15` Approve the volatility/proximity candidate definitions and the test grid for expected-move scaling.
 - [ ] `P01-16` Approve the candidate zone-construction, width, separation, proximity and ranking rules.
 - [ ] `P01-17` Approve the exact definitions of next-session touch, close-hold, close-break, no-touch and ambiguous daily outcomes.
-- [ ] `P01-18` Approve EOD-only limitations and prohibit claims of intraday rejection/order flow without intraday data.
+- [ ] `P01-18` Approve EOD-only limitations: next-session intraday use means fixed reference zones from prior-session EOD data, not live intraday monitoring; daily OHLC cannot prove intraday touch order, rejection or order flow.
 - [ ] `P01-19` Approve model-selection metrics, chronological splits, baseline comparisons and minimum reporting requirements.
 - [ ] `P01-20` Approve the full report catalogue in `BACKTEST_AND_REPORT_CATALOG.md`.
 - [ ] `P01-21` Approve the phase checklists and universal closeout procedure.
@@ -679,6 +679,7 @@ The project cannot be declared complete or ready for use if any of the following
 |---|---|---|---|
 | 1.0 | 30-Nov-2026 | Initial complete phase roadmap and fixed acceptance checklist baseline | Owner approved project objective and constraints |
 | 1.1 | 30-Nov-2026 | Recorded Phase 0 approval, PR #2 merge, merge SHA and closeout evidence | Owner approved; PR #2 merged |
+| 1.2 | 30-Nov-2026 | Recorded owner direction for previous-EOD-derived next-session intraday reference levels, the candidate 10+1 operational window and explicit exclusion of live intraday monitoring; Phase 1 approvals remain pending | Owner-directed scope decision; full Phase 1 approval pending |
 
 ---
 
