@@ -1,0 +1,21 @@
+name: Repository Guardrails
+
+on:
+  push:
+    branches: ["main", "phase/**", "feature/**", "fix/**", "docs/**"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  repository-hygiene:
+    name: Check repository data boundaries
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Check tracked files
+        run: bash scripts/check-repository-hygiene.sh
