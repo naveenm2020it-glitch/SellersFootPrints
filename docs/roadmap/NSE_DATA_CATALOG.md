@@ -1,7 +1,7 @@
 # NSE Data Catalogue and Import Contract
 
-**Version:** 1.3  
-**Status:** Owner approval recorded for P01-03 through P01-06 (10+1 session structure, next-session target and official NSE report inventory/download procedure). Actual file headers, units and date coverage remain subject to real-file audit in Phase 4; remaining Phase 1 data-contract approval is pending.  
+**Version:** 1.4  
+**Status:** Owner approval recorded for P01-03 through P01-06 (10+1 session structure, next-session target and official NSE report inventory/download procedure), and P01-07 (normalized contract-field policy and seven source-data safeguards). Actual field definitions, source units and date coverage remain subject to real-file audit in Phase 4; remaining Phase 1 data-contract approval is pending.  
 **Parent:** [Master Roadmap](MASTER_ROADMAP.md)
 
 ---
@@ -321,6 +321,20 @@ No implementation may assume:
 
 Phase 4/6 must inspect actual official file headers and known contract rows, document unit semantics from an official specification or source validation, and create tests proving conversions. Preserve raw and normalized values separately.
 
+### 10.1 Owner-approved normalized-field and source-unit policy (P01-07, 30 November 2026)
+
+The owner approved the following seven safeguards. They define the import/normalization policy; they do not assert that the actual NSE file units have already been verified.
+
+1. **Preserve original source values.** Keep the original value exactly as received, the source field name, source file/report date, row provenance, schema version and file hash. Store any parsed or normalized value separately; never overwrite the raw value.
+2. **Audit units independently.** Verify the source unit and meaning of `OpnIntrst` (OI), `ChngInOpnIntrst` (change in OI) and `TtlTradgVol` (volume) separately against the official field definitions and real files. Do not assume volume and OI share a unit, or assume the change-in-OI unit without evidence.
+3. **Use date-specific lot size.** Resolve lot/market-lot quantity from the contract metadata applicable to that contract and date. Do not apply today's lot size to historical observations.
+4. **Keep CE and PE separate.** Never aggregate, normalize or calculate one option side using the other side's contract observations.
+5. **Keep expiries separate.** Never combine weekly and monthly expiries or carry values across expiries.
+6. **Missing is not zero.** A missing field, missing report or missing contract row remains missing/unknown. An explicitly reported numeric zero remains zero; do not manufacture a zero for absence.
+7. **Do not guess conflicting mappings.** If UDiFF and MII identifiers or contract attributes conflict, do not force a join or infer a replacement contract. Flag the mismatch and exclude the affected record/calculation until reconciled.
+
+For every normalized value, retain the native source value and unit, normalized value and unit (only when justified), conversion factor and conversion-rule version (if a conversion is applied), and validation status. An unknown or unverified unit blocks every calculation that depends on that unit. The actual UDiFF/MII schema, field meanings, unit conventions and conversion tests must be documented against downloaded official files before analytics use.
+
 ## 11. SRC-10 — Date and F&O holiday reference
 
 - Maintain an exchange calendar dataset with source URL, calendar year, publication date, imported/verified date and checksum where applicable.
@@ -339,6 +353,8 @@ Phase 4/6 must inspect actual official file headers and known contract rows, doc
 - Deleting imported files must not silently delete normalized data; clearing all application data must delete every market-data-derived record.
 - The original phone Downloads copy is outside browser storage and must be deleted by the user through the phone's file manager.
 
-**Owner approval (P01-06, 30 November 2026):** The owner approved the core, conditional and supplementary source inventory and the manual download procedure above. This approval does not approve the unresolved normalized option-contract field contract, source units, analytical formulas, or any remaining Phase 1 item.
+**Owner approval (P01-06, 30 November 2026):** The owner approved the core, conditional and supplementary source inventory and the manual download procedure above.
+
+**Owner approval (P01-07, 30 November 2026):** The owner approved the seven normalized-field/source-unit safeguards in Section 10.1. This is approval of the policy only; the actual source-unit/schema audit and validation tests remain outstanding. No analytical formula or source-unit value has been approved by assumption.
 
 **End of NSE data catalogue.**
