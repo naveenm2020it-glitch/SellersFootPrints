@@ -246,7 +246,9 @@ Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until e
 
 ## Phase 2 — Mobile PWA foundation and interface shell
 
-**Status:** NOT_STARTED  
+**Status:** IN_PROGRESS — started 30 November 2026  
+**Working branch:** `phase/2-mobile-pwa-foundation`  
+**Starting commit (main):** `67a92568ab1f5fb75e57090fd354e4f09a3fac40`  
 **Objective:** Deliver an installable, usable mobile application shell.
 
 ### Checklist
