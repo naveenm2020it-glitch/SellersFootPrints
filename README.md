@@ -21,7 +21,7 @@ Read the [Master Roadmap](docs/roadmap/MASTER_ROADMAP.md) first. It defines 15 p
 - Narrow, evidence-backed S1, S2, R1 and R2 candidates around the previous NIFTY close.
 - Historical backtesting with chronological validation and explicit limitations.
 
-**Important:** EOD OI and price/volume behaviour cannot prove the aggressor or identity of a seller at a strike. The application will report writing-consistent inference and persistent OI concentration, not confirmed seller positions. Daily OHLC does not prove intraday touch order or rejection.
+**Important:** EOD OI and price/volume behaviour cannot prove the aggressor or identity of a seller at a strike. The application reports writing-consistent inference and persistent OI concentration, not confirmed seller positions. The next-session intraday use refers only to fixed reference zones derived from the previous EOD close; it is not live seller detection or live OI monitoring. Daily OHLC can measure range intersection and close location, but cannot prove intraday touch order or rejection.
 
 ## Data and privacy boundaries
 
