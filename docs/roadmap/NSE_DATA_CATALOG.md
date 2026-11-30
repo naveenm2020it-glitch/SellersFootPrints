@@ -16,7 +16,7 @@ Official starting points:
 - NSE historical reports, including index and India VIX history: https://www.nseindia.com/resources/historical-reports-capital-market-daily-monthly-archives
 - NSE India VIX methodology and historical value entry point: https://www.nseindia.com/static/products-services/indices-indiavix-index
 - NSE NIFTY 50 index information: https://www.nseindia.com/static/products-services/indices-nifty50-index
-- NSE trading calendar/holiday circulars: https://www.nseindia.com/market-data/market-holidays
+- NSE F&O 2026 holiday circular (year-specific example): https://nsearchives.nseindia.com/content/circulars/FAOP71777.pdf. For each new calendar year, use that year's official NSE F&O trading-holiday circular; do not carry a prior year's calendar forward.
 
 The report catalogue currently exposes the UDiFF Common Bhavcopy Final ZIP, MII contract files, participant-wise OI, participant-wise trading volume, daily settlement prices, daily volatility and related F&O reports. The old Common Bhavcopy format is marked discontinued from July 2024; do not build the importer around the discontinued format.
 
