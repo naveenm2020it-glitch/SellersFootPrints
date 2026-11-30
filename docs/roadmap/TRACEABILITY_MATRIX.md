@@ -1,7 +1,7 @@
 # Requirements Traceability Matrix
 
-**Version:** 1.6  
-**Status:** Owner approval recorded for P01-02 (writing-consistent inference only), P01-03 and P01-04 (10 analysis sessions plus one separate baseline), and P01-05 (next valid exchange session as fixed-level target), P01-06 (official NSE source inventory and manual download procedure), and P01-07 (normalized contract-field policy and source-data safeguards); remaining Phase 1 approval pending.  
+**Version:** 1.7  
+**Status:** Owner approval recorded for P01-02 (writing-consistent inference only), P01-03 and P01-04 (10 analysis sessions plus one separate baseline), and P01-05 (next valid exchange session as fixed-level target), P01-06 (official NSE source inventory and manual download procedure), and P01-07 (normalized contract-field policy and source-data safeguards); partial P01-08 selected-expiry output rule approved; remaining Phase 1 approval pending.  
 **Parent:** [Master Roadmap](MASTER_ROADMAP.md)
 
 This matrix maps each fixed product requirement to its phase checklist, test evidence and report. It is a navigation/traceability aid, not a separate source of requirements. The Master Roadmap and its companion specifications remain authoritative.
@@ -60,7 +60,7 @@ For every checkbox in the Master Roadmap:
 | EXP-01 | Nearest expiry is derived from date-specific verified contract data | P05 | Historical expiry-resolution tests | RPT-03 |
 | EXP-02 | User can override only to an available expiry | P05 | Override tests | RPT-03 |
 | EXP-03 | Changing date resets default expiry; changing expiry preserves date/window | P05 | UI/state tests | RPT-03 |
-| EXP-04 | Weekly/monthly expiry and all strike data remain separate | P05–P09 | Cross-expiry contamination tests | RPT-03, RPT-04 |
+| EXP-04 | Keep expiry observations separate; S1/S2/R1/R2 must use only the user-selected expiry, with no cross-expiry OI/score pooling (selected-expiry output rule partially owner-approved under P01-08) | P01, P05–P09 | Cross-expiry contamination tests proving other expiries cannot alter selected-expiry levels | RPT-03, RPT-04, RPT-08 |
 | EXP-05 | Contract absence is not forward-filled | P05, P06 | Missing/new-listing contract fixtures | RPT-03, RPT-04 |
 
 ## 5. Analytical requirements
