@@ -251,6 +251,8 @@ Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until e
 **Starting commit (main):** `67a92568ab1f5fb75e57090fd354e4f09a3fac40`  
 **Objective:** Deliver an installable, usable mobile application shell.
 
+**Owner-approved interface direction — 30 November 2026:** Use a premium, restrained iPhone-inspired visual language without copying Apple's proprietary interface assets. Provide a blue-and-white light theme and a near-black dark theme. Default appearance follows the device/system appearance preference; Settings may offer System, Light and Dark overrides, with System as the default. Use a consistent set of clean, minimal line icons with restrained stroke weight, clear alignment and no decorative clutter. Apply consistent rounded surfaces, subtle borders, restrained shadows, readable system-style typography, accessible contrast and touch-friendly controls. The visual treatment applies across navigation, cards, buttons, inputs, dialogs and charts. Treat this as the design direction for P02-02 and the UI shell; it does not add or change checklist IDs.
+
 ### Checklist
 - [ ] `P02-01` Create the React + Vite application in the supplied repository.
 - [ ] `P02-02` Implement a responsive mobile-first layout for the owner's phone.
