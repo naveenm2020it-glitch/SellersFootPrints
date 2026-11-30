@@ -1,10 +1,10 @@
 # SellersFootPrints — Master Roadmap and Phase Acceptance Checklists
 
-**Document version:** 3.2  
+**Document version:** 3.3  
 **Baseline date:** 30 November 2026  
 **Repository:** https://github.com/naveenm2020it-glitch/SellersFootPrints  
 **Default branch:** `main`  
-**Roadmap branch:** `phase/1-p01-20-report-catalog-approval`  
+**Roadmap branch:** `phase/1-p01-21-closeout-procedure-approval`  
 **Product:** NIFTY Seller Footprints — EOD-derived next-session intraday reference levels  
 **Status:** Owner-approved controlled baseline — implementation remains gated by phase acceptance and PR review
 
@@ -198,6 +198,8 @@ Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until e
 **Owner approval recorded — 30 November 2026 (P01-20):** The owner approved the complete report catalogue, including its shared report-design/privacy rules and all fourteen application reports (RPT-01 through RPT-14), as documented in `BACKTEST_AND_REPORT_CATALOG.md` version 1.5. This approval includes the P01-20 clarifications: (1) RPT-02 permits standard mode only under the current approved baseline; if a mandatory input is missing or invalid, the affected standard analysis/calculation is unavailable. No degraded mode, substitution, zero replacement or forward-fill is permitted; any future degraded mode requires separate explicit owner approval, versioned requirements and tests. (2) RPT-03 requires date-matched historical MII contract availability and disclosure of historical gaps; a current contract master or alternate source must not silently replace missing historical MII data. Any alternate source requires separate explicit owner approval and versioning. Reports remain generated and stored locally; real NSE source files, normalized market records, strike-level outputs and backtest data must never be uploaded to GitHub, cloud storage or telemetry. GitHub may contain report definitions/templates and synthetic fixtures only. This approval freezes report definitions and acceptance expectations; it does not mean reports are implemented or actual NSE files have been validated. This approval does not approve the remaining Phase 1 items or close Phase 1.
 
 
+**Owner approval recorded — 30 November 2026 (P01-21):** The owner approved the phase-specific checklist governance and universal closeout procedure. Every phase-specific checklist item must retain its stable ID and exact acceptance meaning; each phase must be audited item by item and checked only when verifiable evidence exists. The mandatory nine-step end-of-phase procedure must be followed: freeze the reviewed branch/commit; audit every phase checkbox; run required automated and manual/mobile tests; prepare the phase closeout report; link non-market-data evidence; audit U-01 through U-15; keep incomplete work open and document blockers; when all applicable checks pass, obtain owner approval and merge the approved phase PR into `main`; then record the completion date, PR, merge SHA, evidence and closeout report while preserving historical records. The U-01–U-15 list in this Master Roadmap is a reusable unchecked template and must be evaluated afresh for every phase. Phase 0's completed universal-closeout evidence remains in its historical closeout report and must not be treated as satisfying later phases. The standard Phase Closeout Template now carries the same stable U IDs and the evidence, test, privacy, defect, owner-decision and merge-record sections. A phase cannot be marked `COMPLETED` until all applicable phase-specific and universal checks have evidence, owner approval is recorded, and the approved PR is merged into `main`. This approval does not approve P01-22 or close Phase 1.
+
 ### Checklist
 - [x] `P01-01` Approve the product objective and every project-wide constraint in Section 2. Owner approved on 30-Nov-2026; see the P01-01 owner approval record above.
 - [x] `P01-02` Approve the distinction between writing-consistent inference and confirmed seller identity. Owner approved on 30-Nov-2026; see the P01-02 owner approval record above.
@@ -219,7 +221,7 @@ Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until e
 - [x] `P01-18` Approve permanent first-release EOD-only limits: calculate after completed analysis-date EOD and freeze levels for the whole next valid session; display as static reference zones only; no live index/option feed, live OI, intraday recalculation, live seller detection or touch/rejection alerts; external live-chart comparison remains outside the app; daily OHLC cannot prove touch order, first touch, true intraday rejection, seller defence or order flow; display these limitations in the UI and exports. Owner approved on 30-Nov-2026.
 - [x] `P01-19` Approve the chronological training/validation/untouched-holdout or predeclared walk-forward protocol; compare FSF+PPF (60:40 candidate), maximum-OI/nearest-OI, PPF-only and FSF-only on identical samples; report coverage, sample counts/denominators, P01-17 outcomes (including separate gap-through and ambiguous cases), zone width, distance and regime/period stability; test predeclared weight/lookback/threshold/proximity alternatives without changing the ten-session operational baseline; never select on touch rate alone or force a winner (`NO_CLEAR_WINNER`); keep P&L/Sharpe/win-rate out of scope absent separate approval. Owner approved on 30-Nov-2026.
 - [x] `P01-20` Approve the complete report catalogue (RPT-01–RPT-14), shared report-design/privacy rules, mandatory metadata/provenance/denominators, local-only reporting/export boundaries, RPT-02 no-degraded-mode/missing-mandatory-input rules, and RPT-03 historical-MII/no-silent-fallback rules. Owner approved on 30-Nov-2026.
-- [ ] `P01-21` Approve the phase checklists and universal closeout procedure.
+- [x] `P01-21` Approve stable phase-specific checklist IDs and evidence-based item review; require the nine-step end-of-phase procedure; use U-01–U-15 as an unchecked reusable template and re-evaluate them for every phase; preserve Phase 0's completed closeout evidence only in its historical report; use the standard closeout report with checklist, test, privacy, defect, owner decision and merge evidence; never mark a phase COMPLETED until all applicable checks have evidence, the owner approves, and the approved PR is merged into main. Owner approved on 30-Nov-2026.
 - [ ] `P01-22` Record every unresolved assumption explicitly; no unresolved assumption may be silently converted into a production formula.
 
 **Deliverables:** Approved analytical specification, NSE data catalogue, report catalogue, traceability matrix and signed-off baseline.
@@ -648,25 +650,25 @@ Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until e
 
 ## 5. Universal phase closeout checklist
 
-This checklist is mandatory for every phase and is completed in addition to that phase's specific checklist.
+This is a reusable checklist template for every phase and is completed in addition to that phase's specific checklist. The items below are intentionally unchecked in the Master Roadmap template. Evaluate all 15 IDs separately for each phase and record their actual status and evidence in that phase's closeout report; never carry a previous phase's checked status forward. Phase 0's historical completion evidence remains recorded in [PHASE-0-CLOSEOUT.md](../phase-reports/PHASE-0-CLOSEOUT.md).
 
-- [x] `U-01` Every phase-specific checkbox has been reviewed.
-- [x] `U-02` Every checked item has a verifiable evidence link or test record.
-- [x] `U-03` Every failed or incomplete item remains unchecked.
-- [x] `U-04` All required automated tests for the phase have passed. (Repository guardrail CI passed; no frontend tests exist in Phase 0.)
-- [x] `U-05` All required manual/mobile tests for the phase have passed. (No application exists in Phase 0; no mobile test is required for repository foundation.)
-- [x] `U-06` No known release-blocking defect is hidden or omitted.
-- [x] `U-07` No unapproved requirement, formula, source or scope change was introduced.
-- [x] `U-08` No raw NSE report or user market data was committed or uploaded.
-- [x] `U-09` Documentation and README links are current.
-- [x] `U-10` Phase closeout report is complete using the standard template.
-- [x] `U-11` Closeout report lists unfinished items and blockers, or explicitly states none.
-- [x] `U-12` Pull request contains only the approved phase scope.
-- [x] `U-13` Project owner has reviewed and approved the phase. Owner explicitly approved Phase 0 completion on 30-Nov-2026.
-- [x] `U-14` Approved pull request has been merged into `main`. PR #2 merged on 30-Nov-2026; merge commit [`04dca5b647983c3389457477d5d16ac8d67a5028`](https://github.com/naveenm2020it-glitch/SellersFootPrints/commit/04dca5b647983c3389457477d5d16ac8d67a5028).
-- [x] `U-15` Master roadmap status, completion date, merge commit and report link have been updated in this commit and the Phase 0 closeout report.
+- [ ] `U-01` Every phase-specific checkbox has been reviewed.
+- [ ] `U-02` Every checked item has verifiable evidence linked or recorded.
+- [ ] `U-03` Every failed or incomplete item remains unchecked.
+- [ ] `U-04` All required automated tests for the phase have passed, or any approved non-applicability is documented with evidence.
+- [ ] `U-05` All required manual/mobile tests for the phase have passed, or any approved non-applicability is documented with evidence.
+- [ ] `U-06` No known release-blocking defect is hidden or omitted; open defects and blockers are recorded.
+- [ ] `U-07` No unapproved requirement, formula, source, scope or acceptance change was introduced.
+- [ ] `U-08` No raw NSE report, user market data or backtest data was committed or uploaded to a remote service.
+- [ ] `U-09` Documentation and README links are current.
+- [ ] `U-10` The phase closeout report is complete using the standard template.
+- [ ] `U-11` The closeout report lists unfinished items and blockers, or explicitly states none.
+- [ ] `U-12` The phase PR contains only approved phase scope.
+- [ ] `U-13` The project owner has reviewed and explicitly approved the phase.
+- [ ] `U-14` The approved phase PR has been merged into `main`.
+- [ ] `U-15` The Master Roadmap records the phase status, completion date, PR URL, merge commit SHA, evidence and closeout report link.
 
-**Completion rule:** The phase may be marked `COMPLETED` only when every applicable item above is checked and the evidence is present. If any item is unchecked, the phase stays open.
+**Completion rule:** A phase may be marked `COMPLETED` only when every applicable phase-specific item and all applicable universal items have verifiable evidence, the project owner has approved the phase, and the approved phase PR has been merged into `main`. If any required item is unchecked, failed, blocked or lacks evidence, the phase stays open.
 
 ## 6. Mandatory project reports and where they live
 
