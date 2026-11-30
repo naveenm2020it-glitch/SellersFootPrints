@@ -1,10 +1,10 @@
 # SellersFootPrints — Master Roadmap and Phase Acceptance Checklists
 
-**Document version:** 3.1  
+**Document version:** 3.2  
 **Baseline date:** 30 November 2026  
 **Repository:** https://github.com/naveenm2020it-glitch/SellersFootPrints  
 **Default branch:** `main`  
-**Roadmap branch:** `phase/1-p01-19-model-evaluation-approval`  
+**Roadmap branch:** `phase/1-p01-20-report-catalog-approval`  
 **Product:** NIFTY Seller Footprints — EOD-derived next-session intraday reference levels  
 **Status:** Owner-approved controlled baseline — implementation remains gated by phase acceptance and PR review
 
@@ -88,6 +88,8 @@ At the end of every phase, perform this exact procedure:
    - record completion date, PR URL, merge commit SHA, test evidence and closeout report link;
    - create/update the phase closeout report in `docs/phase-reports/`.
 9. Keep the historical completion record. If a later defect invalidates an acceptance, open a corrective issue/change record; do not silently erase the original phase history.
+
+**Owner approval recorded — 30 November 2026 (P01-20):** The owner approved the complete report catalogue, including its shared report-design/privacy rules and all fourteen application reports (RPT-01 through RPT-14), as documented in `BACKTEST_AND_REPORT_CATALOG.md` version 1.4. This approval includes the P01-20 clarifications: (1) RPT-02 permits standard mode only under the current approved baseline; if a mandatory input is missing or invalid, the affected standard analysis/calculation is unavailable. No degraded mode, substitution, zero replacement or forward-fill is permitted; any future degraded mode requires separate explicit owner approval, versioned requirements and tests. (2) RPT-03 requires date-matched historical MII contract availability and disclosure of historical gaps; a current contract master or alternate source must not silently replace missing historical MII data. Any alternate source requires separate explicit owner approval and versioning. Reports remain generated and stored locally; real NSE source files, normalized market records, strike-level outputs and backtest data must never be uploaded to GitHub, cloud storage or telemetry. GitHub may contain report definitions/templates and synthetic fixtures only. This approval freezes report definitions and acceptance expectations; it does not mean reports are implemented or actual NSE files have been validated. This approval does not approve the remaining Phase 1 items or close Phase 1.
 
 ### Checklist change control — no ad hoc checklist expansion
 
@@ -214,7 +216,7 @@ Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until e
 - [x] `P01-17` Approve next-session daily OHLC outcomes for each level independently: inclusive zone-range intersection; ordinary no-touch on the favourable side; separate gap-through support/resistance when the entire range is beyond the zone on the adverse side; touch + favourable close-side proxy; touch + adverse close-side proxy; close-inside including exact boundary closes; missing/invalid data as ambiguous with reasons; multiple-zone touch order unknown. Owner approved on 30-Nov-2026. These are EOD measurement proxies, not intraday rejection or trading-success claims.
 - [x] `P01-18` Approve permanent first-release EOD-only limits: calculate after completed analysis-date EOD and freeze levels for the whole next valid session; display as static reference zones only; no live index/option feed, live OI, intraday recalculation, live seller detection or touch/rejection alerts; external live-chart comparison remains outside the app; daily OHLC cannot prove touch order, first touch, true intraday rejection, seller defence or order flow; display these limitations in the UI and exports. Owner approved on 30-Nov-2026.
 - [x] `P01-19` Approve the chronological training/validation/untouched-holdout or predeclared walk-forward protocol; compare FSF+PPF (60:40 candidate), maximum-OI/nearest-OI, PPF-only and FSF-only on identical samples; report coverage, sample counts/denominators, P01-17 outcomes (including separate gap-through and ambiguous cases), zone width, distance and regime/period stability; test predeclared weight/lookback/threshold/proximity alternatives without changing the ten-session operational baseline; never select on touch rate alone or force a winner (`NO_CLEAR_WINNER`); keep P&L/Sharpe/win-rate out of scope absent separate approval. Owner approved on 30-Nov-2026.
-- [ ] `P01-20` Approve the full report catalogue in `BACKTEST_AND_REPORT_CATALOG.md`.
+- [x] `P01-20` Approve the complete report catalogue (RPT-01–RPT-14), shared report-design/privacy rules, mandatory metadata/provenance/denominators, local-only reporting/export boundaries, RPT-02 no-degraded-mode/missing-mandatory-input rules, and RPT-03 historical-MII/no-silent-fallback rules. Owner approved on 30-Nov-2026.
 - [ ] `P01-21` Approve the phase checklists and universal closeout procedure.
 - [ ] `P01-22` Record every unresolved assumption explicitly; no unresolved assumption may be silently converted into a production formula.
 
