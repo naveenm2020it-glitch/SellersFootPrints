@@ -2,7 +2,7 @@
 
 **NIFTY option seller-footprint and next-session support/resistance research application.**
 
-The project is planned as a free-first, mobile-first React/Vite Progressive Web App (PWA). Imported NSE reports, normalized market data, analysis outputs and backtest datasets are intended to remain in the user's phone/browser storage. Render Static Site is the planned initial host. GitHub is for code, documentation and synthetic tests only.
+The owner-approved project objective is a free-first, mobile-first React/Vite Progressive Web App (PWA). Imported NSE reports, normalized market data, analysis outputs and backtest datasets are intended to remain in the user's phone/browser storage. Render Static Site is the planned initial host. GitHub is for code, documentation and synthetic tests only.
 
 ## Project control documents
 
@@ -49,4 +49,4 @@ See [docs/development/FOUNDATION.md](docs/development/FOUNDATION.md) for the doc
 
 ## Development status
 
-Phase 0 repository foundation is in progress on the phase/0-repository-foundation branch. No analytical engine or production deployment should be considered complete until its phase acceptance evidence and closeout report are recorded.
+Phase 0 repository foundation is awaiting final phase review on the phase/0-repository-foundation branch. The owner has approved the project objective and confirmed that no additional external service is needed. No analytical engine or production deployment should be considered complete until its phase acceptance evidence and closeout report are recorded.
