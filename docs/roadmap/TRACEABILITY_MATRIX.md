@@ -1,7 +1,7 @@
 # Requirements Traceability Matrix
 
-**Version:** 3.0  
-**Status:** Owner approval recorded for P01-02 (writing-consistent inference only), P01-03 and P01-04 (10 analysis sessions plus one separate baseline), P01-05 (next valid exchange session as fixed-level target), P01-06 (official NSE source inventory and manual download procedure), P01-07 (normalized contract-field policy and source-data safeguards), P01-08 (selected-expiry output isolation and CE/PE calculation separation), P01-09 (full selected-expiry strike-range coverage without ATM/fixed pre-truncation), P01-10 (FSF candidate components and weights), P01-11 (PPF candidate components and weights), P01-12 (60:40 FSF/PPF combined-score baseline candidate), P01-13 (comparable-group normalization and strict missing-data policy), P01-14 (European BSM repricing and official rate/carry source policy), P01-15 (India VIX expected-move formula candidates and proximity-multiplier test grid), P01-16 (selected-expiry, adjacent-strike zone construction and level ranking), P01-17 (next-session daily OHLC outcomes with separate gap-through classifications), and P01-18 (permanent first-release EOD-only/static-reference limitations), P01-19 (chronological model-evaluation and selection protocol), and P01-20 (complete RPT-01–RPT-14 report catalogue, including the no-degraded-mode rule for missing mandatory inputs and historical-MII no-silent-fallback rule); P01-21 and P01-22 remain pending.
+**Version:** 3.1  
+**Status:** Owner approval recorded for P01-02 (writing-consistent inference only), P01-03 and P01-04 (10 analysis sessions plus one separate baseline), P01-05 (next valid exchange session as fixed-level target), P01-06 (official NSE source inventory and manual download procedure), P01-07 (normalized contract-field policy and source-data safeguards), P01-08 (selected-expiry output isolation and CE/PE calculation separation), P01-09 (full selected-expiry strike-range coverage without ATM/fixed pre-truncation), P01-10 (FSF candidate components and weights), P01-11 (PPF candidate components and weights), P01-12 (60:40 FSF/PPF combined-score baseline candidate), P01-13 (comparable-group normalization and strict missing-data policy), P01-14 (European BSM repricing and official rate/carry source policy), P01-15 (India VIX expected-move formula candidates and proximity-multiplier test grid), P01-16 (selected-expiry, adjacent-strike zone construction and level ranking), P01-17 (next-session daily OHLC outcomes with separate gap-through classifications), and P01-18 (permanent first-release EOD-only/static-reference limitations), P01-19 (chronological model-evaluation and selection protocol), and P01-20 (complete RPT-01–RPT-14 report catalogue, including the no-degraded-mode rule for missing mandatory inputs and historical-MII no-silent-fallback rule); P01-21 (stable phase-specific checklist governance and reusable U-01–U-15 closeout procedure) is owner-approved; P01-22 remains pending.
 **Parent:** [Master Roadmap](MASTER_ROADMAP.md)
 
 This matrix maps each fixed product requirement to its phase checklist, test evidence and report. It is a navigation/traceability aid, not a separate source of requirements. The Master Roadmap and its companion specifications remain authoritative.
@@ -14,6 +14,14 @@ For every checkbox in the Master Roadmap:
 - IDs do not change when text is clarified without changing meaning.
 - Reordering or changing an acceptance item requires an owner-approved versioned change record.
 - The phase closeout report must use these IDs and exact checklist wording.
+
+### 1.1 Phase checklist and closeout governance
+
+| Requirement ID | Requirement | Phase/checklist | Verification | Output/evidence |
+|---|---|---|---|---|
+| GOV-01 | Every phase-specific checklist item has a stable ID and is reviewed individually; items are checked only when verifiable evidence exists; failed/incomplete items remain open; N/A requires a written reason and owner approval | All phases, P01-21 | Checklist-ID audit, evidence-link review and N/A approval review | Master Roadmap and phase closeout report |
+| GOV-02 | U-01 through U-15 are reusable universal closeout checks and must be evaluated afresh for each phase; no phase may inherit another phase's checked status | All phases, P01-21 | Verify all 15 IDs appear in the closeout template and each phase report records its own status/evidence | Phase Closeout Template and phase report |
+| GOV-03 | Phase completion requires the nine-step closeout procedure, all applicable checklist evidence, required tests, owner approval, approved PR merge into main, and a final roadmap/report record | All phases, P01-21 | Closeout audit of branch/commit, tests, defects, privacy, owner decision, merged PR SHA and roadmap record | Master Roadmap and phase closeout report |
 
 ## 2. Product, privacy and deployment requirements
 
