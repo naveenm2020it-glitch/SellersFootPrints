@@ -1,10 +1,10 @@
 # SellersFootPrints — Master Roadmap and Phase Acceptance Checklists
 
-**Document version:** 1.6  
+**Document version:** 1.7  
 **Baseline date:** 30 November 2026  
 **Repository:** https://github.com/naveenm2020it-glitch/SellersFootPrints  
 **Default branch:** `main`  
-**Roadmap branch:** `phase/1-p01-05-target-session-approval`  
+**Roadmap branch:** `phase/1-p01-06-nse-report-inventory-approval`  
 **Product:** NIFTY Seller Footprints — EOD-derived next-session intraday reference levels  
 **Status:** Owner-approved controlled baseline — implementation remains gated by phase acceptance and PR review
 
@@ -151,13 +151,17 @@ Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until e
 
 **Owner approval recorded — 30 November 2026 (P01-05):** The owner explicitly approved the target-session convention: for analysis date D, the target is the first valid NSE exchange trading session after D. Weekends and exchange holidays are skipped. Reference levels are generated only after D's completed EOD data is available and remain fixed throughout the target session; there is no live OI refresh or intraday recalculation. In backtests, target-session data is used only to evaluate outcomes and never to generate or revise that session's levels. This approval does not approve the remaining Phase 1 items or close Phase 1.
 
+
+
+**Owner approval recorded — 30 November 2026 (P01-06):** The owner approved the NSE source inventory and manual download procedure in `NSE_DATA_CATALOG.md`: core inputs are (1) F&O UDiFF Common Bhavcopy Final, (2) date-matched NSE-exclusive F&O-MII contract files where historically available, (3) official NIFTY 50 historical OHLC, (4) official India VIX history for the full volatility-aware mode, and (5) official F&O holiday circulars and special-session notices. Conditional sources are NIFTY 50 dividend-yield history (only if the approved carry model requires it), F&O Daily Settlement Prices and F&O Daily Volatility (diagnostics only after schema/use approval). Participant-wise reports, clearing-member reports, NCL/combined OI reports, market-activity reports and spread-contract files are excluded from routine analysis. Missing files or fields are not reconstructed or substituted; source coverage and historical contract-master availability must be disclosed. This approval does not approve the remaining Phase 1 items or close Phase 1.
+
 ### Checklist
 - [x] `P01-01` Approve the product objective and every project-wide constraint in Section 2. Owner approved on 30-Nov-2026; see the P01-01 owner approval record above.
 - [x] `P01-02` Approve the distinction between writing-consistent inference and confirmed seller identity. Owner approved on 30-Nov-2026; see the P01-02 owner approval record above.
 - [x] `P01-03` Approve the daily operational window of 10 observations for next-session reference levels: selected completed EOD date D plus the nine previous valid NSE F&O/index sessions. Owner approved on 30-Nov-2026; actual exchange sessions must be resolved from the validated NSE calendar and report coverage.
 - [x] `P01-04` Approve one immediately preceding valid NSE F&O/index session as a separate calculation baseline for the oldest analysis observation's OI/premium changes; it is additional to and not counted among the ten observations. If its data is missing or invalid, affected baseline-dependent features remain non-computable; no imputation or forward-fill. Owner approved on 30-Nov-2026.
 - [x] `P01-05` Approve the first valid NSE exchange session after analysis date D as the target session. Skip weekends and exchange holidays; generate levels only from D's completed EOD data and keep them fixed throughout the target session, with no live OI refresh or intraday recalculation. Use target-session data only for backtest outcome evaluation, never signal generation. Owner approved on 30-Nov-2026.
-- [ ] `P01-06` Approve the exact core, conditional and supplementary NSE report inventory in `NSE_DATA_CATALOG.md`.
+- [x] `P01-06` Approve the core, conditional and supplementary official NSE source inventory and the manual download/coverage procedure in `NSE_DATA_CATALOG.md`. Owner approved on 30-Nov-2026; missing files are not reconstructed or substituted and historical MII contract-master availability must be disclosed.
 - [ ] `P01-07` Approve the normalized option-contract field contract and source-unit audit requirement.
 - [ ] `P01-08` Approve expiry-specific, CE/PE-separated calculation.
 - [ ] `P01-09` Approve full-chain coverage and prohibit ATM-only/fixed-strike discovery.
