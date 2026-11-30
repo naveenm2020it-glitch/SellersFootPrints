@@ -1,6 +1,6 @@
 # SellersFootPrints
 
-**NIFTY option seller-footprint and next-session support/resistance research application.**
+**NIFTY option seller-footprint research application for EOD-derived next-session intraday support/resistance reference levels.**
 
 The owner-approved project objective is a free-first, mobile-first React/Vite Progressive Web App (PWA). Imported NSE reports, normalized market data, analysis outputs and backtest datasets are intended to remain in the user's phone/browser storage. Render Static Site is the planned initial host. GitHub is for code, documentation and synthetic tests only.
 
@@ -13,14 +13,15 @@ Read the [Master Roadmap](docs/roadmap/MASTER_ROADMAP.md) first. It defines 15 p
 ## Analytical scope
 
 - Official NSE EOD data only.
-- Ten completed trading-session observations for each daily analysis.
+- Ten completed trading-session observations for each daily analysis (selected EOD date plus nine prior valid sessions), with one earlier baseline session where available.
+- Levels are calculated after the prior session close for use as reference zones during the next eligible session; the first release does not provide live intraday seller detection or live OI updates.
 - User-selected EOD date and automatic nearest eligible NIFTY expiry, with manual override.
 - Separate Fresh Seller Footprint (FSF) and Persistent Positioning Footprint (PPF) engines.
 - Expiry-specific, CE/PE-separated analysis across the full available strike chain.
 - Narrow, evidence-backed S1, S2, R1 and R2 candidates around the previous NIFTY close.
 - Historical backtesting with chronological validation and explicit limitations.
 
-**Important:** EOD OI and price/volume behaviour cannot prove the aggressor or identity of a seller at a strike. The application will report writing-consistent inference and persistent OI concentration, not confirmed seller positions. Daily OHLC does not prove intraday touch order or rejection.
+**Important:** EOD OI and price/volume behaviour cannot prove the aggressor or identity of a seller at a strike. The application reports writing-consistent inference and persistent OI concentration, not confirmed seller positions. The next-session intraday use refers only to fixed reference zones derived from the previous EOD close; it is not live seller detection or live OI monitoring. Daily OHLC can measure range intersection and close location, but cannot prove intraday touch order or rejection.
 
 ## Data and privacy boundaries
 
@@ -49,4 +50,4 @@ See [docs/development/FOUNDATION.md](docs/development/FOUNDATION.md) for the doc
 
 ## Development status
 
-Phase 0 repository foundation is awaiting final phase review on the phase/0-repository-foundation branch. The owner has approved the project objective and confirmed that no additional external service is needed. No analytical engine or production deployment should be considered complete until its phase acceptance evidence and closeout report are recorded.
+Phase 0 repository foundation was completed and merged into `main` on 30-Nov-2026 (PR #2). Phase 1 is in progress: the owner selected previous-session NSE EOD analysis for next-session intraday reference levels and a 10-session analysis window plus one earlier baseline as the candidate operational window. The remaining Phase 1 methodology and data-contract approvals are still open. No application implementation has started.
