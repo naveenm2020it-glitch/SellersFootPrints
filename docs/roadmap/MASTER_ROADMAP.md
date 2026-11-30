@@ -161,7 +161,7 @@ Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until e
 
 
 
-**Partial owner decision recorded — 30 November 2026 (P01-08):** The owner approved the selected-expiry output-isolation rule: calculate S1/S2/R1/R2 only from the expiry explicitly selected by the user; do not use OI or other observations from a different expiry to improve, supplement or alter those levels. This is a partial approval under P01-08 only. The P01-08 checklist remains unchecked until the remaining expiry/CE/PE calculation rules are explicitly approved.
+**Owner approval recorded — 30 November 2026 (P01-08, selected-expiry decision):** The owner approved the selected-expiry output-isolation rule: calculate S1/S2/R1/R2 only from the expiry explicitly selected by the user; do not use OI or other observations from a different expiry to improve, supplement or alter those levels. This was the first of the two decisions that together completed P01-08; the separate CE/PE approval is recorded below.
 
 
 
