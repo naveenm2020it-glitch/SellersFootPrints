@@ -90,7 +90,7 @@ Each U-ID is evaluated for Phase 1 only. Items requiring a separate owner decisi
 - [x] `U-12` The merged requirements PR sequence contains only the approved Phase 1 documentation scope.
 - [x] `U-13` Project owner explicitly approved the overall Phase 1 closeout report on 30-Nov-2026 in the conversation after reviewing PR #28. Approval is recorded; merge of the approved closeout PR remains the final completion gate.
 - [x] `U-14` The approved requirements PR sequence has been merged into `main`.
-- [ ] `U-15` Final Phase 1 status, completion date, closeout PR/merge SHA and report link must be recorded only after owner approval and final closeout merge.
+- [x] `U-15` Final Phase 1 status, completion date, closeout PR/merge SHA and report link recorded after owner approval and merge of PR #28 into `main` on 30-Nov-2026. Merge commit SHA: `0822121b0e60204768834a9622e4163f50b96768`.
 
 ## 5. Test and validation evidence
 
@@ -143,31 +143,31 @@ No application defects are known from this requirements-only phase. UA-03–UA-2
 
 ## 9. Phase decision
 
-- [ ] **COMPLETED**
+- [x] **COMPLETED**
 - [ ] **IN_PROGRESS**
 - [ ] **BLOCKED**
-- [x] **REVIEW_REQUIRED**
+- [ ] **REVIEW_REQUIRED**
 
-**Decision rationale:** All P01-01–P01-22 owner-approval items are complete; U-04/U-05 N/A and U-13 overall closeout approval have been explicitly approved by the owner on 30-Nov-2026. The approved closeout PR must still be merged, after which U-15 and the Master Roadmap completion record will be finalized. Phase 1 is not marked COMPLETED before that merge.
+**Decision rationale:** All P01-01–P01-22 owner-approval items and all applicable universal closeout checks U-01–U-15 are complete with evidence. U-04/U-05 N/A and U-13 overall closeout approval were explicitly approved by the owner on 30-Nov-2026. PR #28 was merged into `main` on 30-Nov-2026; the final merge SHA and roadmap record are recorded below. Phase 1 is COMPLETED. Phase 2 remains NOT_STARTED and may begin under its own phase-start gate.
 
 ## 10. If completed — roadmap update values
 
-Owner approval is recorded; the following merge-dependent fields will be finalized immediately after PR #28 merges.
+Final completion record after owner approval and merge of PR #28:
 
-- **Master roadmap status:** APPROVED — merge pending
-- **Completion date:** 30-Nov-2026 (owner approval date; formal completion is gated on merge)
+- **Master roadmap status:** COMPLETED
+- **Completion date:** 30-Nov-2026
 - **PR URL:** https://github.com/naveenm2020it-glitch/SellersFootPrints/pull/28
-- **Merge commit SHA:** Pending merge
+- **Merge commit SHA:** `0822121b0e60204768834a9622e4163f50b96768`
 - **Test evidence:** Repository data-boundary workflow run 46367934695; U-04/U-05 N/A owner-approved; documentation-only scope reviewed.
-- **Closeout report link:** https://github.com/naveenm2020it-glitch/SellersFootPrints/blob/main/docs/phase-reports/PHASE-1-CLOSEOUT.md (available after merge)
+- **Closeout report link:** https://github.com/naveenm2020it-glitch/SellersFootPrints/blob/main/docs/phase-reports/PHASE-1-CLOSEOUT.md
 - **Owner approval reference:** Explicit owner message “Approve phase 1 closeout” on 30-Nov-2026.
 
 ## 11. Owner review
 
 - **Owner decision:** APPROVED
 - **Decision date:** 30-Nov-2026
-- **Comments:** Owner explicitly approved the overall Phase 1 closeout on 30-Nov-2026 after review of PR #28. U-04 and U-05 N/A were separately approved. Formal phase completion remains gated on merging PR #28 and recording U-15.
+- **Comments:** Owner explicitly approved the overall Phase 1 closeout on 30-Nov-2026 after review of PR #28. U-04 and U-05 N/A were separately approved. PR #28 merged into `main`; U-15 and the final roadmap completion record are complete.
 
 ---
 
-**Reminder:** Phase 1 closeout is owner-approved and awaiting PR #28 merge plus U-15 recording. Phase 2 is not authorized to start until the merge-dependent completion record is finalized.
+**Final status:** Phase 1 is COMPLETED. Phase 2 is NOT_STARTED; begin it only after its own unresolved-assumptions review and phase-start checklist.
