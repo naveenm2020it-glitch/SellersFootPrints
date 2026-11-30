@@ -1,6 +1,6 @@
 # NSE Data Catalogue and Import Contract
 
-**Version:** 1.0  
+**Version:** 1.1  
 **Status:** Proposed baseline; confirm exact headers and units with actual official files during Phase 4  
 **Parent:** [Master Roadmap](MASTER_ROADMAP.md)
 
@@ -175,8 +175,9 @@ Limitations:
 
 For selected analysis date D:
 - Ten analysis observations: D and the nine previous valid NSE F&O/index sessions.
-- One earlier baseline observation may be used for first-window change calculations.
+- Use one earlier validated session as the calculation baseline for first-window OI/premium changes when the required source reports are available; it is not counted among the ten analysis observations. If unavailable, flag affected first-window changes as non-computable rather than treating them as zero or fabricating values.
 - Target session: next valid NSE trading session after D.
+- Generate S1/S2/R1/R2 after EOD of D as pre-session reference zones for use during target session D+1; live/intraday data refresh is outside this EOD-only scope.
 - Every date in the selected analysis window must have required core reports for a full-coverage run.
 - Report per-source coverage independently. Ten dates in a file list do not mean ten valid sessions unless every required file passes validation.
 
