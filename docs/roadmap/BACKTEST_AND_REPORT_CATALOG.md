@@ -1,6 +1,6 @@
 # Backtesting, Engine Output and Report Catalogue
 
-**Version:** 1.0  
+**Version:** 1.1  
 **Status:** Proposed baseline; owner approval required in Phase 1  
 **Parent:** [Master Roadmap](MASTER_ROADMAP.md)  
 **Companions:** [Analytical Engine Specification](ANALYTICAL_ENGINE_SPEC.md), [NSE Data Catalogue](NSE_DATA_CATALOG.md)
@@ -87,7 +87,8 @@ Acceptance: a user can tell exactly why every file was accepted, warned or rejec
 Required fields:
 - Analysis date.
 - Ten expected session dates, ordered oldest to newest.
-- Optional earlier baseline date.
+- Earlier baseline date, availability and validation status (outside the ten analysis observations).
+- Whether first-window OI/premium changes are computable from the baseline; otherwise, the explicit non-computable reason.
 - Target next valid trading date.
 - Official calendar version/source.
 - For each session: F&O Bhavcopy, MII contract file, NIFTY 50 and India VIX file status.
