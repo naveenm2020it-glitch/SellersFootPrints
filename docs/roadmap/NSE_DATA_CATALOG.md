@@ -1,7 +1,7 @@
 # NSE Data Catalogue and Import Contract
 
-**Version:** 1.2  
-**Status:** Owner approval recorded for P01-03 and P01-04 (10 analysis sessions plus one separate baseline); remaining Phase 1 data-contract approval pending. Confirm exact headers and units with actual official files during Phase 4.  
+**Version:** 1.3  
+**Status:** Owner approval recorded for P01-03 through P01-06 (10+1 session structure, next-session target and official NSE report inventory/download procedure). Actual file headers, units and date coverage remain subject to real-file audit in Phase 4; remaining Phase 1 data-contract approval is pending.  
 **Parent:** [Master Roadmap](MASTER_ROADMAP.md)
 
 ---
@@ -12,11 +12,16 @@ The application uses manually imported official NSE EOD files. The source report
 
 Official starting points:
 
-- NSE F&O reports: https://www.nse.in/all-reports-derivatives
+- NSE F&O historical/current reports: https://www.nseindia.com/all-reports-derivatives
+- NSE capital-market/index reports, including historical India VIX: https://www.nseindia.com/all-reports
+- NSE Indices historical index data and NIFTY 50 P/E, P/B and dividend-yield history: https://niftyindices.com/reports/historical-data
+- NSE F&O circulars archive: https://www.nseindia.com/resources/exchange-communication-circulars
 - NSE historical reports, including index and India VIX history: https://www.nseindia.com/resources/historical-reports-capital-market-daily-monthly-archives
 - NSE India VIX methodology and historical value entry point: https://www.nseindia.com/static/products-services/indices-indiavix-index
 - NSE NIFTY 50 index information: https://www.nseindia.com/static/products-services/indices-nifty50-index
-- NSE F&O 2026 holiday circular (year-specific example): https://nsearchives.nseindia.com/content/circulars/FAOP71777.pdf. For each new calendar year, use that year's official NSE F&O trading-holiday circular; do not carry a prior year's calendar forward.
+- Official 2026 F&O trading-holiday circular (year-specific example): https://nsearchives.nseindia.com/content/circulars/FAOP71777.pdf. For each calendar year, use that year's official F&O trading-holiday circular and subsequent amendments; do not carry a prior year's calendar forward.
+- NSE circular on daily MII contract-file dissemination (effective 5 February 2024): https://nsearchives.nseindia.com/content/circulars/MSD60315.pdf.
+- NSE circular describing separate NSE-exclusive and NSE/BSE F&O MII contract-file website variants (effective 13 April 2026): https://nsearchives.nseindia.com/content/circulars/FAOP73629.pdf.
 
 The report catalogue currently exposes the UDiFF Common Bhavcopy Final ZIP, MII contract files, participant-wise OI, participant-wise trading volume, daily settlement prices, daily volatility and related F&O reports. The old Common Bhavcopy format is marked discontinued from July 2024; do not build the importer around the discontinued format.
 
@@ -24,28 +29,95 @@ The report catalogue currently exposes the UDiFF Common Bhavcopy Final ZIP, MII 
 
 ## 2. Report inventory and priority
 
-| ID | Official report/source | Priority | Purpose | Required for full run? |
+| Source ID | Exact official report/source | Classification | Purpose | Download rule |
 |---|---|---|---|---|
-| NSE-01 | F&O UDiFF Common Bhavcopy Final (ZIP) | Core | Per-contract NIFTY CE/PE EOD observations | Yes |
-| NSE-02 | F&O-MII Contract File (.gz) | Core | Contract identity, expiry, strike, option type, lot-size/contract metadata | Yes |
-| NSE-03 | Historical Index Data — NIFTY 50 | Core | Official NIFTY spot/index daily OHLC and close | Yes |
-| NSE-04 | Historical Data — India VIX | Core for full volatility-aware mode | Daily volatility context and expected-move scaling | Yes for full mode; explicitly degraded mode only if owner approves |
-| NSE-05 | F&O Participant-wise Open Interest (CSV) | Supplementary | Broad participant-category index/stock futures/options positioning context | No |
-| NSE-06 | F&O Participant-wise Trading Volumes (CSV) | Supplementary | Broad participant-category trading activity context | No |
-| NSE-07 | F&O Daily Settlement Prices (CSV) | Supplementary | Cross-check settlement prices and contract values | No |
-| NSE-08 | F&O Daily Volatility (CSV) | Supplementary | Additional volatility cross-check after schema audit | No |
-| NSE-09 | F&O-MII Spd Contract File | Optional/conditional | Spread-contract metadata if a later approved feature requires it | No |
-| NSE-10 | Official NSE F&O trading holiday/calendar circular | Core resolver reference | Validate holidays, special sessions and target next session | Yes for calendar-aware mode |
+| SRC-01 | F&O - UDiFF Common Bhavcopy Final (zip) | Core | Contract-level NIFTY CE/PE EOD premium, OI, change in OI and volume | One final file for each of the 11 required F&O sessions |
+| SRC-02 | F&O-MII - Contract File (.gz) (NSE Exclusive contract) | Core | Date-specific contract identity, instrument, expiry, strike, CE/PE and lot/quantity metadata | One date-matched file for each of the 11 sessions where the historical file is available; disclose gaps |
+| SRC-03 | Historical Index Data — NIFTY 50 | Core | Official NIFTY 50 daily OHLC and close | One date-range CSV covering all signal-input dates and backtest target dates |
+| SRC-04 | Historical Data - India VIX | Core for the standard volatility-aware run | Market-wide volatility context and expected-move input | One date-range CSV covering all signal-input dates and backtest target dates |
+| SRC-05 | F&O - Participant wise Open Interest (csv) | Supplementary; excluded from routine run | Aggregate participant-category positioning context only | Do not download unless a separately approved market-context feature requires it |
+| SRC-06 | F&O - Participant wise Trading Volumes (csv) | Supplementary; excluded from routine run | Aggregate participant-category activity context only | Do not download unless a separately approved market-context feature requires it |
+| SRC-07 | F&O - Daily Settlement Prices | Conditional diagnostic | Separate settlement-price cross-check | Download only for an approved reconciliation test; never substitute for UDiFF closing premium |
+| SRC-08 | F&O - Daily Volatility | Conditional diagnostic | Additional volatility diagnostic after schema audit | Download only for an approved feature; never substitute for India VIX or contract-specific IV |
+| SRC-09 | F&O-MII - Spd Contract File (.gz) | Excluded from first release; future conditional | Spread-contract metadata | Do not download for current single-option-contract analysis |
+| SRC-10 | Official NSE F&O trading-holiday circulars and special-session notices | Core calendar reference | Validate actual F&O sessions, holidays and next target session | Obtain each relevant calendar-year circular plus later applicable amendments/notices |
+| SRC-11 | NIFTY 50 historical P/E, P/B and Dividend Yield values (select Div Yield) | Conditional; depends on P01-14 carry policy | Historical dividend-yield input if explicitly required by the approved pricing/carry model | Do not download routinely; only if P01-14 approves its use |
 
-### 2.1 Core-report rule
+### 2.1 Core-source rule
 
-A full seller-footprint run requires validated NSE-01, NSE-02, NSE-03 and NSE-04 for the required dates, plus a valid session calendar. A separate degraded mode may be implemented only if approved in Phase 1; it must clearly state which volatility-dependent outputs are unavailable and must not silently substitute values.
+A standard full volatility-aware run requires validated SRC-01, SRC-02, SRC-03 and SRC-04 for the required dates, plus a valid SRC-10 calendar. If India VIX is missing or invalid, the standard full run is blocked; a degraded mode is not approved by P01-06 and requires a separate owner decision. No missing file or field may be reconstructed, forward-filled or replaced with a different report.
 
-### 2.2 Supplementary participant-report rule
+### 2.2 Download workflow and exact steps
+
+All acquisition is manual from official NSE pages. Do not implement scraping, undocumented endpoints or automatic downloads.
+
+**A. UDiFF Bhavcopy and F&O-MII contract files**
+
+Official page: https://www.nseindia.com/all-reports-derivatives
+
+1. Open the page and select the Historical Reports view.
+2. Select the Futures & Options report group/segment.
+3. Set the required report date.
+4. Select only the exact report names:
+   - `F&O - UDiFF Common Bhavcopy Final (zip)`
+   - `F&O-MII - Contract File (.gz) (NSE Exclusive contract)`
+5. Use the page's download control. Do not select all reports and do not download intraday SPAN/margin files.
+6. Repeat for every required valid F&O session. Keep each original ZIP/GZ unchanged.
+
+For SRC-02, use the date-matched contract file for each session where it is historically available. NSE's public F&O contract-file dissemination began in February 2024; separate NSE-exclusive and NSE/BSE variants were displayed from 13 April 2026. For dates before the split, use only the date-specific historical NSE contract file whose provenance and scope can be verified. If a dated file is unavailable, record a contract-master coverage gap; do not use today's master to reconstruct a historical contract universe. The older single file may be used only after confirming it represents the required NSE contract universe for that date.
+
+**B. NIFTY 50 historical OHLC**
+
+Preferred official NSE Indices page: https://niftyindices.com/reports/historical-data
+
+1. Select the Historical Index Data report.
+2. Select the appropriate broad-based index type/sub-index type.
+3. Search for and select exactly `NIFTY 50`.
+4. Set From and To dates covering the oldest baseline/input session through the latest required target-outcome session.
+5. Submit and download using the CSV format link.
+
+Alternative official NSE page: https://www.nseindia.com/all-reports — open Historical Reports, find Indices > Historical Index Data, enter the same date range, view the data and download the CSV. Reconcile the index name and dates; do not use NIFTY futures or an adjusted proxy.
+
+**C. India VIX historical data**
+
+Official NSE page: https://www.nseindia.com/all-reports
+
+1. Open Historical Reports and locate `Historical Data - India Vix` under Indices.
+2. Enter the required From and To dates.
+3. Select View Data.
+4. Download the resulting CSV using the page's Multiple file Download control.
+5. Verify the file dates and retain the original CSV.
+
+**D. F&O calendar and special-session notices**
+
+1. Open the official NSE Exchange Communication Circulars page: https://www.nseindia.com/resources/exchange-communication-circulars.
+2. Search for the F&O department's annual `Trading holidays for the calendar year YYYY` circular.
+3. Download the original circular PDF for each year in the analysis/backtest period.
+4. Check later F&O notices for changes, unscheduled openings/closures and special/Muhurat sessions. Download and retain relevant amendments.
+5. Do not use the Capital Market (CM) holiday circular as a substitute for the F&O calendar.
+
+**E. Conditional sources — only after the feature is approved**
+
+- NIFTY 50 dividend yield: https://niftyindices.com/reports/historical-data. Select the P/E, P/B & Div.Yield values report, choose `NIFTY 50`, choose the date range, select `Div Yield`, submit and download CSV. Use only if P01-14 approves dividend yield as a carry input.
+- F&O Daily Settlement Prices and F&O Daily Volatility: on the F&O Historical Reports page, select the exact report and date. Download only for a specified approved diagnostic. These are not replacements for Bhavcopy close, India VIX or contract IV.
+
+### 2.3 Routine daily download quantity
+
+For one analysis date D, use 10 analysis observations plus the separate baseline: 11 valid F&O sessions in total.
+
+- SRC-01: 11 daily UDiFF Final ZIP files, one per valid session.
+- SRC-02: up to 11 date-matched MII contract files, one per session where historically available; show gaps explicitly.
+- SRC-03: one NIFTY 50 date-range CSV covering the 11 input sessions and the next target session when target outcomes are required.
+- SRC-04: one India VIX date-range CSV covering the 11 input sessions.
+- SRC-10: relevant yearly F&O holiday circulars and applicable special-session notices.
+
+For a historical backtest, extend SRC-01 through SRC-04 across the full local archive, including sufficient earlier sessions for each 10+1 signal window and the next valid session after each analysis date for outcome measurement. Do not confuse the routine 11-session input with the longer backtest history.
+
+### 2.4 Supplementary participant-report rule
 
 Participant-wise OI and participant-wise volume are aggregate category reports. They are not strike-level participant disclosures and do not identify the aggressor of a trade. They may appear in a separate broad market-context panel only after schema validation. They must never be used to assign an FII/client/proprietary seller to a particular NIFTY strike.
 
-## 3. NSE-01 — UDiFF Common Bhavcopy Final (ZIP)
+## 3. SRC-01 — UDiFF Common Bhavcopy Final (ZIP)
 
 ### 3.1 Import frequency and coverage
 
@@ -94,7 +166,7 @@ The actual allowed `FinInstrmTp` value(s) must be confirmed against the official
 
 Retain every valid available strike for the selected expiry. Do not truncate to ATM or a fixed number of strikes.
 
-## 4. NSE-02 — F&O-MII Contract File (.gz)
+## 4. SRC-02 — F&O-MII Contract File (.gz)
 
 Purpose:
 - Validate each NIFTY option contract.
@@ -104,8 +176,9 @@ Purpose:
 - Detect contract changes, actual expiry adjustments and new listings.
 
 Requirements:
-- Import the dated contract file for the analysis date where available.
-- If the same-date contract file is unavailable, permit only a documented previous-session fallback when the file is verified and the contract is valid for the analysis date; show a visible fallback warning.
+- Import the dated contract file for each observation date where historically available; the D-date contract file alone does not prove which contracts were present on earlier dates in the ten-observation window.
+- For the selected analysis date only, a previous-valid-session contract file may be used as a fallback when the D-date file is unavailable, but only after contract-by-contract verification against D's UDiFF rows proves that each used contract is valid for D; show a visible fallback warning.
+- Do not use that fallback to claim historical contract-master coverage for earlier observation dates or backtest dates. Mark historical contract-master coverage gaps explicitly.
 - Never infer expiry based solely on a weekly/monthly weekday rule.
 - Build the eligible expiry list from contracts actually present in the verified data.
 - Default to the minimum eligible expiry strictly later than the analysis date.
@@ -113,7 +186,7 @@ Requirements:
 - For historical backtesting, use contract metadata available as of that historical analysis date. Do not use a current contract master to reconstruct past availability.
 - Store source filename/hash, date, schema version and fallback status.
 
-## 5. NSE-03 — Historical Index Data: NIFTY 50
+## 5. SRC-03 — Historical Index Data: NIFTY 50
 
 Required normalized fields:
 - Trade date.
@@ -130,7 +203,7 @@ Rules:
 - Do not substitute a third-party finance website or GitHub dataset for missing NSE index history.
 - Report missing dates explicitly.
 
-## 6. NSE-04 — Historical Data: India VIX
+## 6. SRC-04 — Historical Data: India VIX
 
 Required normalized fields:
 - Trade date.
@@ -149,7 +222,7 @@ Limitations:
 - Do not use India VIX as a substitute for contract-specific IV in the option repricing residual.
 - Missing VIX must produce a warning or block the full volatility-aware mode according to the approved mode; never forward-fill or fabricate a value.
 
-## 7. Supplementary NSE reports
+## 7. Conditional and supplementary reports
 
 ### 7.1 Participant-wise OI
 - Validate actual columns and report date.
@@ -164,7 +237,7 @@ Limitations:
 - Do not infer direction or individual-strike seller identity.
 - Keep distinct from contract-level UDiFF volume.
 
-### 7.3 Daily settlement prices and daily volatility
+### 7.3 Daily settlement prices and daily volatility (conditional only)
 - Use only after their schema and coverage are audited.
 - Retain as supplementary cross-checks.
 - Do not silently substitute settlement price for UDiFF close or daily volatility for India VIX.
@@ -248,7 +321,7 @@ No implementation may assume:
 
 Phase 4/6 must inspect actual official file headers and known contract rows, document unit semantics from an official specification or source validation, and create tests proving conversions. Preserve raw and normalized values separately.
 
-## 11. Date and holiday reference
+## 11. SRC-10 — Date and F&O holiday reference
 
 - Maintain an exchange calendar dataset with source URL, calendar year, publication date, imported/verified date and checksum where applicable.
 - Separate F&O/derivatives holidays and special sessions from other NSE segments if their schedules differ.
@@ -265,5 +338,7 @@ Phase 4/6 must inspect actual official file headers and known contract rows, doc
 - Render hosts static assets only.
 - Deleting imported files must not silently delete normalized data; clearing all application data must delete every market-data-derived record.
 - The original phone Downloads copy is outside browser storage and must be deleted by the user through the phone's file manager.
+
+**Owner approval (P01-06, 30 November 2026):** The owner approved the core, conditional and supplementary source inventory and the manual download procedure above. This approval does not approve the unresolved normalized option-contract field contract, source units, analytical formulas, or any remaining Phase 1 item.
 
 **End of NSE data catalogue.**
