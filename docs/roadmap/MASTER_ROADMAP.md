@@ -698,4 +698,6 @@ The project cannot be declared complete or ready for use if any of the following
 
 ---
 
+| 1.7 | 30-Nov-2026 | Recorded owner approval of the core, conditional and supplementary official NSE source inventory and manual download/coverage procedure under P01-06 | Owner approved P01-06; Phase 1 remains IN_PROGRESS |
+
 **End of master roadmap.** All project work must trace back to a phase checklist, analytical requirement, data contract or approved change record in this roadmap pack.
