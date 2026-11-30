@@ -1,7 +1,7 @@
 # NSE Data Catalogue and Import Contract
 
-**Version:** 1.4  
-**Status:** Owner approval recorded for P01-03 through P01-06 (10+1 session structure, next-session target and official NSE report inventory/download procedure), and P01-07 (normalized contract-field policy and seven source-data safeguards). Actual field definitions, source units and date coverage remain subject to real-file audit in Phase 4; remaining Phase 1 data-contract approval is pending.  
+**Version:** 1.5  
+**Status:** Owner approval recorded for P01-03 through P01-06 (10+1 session structure, next-session target and official NSE report inventory/download procedure), P01-07 (normalized contract-field policy and seven source-data safeguards), and P01-09 (full available selected-expiry strike-range analysis). Actual field definitions, source units and date coverage remain subject to real-file audit in Phase 4; remaining Phase 1 data-contract approval is pending.  
 **Parent:** [Master Roadmap](MASTER_ROADMAP.md)
 
 ---
@@ -164,7 +164,7 @@ The parser must identify NIFTY index options using the combination of audited sy
 
 The actual allowed `FinInstrmTp` value(s) must be confirmed against the official file and contract master during Phase 4. Do not hardcode a remembered code without a real-file test.
 
-Retain every valid available strike for the selected expiry. Do not truncate to ATM or a fixed number of strikes.
+Retain every valid available strike across the entire listed strike range for the selected expiry. Do not truncate discovery, import or coverage assessment to ATM, nearby strikes, a fixed number of strikes or a fixed pre-analysis price-distance band. Reconcile the available selected-expiry MII contract universe against the daily UDiFF rows. Record missing/invalid contract rows and unavailable fields explicitly; never fabricate data or turn absent rows into zero. Any approved candidate-distance or liquidity filter is applied only after the full-chain coverage assessment.
 
 ## 4. SRC-02 — F&O-MII Contract File (.gz)
 
@@ -356,5 +356,7 @@ For every normalized value, retain the native source value and unit, normalized 
 **Owner approval (P01-06, 30 November 2026):** The owner approved the core, conditional and supplementary source inventory and the manual download procedure above.
 
 **Owner approval (P01-07, 30 November 2026):** The owner approved the seven normalized-field/source-unit safeguards in Section 10.1. This is approval of the policy only; the actual source-unit/schema audit and validation tests remain outstanding. No analytical formula or source-unit value has been approved by assumption.
+
+**Owner approval (P01-09, 30 November 2026):** The owner approved full available strike-range analysis for the selected expiry, without ATM-only, fixed-strike-count or fixed pre-analysis distance truncation. Coverage must include missing/invalid contract reporting; later candidate filters cannot erase coverage gaps.
 
 **End of NSE data catalogue.**
