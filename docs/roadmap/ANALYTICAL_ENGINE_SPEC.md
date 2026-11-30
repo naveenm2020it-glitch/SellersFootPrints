@@ -1,7 +1,7 @@
 # Analytical Engine Specification — FSF, PPF and NIFTY Zones
 
-**Version:** 2.3  
-**Status:** Owner approval recorded for P01-02 (writing-consistent inference only; no confirmed seller identity), P01-03 and P01-04 (10 analysis sessions plus one separate baseline), P01-05 (next valid NSE session as fixed-level target), P01-07 (normalized contract-field policy and source-data safeguards), P01-10 (FSF candidate components/weights), P01-11 (PPF candidate components/weights), P01-12 (60:40 FSF/PPF combined-score baseline candidate), P01-13 (comparable-group normalization and strict missing-data policy) and P01-14 (European BSM repricing, RBI rate/NIFTY dividend-yield carry sources and residual computability rules); remaining Phase 1 methodology approval pending.  
+**Version:** 2.4  
+**Status:** Owner approval recorded for P01-02 (writing-consistent inference only; no confirmed seller identity), P01-03 and P01-04 (10 analysis sessions plus one separate baseline), P01-05 (next valid NSE session as fixed-level target), P01-07 (normalized contract-field policy and source-data safeguards), P01-10 (FSF candidate components/weights), P01-11 (PPF candidate components/weights), P01-12 (60:40 FSF/PPF combined-score baseline candidate), P01-13 (comparable-group normalization and strict missing-data policy), P01-14 (European BSM repricing and official rate/carry source policy), and P01-15 (calendar/trading-session expected-move candidates and proximity-multiplier test grid); remaining Phase 1 methodology approval pending.  
 **Parent:** [Master Roadmap](MASTER_ROADMAP.md)  
 **Companion:** [NSE Data Catalogue](NSE_DATA_CATALOG.md)
 
@@ -377,14 +377,68 @@ Rules:
 **Owner approval recorded — 30 November 2026 (P01-12):** The owner approved `CombinedScore = 0.60 × FSF + 0.40 × PPF` as the initial combined-score baseline candidate. It is a comparison starting point, not a proven winning model, calibrated probability or confirmation of seller ownership. Preserve the separate FSF and PPF outputs and configuration provenance. Compare predeclared alternatives, FSF-only/PPF-only and transparent OI baselines on identical samples with chronological backtesting. Missing/invalid-score handling and component coverage remain subject to P01-13.
 ## 8. Volatility context and proximity to previous close
 
-- Use official NIFTY 50 close as the distance reference.
-- Use official India VIX close as an index-level volatility context feature.
-- India VIX represents market expectation of near-term NIFTY volatility, expressed as an annualized percentage based on NIFTY option prices and a 30-calendar-day horizon. It does not identify seller positions or set a support/resistance price by itself.
-- The application may calculate a candidate one-session expected move using a versioned annualization/day-count convention. Compare candidate trading-day/calendar-day scaling methods during backtesting.
-- Proximity multiplier/search radius is a versioned parameter, not a hardcoded guarantee.
-- Search the full selected-expiry chain and then rank eligible candidates inside the approved distance range.
-- If India VIX is unavailable, either run an explicitly degraded non-VIX mode with a warning or block the full volatility-aware run according to the owner's Phase 1 decision. Never fabricate VIX.
+### 8.1 Approved India VIX use and strict source rule
 
+- Use the official India VIX EOD close for the selected analysis date D as an annualized, market-wide implied-volatility input.
+- India VIX describes a near-term NIFTY volatility expectation; it does not indicate direction, identify option sellers or provide strike-specific implied volatility.
+- Do not substitute India VIX for individual-contract IV in the FSF premium-repricing model.
+- Use only the validated value for analysis date D. Missing, invalid or mismatched-date India VIX is not zero and must not be forward-filled or reconstructed.
+- The standard volatility-aware run is blocked when required India VIX is missing or invalid, consistent with the approved P01-06 source rule. A degraded non-VIX mode is not authorized by P01-15.
+
+### 8.2 Owner-approved expected-move formula candidates (P01-15, 30 November 2026)
+
+Let:
+- (S_D) = official NIFTY 50 close on analysis date D.
+- (V_D) = validated India VIX close on D, expressed in index points (for example, 15 means 15% annualized; divide by 100 in the formula).
+- (Delta c) = actual elapsed calendar days from the analysis EOD valuation timestamp to the target-session EOD timestamp.
+- (N) = actual count of valid NSE trading sessions in that forecast horizon (normally one next eligible target session).
+- Expected move is a one-standard-deviation-style scaling approximation, not a guaranteed high/low range, directional forecast or calibrated probability.
+
+**Candidate A — calendar-day scaling**
+
+```
+EM_calendar = S_D * (V_D / 100) * sqrt(Δc / 365)
+```
+
+Use actual elapsed calendar days, including weekends and exchange holidays. For example, a Friday EOD analysis whose next target session is Monday uses the actual Friday-to-Monday EOD calendar interval, not one calendar day.
+
+**Candidate B — trading-session scaling**
+
+```
+EM_trading = S_D * (V_D / 100) * sqrt(N / 252)
+```
+
+Use the actual number of valid exchange sessions in the forecast horizon, not the number of calendar dates. These two formulas are alternative approximations; the difference in weekend/holiday treatment is intentional and must be measured in backtesting. Neither method may be silently substituted for the other.
+
+### 8.3 Approved proximity-multiplier experiment grid
+
+For each formula candidate, calculate:
+
+```
+SearchRadius = ExpectedMove * M
+M ∈ {0.50, 0.75, 1.00, 1.25, 1.50}
+```
+
+This creates ten predeclared combinations (two expected-move methods × five multipliers). The corresponding symmetric price band is:
+
+```
+LowerSearchBoundary = S_D - SearchRadius
+UpperSearchBoundary = S_D + SearchRadius
+```
+
+- Apply this band only after full selected-expiry chain discovery, validation and coverage accounting are complete.
+- Within the band, PE-side candidates below the previous NIFTY close are support candidates only; CE-side candidates above the previous close are resistance candidates only.
+- Do not allow a candidate on the wrong side of close to become a support/resistance level.
+- A proximity multiplier is a candidate filter, not a requirement to produce S1/S2/R1/R2. Missing qualifying levels remain unavailable.
+- Record analysis date, target session, India VIX source/value, actual (Delta c), actual (N), formula identifier, expected-move value, multiplier, search radius, boundaries, selected expiry, full-chain coverage counts and candidates included/excluded.
+
+### 8.4 Backtest and selection rule
+
+- Compare all ten predeclared combinations on identical chronological analysis dates, target-session outcomes, selected-expiry rules and data-coverage samples.
+- Keep the formula and multiplier as versioned configuration fields; do not tune them informally on individual dates.
+- Report coverage, number of candidates and unavailable levels alongside outcome metrics so a wider band is not rewarded merely for returning more candidates.
+- Do not select a final formula/multiplier winner in P01-15. Selection requires the later approved chronological backtesting/model-governance process and explicit owner approval.
+- Do not interpret expected-move units as success probabilities or guarantees. Square-root-of-time scaling is an approximation; calendar-time and trading-session assumptions must be compared empirically.
 
 
 **Owner-approved selected-expiry output rule (P01-08, 30 November 2026):** After the user selects an expiry, S1, S2, R1 and R2 must be derived solely from that expiry's validated option contracts and evidence. Data from another expiry must not be pooled, used as a substitute, or used to improve, supplement or alter the selected-expiry levels. This rule is approved together with the side-isolation rule below.
