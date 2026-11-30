@@ -1,6 +1,6 @@
 # Analytical Engine Specification — FSF, PPF and NIFTY Zones
 
-**Version:** 2.7  
+**Version:** 2.8  
 **Status:** Owner approval recorded for P01-02 (writing-consistent inference only; no confirmed seller identity), P01-03 and P01-04 (10 analysis sessions plus one separate baseline), P01-05 (next valid NSE session as fixed-level target), P01-07 (normalized contract-field policy and source-data safeguards), P01-10 (FSF candidate components/weights), P01-11 (PPF candidate components/weights), P01-12 (60:40 FSF/PPF combined-score baseline candidate), P01-13 (comparable-group normalization and strict missing-data policy), P01-14 (European BSM repricing and official rate/carry source policy), P01-15 (calendar/trading-session expected-move candidates and proximity-multiplier test grid), P01-16 (selected-expiry, adjacent-strike zone construction and level ranking), P01-17 (next-session daily OHLC outcome labels and gap-through separation), and P01-18 (permanent first-release EOD-only/static-reference limitations); remaining Phase 1 methodology approval pending.
 **Parent:** [Master Roadmap](MASTER_ROADMAP.md)  
 **Companion:** [NSE Data Catalogue](NSE_DATA_CATALOG.md)
@@ -537,6 +537,22 @@ At minimum, historical testing must compare:
 - an FSF-only baseline.
 
 All methods must use the same analysis dates, expiry constraints, data coverage and next-session outcome definitions.
+
+
+### Owner-approved model-evaluation protocol (P01-19; 30 November 2026)
+
+The following rules govern historical comparison and model selection:
+
+1. **Chronological data separation.** Divide the available local history into contiguous training, validation and untouched final-holdout periods. Never randomly shuffle observations. The exact date boundaries, proportions and minimum sample requirements are intentionally unresolved until the archive's actual length, completeness and quality have been audited. Set and document them before examining final-holdout results.
+2. **Comparable candidates.** Compare (a) the FSF+PPF candidate using the initial 60:40 combination, (b) a transparent maximum-OI/nearest-OI baseline, (c) PPF-only and (d) FSF-only. Each candidate must use identical eligible analysis dates, selected-expiry conditions, validated coverage and P01-17 outcome definitions. Record any candidate-specific non-computable observations; do not hide them by comparing only successful predictions.
+3. **Required metrics.** Report expected/valid prediction counts and coverage; touch and ordinary no-touch rates; favourable and adverse close-side proxy rates; support and resistance gap-through separately; close-inside and ambiguous outcomes; sample sizes and denominators for every rate; average/median zone width; distance from previous close and expected-move units; and results by chronological period and volatility regime. Keep P01-17 outcomes distinct rather than combining gap-through, no-touch, close-inside or ambiguous cases.
+4. **No single-metric selection.** Do not select a model by touch rate alone. Review coverage, adverse outcomes, zone width, distance and stability together; otherwise broad zones can look artificially successful simply because daily ranges intersect them more often. A candidate cannot compensate for hidden missing predictions or a materially worse adverse/gap-through profile with a high touch rate.
+5. **Predeclared experiments.** Compare reasonable alternatives for FSF/PPF weights, analysis lookback, premium-residual and volume thresholds, persistence and zone-width thresholds, and all ten P01-15 expected-move/proximity combinations. Five- and twenty-session lookbacks may be tested where the actual archive supports them, but they are experimental comparisons only; the routine operational signal continues to use the owner-approved ten-observation window unless a separate owner-approved change is recorded. Use comparable dates/coverage where possible and disclose where history limits a fair comparison.
+6. **Selection and final evaluation.** Use training observations for fitting/tuning and validation observations to choose among candidates. Freeze the complete formula, weights, thresholds and configuration before the final evaluation. Evaluate the untouched final holdout exactly once. A predeclared chronological walk-forward protocol may be used as an alternative only when its folds, scoring rules and selection procedure are specified before results are examined; evaluation folds must not be recycled for tuning.
+7. **Inconclusive evidence.** Do not force a winner. If differences are not meaningful, results are unstable across periods/regimes, or the archive is insufficient, record `NO_CLEAR_WINNER`; keep the candidates experimental and state the limitations.
+8. **Scope boundary.** P&L, Sharpe ratio and trading win-rate are not model-selection metrics for this project. They require a separately owner-approved trading strategy with explicit entry, exit, stop, sizing and cost assumptions; none is introduced by P01-19.
+
+The exact historical date boundaries, minimum sample counts and numeric performance thresholds remain open until the data archive audit. They must be fixed before final-holdout evaluation and may not be chosen after seeing holdout results.
 
 ## 13. Engine-level acceptance tests
 
