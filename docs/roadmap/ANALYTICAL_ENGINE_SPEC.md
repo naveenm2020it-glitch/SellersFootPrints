@@ -1,7 +1,7 @@
 # Analytical Engine Specification — FSF, PPF and NIFTY Zones
 
-**Version:** 2.0  
-**Status:** Owner approval recorded for P01-02 (writing-consistent inference only; no confirmed seller identity), P01-03 and P01-04 (10 analysis sessions plus one separate baseline), P01-05 (next valid NSE session as fixed-level target), P01-07 (normalized contract-field policy and source-data safeguards), P01-10 (FSF candidate components/weights) and P01-11 (PPF candidate components/weights); remaining Phase 1 methodology approval pending.  
+**Version:** 2.1  
+**Status:** Owner approval recorded for P01-02 (writing-consistent inference only; no confirmed seller identity), P01-03 and P01-04 (10 analysis sessions plus one separate baseline), P01-05 (next valid NSE session as fixed-level target), P01-07 (normalized contract-field policy and source-data safeguards), P01-10 (FSF candidate components/weights), P01-11 (PPF candidate components/weights) and P01-12 (60:40 FSF/PPF combined-score baseline candidate); remaining Phase 1 methodology approval pending.  
 **Parent:** [Master Roadmap](MASTER_ROADMAP.md)  
 **Companion:** [NSE Data Catalogue](NSE_DATA_CATALOG.md)
 
@@ -280,22 +280,27 @@ Do not label these as confirmed seller positions.
 
 ## 7. Combined ranking
 
-Initial candidate baseline:
+Owner-approved initial baseline candidate (P01-12, 30 November 2026):
 
-[
-CombinedScore=0.60	imes FSF+0.40	imes PPF
-]
+\[
+CombinedScore = 0.60 \times FSF + 0.40 \times PPF
+\]
 
+This is an experimental starting configuration for comparison, not an empirically proven winner, calibrated probability or confirmation of seller ownership.
 Rules:
 - Store FSF and PPF separately in every output.
 - Store the exact weights, normalization version and feature values used.
-- Keep the initial 60:40 configuration as a candidate, not the final winner.
-- Evaluate other predeclared weights on chronological backtests.
+- Keep the initial 60:40 configuration as an owner-approved baseline candidate, not the final winner.
+- Evaluate other predeclared weights plus FSF-only, PPF-only and transparent maximum-OI/nearest-OI baselines on the same samples using chronological backtests before model selection.
+- Keep FSF and PPF separately visible and auditable; record the exact weights, normalized inputs and methodology version.
+- Apply only the separately owner-approved missing/invalid-score and component-coverage policy under P01-13; never silently replace a missing score with zero or renormalize weights.
 - Do not combine scores across expiry contracts before the documented zone step.
 - Do not let a high PPF score conceal current strong unwinding; latest direction/quality flags remain visible.
 - Do not let volume alone dominate a fresh-writing classification.
 - If either score is invalid, apply the preapproved missing-score rule and disclose it.
 
+
+**Owner approval recorded — 30 November 2026 (P01-12):** The owner approved `CombinedScore = 0.60 × FSF + 0.40 × PPF` as the initial combined-score baseline candidate. It is a comparison starting point, not a proven winning model, calibrated probability or confirmation of seller ownership. Preserve the separate FSF and PPF outputs and configuration provenance. Compare predeclared alternatives, FSF-only/PPF-only and transparent OI baselines on identical samples with chronological backtesting. Missing/invalid-score handling and component coverage remain subject to P01-13.
 ## 8. Volatility context and proximity to previous close
 
 - Use official NIFTY 50 close as the distance reference.
