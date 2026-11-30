@@ -245,9 +245,9 @@ Let ZL be the zone lower boundary, ZU its upper boundary, and H/L/C the target-s
 
 - **Touch:** H >= ZL AND L <= ZU. Equality at either range boundary counts as an intersection.
 - **Support NO_TOUCH:** no intersection and L > ZU; the entire daily range stayed above support.
-- **Support GAP_THROUGH:** no intersection and H < ZL; the entire daily range traded below support.
+- **GAP_THROUGH_SUPPORT:** no intersection and H < ZL; the entire daily range traded below support.
 - **Resistance NO_TOUCH:** no intersection and H < ZL; the entire daily range stayed below resistance.
-- **Resistance GAP_THROUGH:** no intersection and L > ZU; the entire daily range traded above resistance.
+- **GAP_THROUGH_RESISTANCE:** no intersection and L > ZU; the entire daily range traded above resistance.
 - **TOUCH_CLOSE_HOLD_PROXY — support:** a touch occurred and C > ZU.
 - **TOUCH_CLOSE_BREAK_PROXY — support:** a touch occurred and C < ZL.
 - **TOUCH_CLOSE_HOLD_PROXY — resistance:** a touch occurred and C < ZL.
