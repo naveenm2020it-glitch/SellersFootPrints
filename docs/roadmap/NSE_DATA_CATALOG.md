@@ -1,7 +1,7 @@
 # NSE Data Catalogue and Import Contract
 
-**Version:** 1.1  
-**Status:** Owner direction recorded for next-session intraday reference levels and the candidate 10+1 operational window; full Phase 1 data-contract approval pending. Confirm exact headers and units with actual official files during Phase 4.  
+**Version:** 1.2  
+**Status:** Owner approval recorded for P01-03 and P01-04 (10 analysis sessions plus one separate baseline); remaining Phase 1 data-contract approval pending. Confirm exact headers and units with actual official files during Phase 4.  
 **Parent:** [Master Roadmap](MASTER_ROADMAP.md)
 
 ---
@@ -176,9 +176,9 @@ Limitations:
 For selected analysis date D, the owner-selected candidate operational window is intended to generate static reference levels for use during the next eligible session. It is not a live intraday seller-detection or live OI-refresh system. The earlier 22-session (17 + 4 + 1) split is not the routine daily signal window; changing this decision requires an owner-approved, versioned change record.
 
 For selected analysis date D:
-- Ten analysis observations: D and the nine previous valid NSE F&O/index sessions.
-- One earlier valid session is the separate calculation baseline for first-window change calculations, where available; it is not counted among the ten observations.
-- If the baseline is unavailable or invalid, do not invent or forward-fill it. Mark first-observation change-dependent features non-computable and disclose the coverage/quality limitation.
+- Ten analysis observations: D and the nine previous valid NSE F&O/index sessions, as explicitly approved under P01-03.
+- One immediately preceding valid NSE F&O/index session is the separate calculation baseline for the oldest observation in the ten-session window, as explicitly approved under P01-04; it is additional to and not counted among the ten observations.
+- If the baseline report/data is unavailable or invalid, do not invent or forward-fill it. Mark only the affected baseline-dependent features for the oldest observation non-computable and disclose the coverage/quality limitation.
 - Target session: the next valid NSE trading session after D. Generate fixed reference zones after D's EOD reports are validated, for use during that target session; they are not live intraday signals or live-updating levels.
 - The ten-session window plus the separate baseline is the daily operational signal input only. Backtesting still requires a materially longer local history and chronological evaluation.
 - Every date in the selected analysis window must have required core reports for a full-coverage run.

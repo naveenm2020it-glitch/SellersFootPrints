@@ -1,7 +1,7 @@
 # Analytical Engine Specification — FSF, PPF and NIFTY Zones
 
-**Version:** 1.1  
-**Status:** Owner direction recorded for next-session intraday reference levels and the candidate 10+1 operational window; full Phase 1 methodology approval pending.  
+**Version:** 1.2  
+**Status:** Owner approval recorded for P01-03 and P01-04 (10 analysis sessions plus one separate baseline); remaining Phase 1 methodology approval pending.  
 **Parent:** [Master Roadmap](MASTER_ROADMAP.md)  
 **Companion:** [NSE Data Catalogue](NSE_DATA_CATALOG.md)
 
@@ -34,8 +34,9 @@ The interface, CSV/PDF exports and model cards must use these limitations consis
 
 - `analysis_date` is a completed NSE EOD session selected by the user.
 - The target is the next valid NSE trading session after `analysis_date`; the resulting zones are intended for use as intraday reference levels during that target session.
-- The candidate ten-observation analysis window is `analysis_date` plus the previous nine completed exchange sessions.
-- One further earlier valid session is the separate baseline for first-window changes where available. It is not counted among the ten observations. If it is unavailable or invalid, affected change-dependent features remain non-computable; do not impute them.
+- The owner-approved ten-observation analysis window is `analysis_date` plus the previous nine valid NSE F&O/index sessions.
+- One immediately preceding valid NSE F&O/index session is the separate calculation baseline for the oldest observation in the ten-session window. It is additional to, and not counted among, the ten observations.
+- If the baseline report/data is missing or invalid, only the affected baseline-dependent features for the oldest observation remain non-computable; do not impute or forward-fill them.
 - The previously discussed 22-session (17 + 4 + 1) split is not the selected routine daily signal window. A change requires an owner-approved, versioned decision.
 - The levels are static EOD-derived references; this specification does not include live intraday data, live OI refresh or live seller detection.
 - For every backtest simulation date D, only data available on or before D may affect the signal. The next valid exchange session is used only for outcome measurement.

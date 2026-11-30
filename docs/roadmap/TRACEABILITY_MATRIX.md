@@ -1,7 +1,7 @@
 # Requirements Traceability Matrix
 
-**Version:** 1.1  
-**Status:** Owner direction recorded for next-session intraday reference levels and the candidate 10+1 operational window; full Phase 1 approval pending.  
+**Version:** 1.2  
+**Status:** Owner approval recorded for P01-03 and P01-04 (10 analysis sessions plus one separate baseline); remaining Phase 1 approval pending.  
 **Parent:** [Master Roadmap](MASTER_ROADMAP.md)
 
 This matrix maps each fixed product requirement to its phase checklist, test evidence and report. It is a navigation/traceability aid, not a separate source of requirements. The Master Roadmap and its companion specifications remain authoritative.
@@ -52,8 +52,8 @@ For every checkbox in the Master Roadmap:
 |---|---|---|---|---|
 | DATE-01 | User selects a completed EOD analysis date | P05 | Valid/invalid date tests | RPT-02 |
 | DATE-02 | Weekends/holidays/future dates are validated | P05 | Calendar tests | RPT-02 |
-| DATE-03 | Daily next-session reference-level run uses 10 observations: selected completed EOD date plus nine previous valid NSE F&O/index sessions | P01, P05, P06 | Exact 10-session list tests | RPT-02 |
-| DATE-04 | One earlier valid session is a separate baseline, not a 10th analysis observation; missing baseline-dependent changes remain non-computable | P01, P05, P06 | OI/premium delta and missing-baseline tests | RPT-02 |
+| DATE-03 | Daily next-session reference-level run uses 10 observations: selected completed EOD date plus nine previous valid NSE F&O/index sessions (owner-approved under P01-03) | P01, P05, P06 | Exact 10-session list tests | RPT-02 |
+| DATE-04 | One immediately preceding valid session is a separate baseline for the oldest analysis observation, additional to the ten observations; missing baseline-dependent changes remain non-computable (owner-approved under P01-04) | P01, P05, P06 | OI/premium delta and missing-baseline tests | RPT-02 |
 | DATE-05 | Next valid exchange session is the target for intraday use of fixed EOD-derived levels and for backtest outcome observation | P01, P05, P10 | Holiday/next-session alignment; verify no live intraday recalculation or intraday-order claim | RPT-02, RPT-09 |
 | EXP-01 | Nearest expiry is derived from date-specific verified contract data | P05 | Historical expiry-resolution tests | RPT-03 |
 | EXP-02 | User can override only to an available expiry | P05 | Override tests | RPT-03 |
