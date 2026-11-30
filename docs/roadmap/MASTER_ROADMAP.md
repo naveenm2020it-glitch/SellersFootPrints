@@ -1,10 +1,10 @@
 # SellersFootPrints — Master Roadmap and Phase Acceptance Checklists
 
-**Document version:** 1.5  
+**Document version:** 1.6  
 **Baseline date:** 30 November 2026  
 **Repository:** https://github.com/naveenm2020it-glitch/SellersFootPrints  
 **Default branch:** `main`  
-**Roadmap branch:** `phase/1-p01-03-04-window-approval`  
+**Roadmap branch:** `phase/1-p01-05-target-session-approval`  
 **Product:** NIFTY Seller Footprints — EOD-derived next-session intraday reference levels  
 **Status:** Owner-approved controlled baseline — implementation remains gated by phase acceptance and PR review
 
@@ -147,12 +147,16 @@ Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until e
 
 **Owner approval recorded — 30 November 2026 (P01-02):** The owner explicitly approved the distinction between writing-consistent inference and confirmed seller identity. Official NSE EOD OI, premium repricing, volume and persistence may support a *writing-consistent activity* inference and evidence ranking, but cannot identify the trader, prove the aggressor/initiating side, or establish confirmed seller ownership. OI increase alone and volume alone are insufficient to classify writing-consistent activity. FSF and PPF are evidence scores/rankings, not confirmed-seller measures, guaranteed support/resistance or calibrated probabilities. This approval does not approve the remaining Phase 1 items or close Phase 1.
 
+
+
+**Owner approval recorded — 30 November 2026 (P01-05):** The owner explicitly approved the target-session convention: for analysis date D, the target is the first valid NSE exchange trading session after D. Weekends and exchange holidays are skipped. Reference levels are generated only after D's completed EOD data is available and remain fixed throughout the target session; there is no live OI refresh or intraday recalculation. In backtests, target-session data is used only to evaluate outcomes and never to generate or revise that session's levels. This approval does not approve the remaining Phase 1 items or close Phase 1.
+
 ### Checklist
 - [x] `P01-01` Approve the product objective and every project-wide constraint in Section 2. Owner approved on 30-Nov-2026; see the P01-01 owner approval record above.
 - [x] `P01-02` Approve the distinction between writing-consistent inference and confirmed seller identity. Owner approved on 30-Nov-2026; see the P01-02 owner approval record above.
 - [x] `P01-03` Approve the daily operational window of 10 observations for next-session reference levels: selected completed EOD date D plus the nine previous valid NSE F&O/index sessions. Owner approved on 30-Nov-2026; actual exchange sessions must be resolved from the validated NSE calendar and report coverage.
 - [x] `P01-04` Approve one immediately preceding valid NSE F&O/index session as a separate calculation baseline for the oldest analysis observation's OI/premium changes; it is additional to and not counted among the ten observations. If its data is missing or invalid, affected baseline-dependent features remain non-computable; no imputation or forward-fill. Owner approved on 30-Nov-2026.
-- [ ] `P01-05` Approve the next valid NSE exchange session as the target session for intraday use of the fixed EOD-derived reference levels and for subsequent daily-outcome observation.
+- [x] `P01-05` Approve the first valid NSE exchange session after analysis date D as the target session. Skip weekends and exchange holidays; generate levels only from D's completed EOD data and keep them fixed throughout the target session, with no live OI refresh or intraday recalculation. Use target-session data only for backtest outcome evaluation, never signal generation. Owner approved on 30-Nov-2026.
 - [ ] `P01-06` Approve the exact core, conditional and supplementary NSE report inventory in `NSE_DATA_CATALOG.md`.
 - [ ] `P01-07` Approve the normalized option-contract field contract and source-unit audit requirement.
 - [ ] `P01-08` Approve expiry-specific, CE/PE-separated calculation.
