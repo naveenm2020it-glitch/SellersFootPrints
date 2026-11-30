@@ -1,10 +1,10 @@
 # SellersFootPrints — Master Roadmap and Phase Acceptance Checklists
 
-**Document version:** 2.4  
+**Document version:** 2.5  
 **Baseline date:** 30 November 2026  
 **Repository:** https://github.com/naveenm2020it-glitch/SellersFootPrints  
 **Default branch:** `main`  
-**Roadmap branch:** `phase/1-p01-12-combined-score-approval`  
+**Roadmap branch:** `phase/1-p01-13-normalization-missing-data-approval`  
 **Product:** NIFTY Seller Footprints — EOD-derived next-session intraday reference levels  
 **Status:** Owner-approved controlled baseline — implementation remains gated by phase acceptance and PR review
 
@@ -179,6 +179,8 @@ Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until e
 
 **Owner approval recorded — 30 November 2026 (P01-12):** The owner approved the initial combined evidence-score formula as a baseline candidate: `CombinedScore = 0.60 × FSF + 0.40 × PPF`. This is a starting configuration for reproducible comparison, not an empirically proven winner, calibrated probability or confirmation of seller ownership. FSF and PPF must remain separately visible and auditable; store the weights, normalized inputs and methodology version used. Alternative predeclared combinations and FSF-only/PPF-only and transparent OI baselines must be compared on the same samples using chronological backtests before a final model is selected. The missing/invalid-score treatment and permitted component coverage are governed separately by P01-13; do not silently substitute missing scores with zero or renormalize weights. This approval does not approve the remaining Phase 1 items or close Phase 1.
 
+**Owner approval recorded — 30 November 2026 (P01-13):** The owner approved the score-normalization and missing-data policy: transform component inputs to a documented common 0–100 scale within comparable expiry, option-side and session groups; preserve raw values and expose normalized scores, sample counts, missing-data reasons and normalization version; mark missing/invalid components `NON_COMPUTABLE`, never zero or fabricated; do not automatically increase or redistribute remaining weights; and mark the combined score `INSUFFICIENT_DATA` when either the FSF or PPF aggregate score is invalid. Partial scoring or weight renormalization is prohibited unless a separate minimum-component-coverage rule is explicitly approved by the owner. This approval sets the policy, not a specific statistical normalization formula; the exact method must be documented and versioned before implementation and validation. This approval does not approve the remaining Phase 1 items or close Phase 1.
+
 ### Checklist
 - [x] `P01-01` Approve the product objective and every project-wide constraint in Section 2. Owner approved on 30-Nov-2026; see the P01-01 owner approval record above.
 - [x] `P01-02` Approve the distinction between writing-consistent inference and confirmed seller identity. Owner approved on 30-Nov-2026; see the P01-02 owner approval record above.
@@ -192,7 +194,7 @@ Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until e
 - [x] `P01-10` Approve the four FSF evidence components and initial candidate weights in `ANALYTICAL_ENGINE_SPEC.md`: Fresh OI build-up 40%, premium repricing residual 30%, relative volume/activity 20%, recent-session consistency 10%. Owner approved on 30-Nov-2026. These are experimental candidate weights; normalization/missing-input rules remain under P01-13 and pricing/residual assumptions remain under P01-14.
 - [x] `P01-11` Approve the four PPF components and initial candidate weights in `ANALYTICAL_ENGINE_SPEC.md`: current OI concentration 40%, ten-session persistence 30%, position retention 20%, and contract activity/liquidity quality 10%. Owner approved on 30-Nov-2026. These are experimental candidate weights, not a validated winner or confirmed seller-ownership measure; normalization/missing-input treatment remains under P01-13.
 - [x] `P01-12` Approve the initial combined evidence-score formula as a baseline candidate: `CombinedScore = 0.60 × FSF + 0.40 × PPF`. Owner approved on 30-Nov-2026. The ratio is not an empirically proven winner or probability; retain separate FSF/PPF outputs and compare predeclared alternatives and baselines using chronological backtests. Missing/invalid-score treatment remains under P01-13.
-- [ ] `P01-13` Approve that all score inputs are normalized within comparable expiry/side/session groups and that missing inputs are flagged, not fabricated.
+- [x] `P01-13` Approve normalization to a documented common 0–100 scale within comparable expiry/side/session groups and the strict missing-data policy: preserve raw/normalized values and audit metadata; mark missing/invalid components `NON_COMPUTABLE`, never zero; do not automatically redistribute weights; and mark the combined score `INSUFFICIENT_DATA` if FSF or PPF is invalid. Partial scoring/renormalization requires a separate explicit owner-approved minimum-coverage rule. Owner approved on 30-Nov-2026; the exact statistical normalization method remains to be documented and versioned before implementation.
 - [ ] `P01-14` Approve the option repricing/residual assumptions, rate/carry source policy and non-computable conditions.
 - [ ] `P01-15` Approve the volatility/proximity candidate definitions and the test grid for expected-move scaling.
 - [ ] `P01-16` Approve the candidate zone-construction, width, separation, proximity and ranking rules.
