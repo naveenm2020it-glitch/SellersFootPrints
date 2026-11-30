@@ -1,6 +1,6 @@
 # Analytical Engine Specification — FSF, PPF and NIFTY Zones
 
-**Version:** 1.8  
+**Version:** 1.9  
 **Status:** Owner approval recorded for P01-02 (writing-consistent inference only; no confirmed seller identity), P01-03 and P01-04 (10 analysis sessions plus one separate baseline), P01-05 (next valid NSE session as fixed-level target), and P01-07 (normalized contract-field policy and source-data safeguards); remaining Phase 1 methodology approval pending.  
 **Parent:** [Master Roadmap](MASTER_ROADMAP.md)  
 **Companion:** [NSE Data Catalogue](NSE_DATA_CATALOG.md)
@@ -106,6 +106,10 @@ FSF is evaluated separately for:
 - Put-side writing-consistent activity (candidate support evidence).
 - Call-side writing-consistent activity (candidate resistance evidence).
 
+
+
+**Owner-approved FSF components and candidate weights (P01-10, 30 November 2026):** The owner approved the four components and initial candidate allocation shown below: Fresh OI build-up 40%; premium repricing residual 30%; relative volume/activity 20%; recent-session consistency 10%. These are experimental baseline weights only, not a validated optimum, confirmed-seller measure or success probability. Alternative allocations must be compared using the approved chronological backtesting process before selecting a final model. This approval does not finalize component score normalization, missing-component treatment or comparable-group scaling (P01-13), nor the option-pricing model, rate/carry source, IV solver or residual non-computability rules (P01-14).
+
 ### 4.2 Components and baseline candidate weights
 
 | Component | Baseline weight | What it measures |
@@ -116,7 +120,7 @@ FSF is evaluated separately for:
 | Recent-session consistency | 10% | Whether writing-consistent evidence repeats in recent sessions |
 | **Total** | **100%** | |
 
-These are baseline experimental weights, not a final validated optimum. Store them in a versioned configuration. The backtest must compare alternatives; do not edit them silently.
+These are owner-approved baseline experimental weights, not a final validated optimum. Store them in a versioned configuration. The backtest must compare predeclared alternatives; do not edit them silently. Final selection requires separate owner approval after chronological validation.
 
 ### 4.3 Fresh OI build-up
 
