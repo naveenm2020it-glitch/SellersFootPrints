@@ -108,7 +108,7 @@ Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until e
 
 ## Phase 0 — Repository and project foundation
 
-**Status:** NOT_STARTED  
+**Status:** IN_PROGRESS  
 **Objective:** Establish a controlled, reproducible project in the supplied repository.
 
 ### Checklist
