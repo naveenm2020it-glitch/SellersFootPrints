@@ -88,7 +88,7 @@ Each U-ID is evaluated for Phase 1 only. Items requiring a separate owner decisi
 - [x] `U-10` This closeout report has been prepared using the standard template structure.
 - [x] `U-11` Unfinished items and owner decisions are explicitly listed in this report.
 - [x] `U-12` The merged requirements PR sequence contains only the approved Phase 1 documentation scope.
-- [ ] `U-13` Overall Phase 1 closeout review and explicit owner approval are pending.
+- [x] `U-13` Project owner explicitly approved the overall Phase 1 closeout report on 30-Nov-2026 in the conversation after reviewing PR #28. Approval is recorded; merge of the approved closeout PR remains the final completion gate.
 - [x] `U-14` The approved requirements PR sequence has been merged into `main`.
 - [ ] `U-15` Final Phase 1 status, completion date, closeout PR/merge SHA and report link must be recorded only after owner approval and final closeout merge.
 
@@ -128,7 +128,7 @@ Each U-ID is evaluated for Phase 1 only. Items requiring a separate owner decisi
 |---|---|---|---|---|---|
 | CLOSE-01 | U-04 | Confirm application automated-test suites are not applicable because Phase 1 contains no application code; record the repository guardrail workflow evidence. | Closeout review | CLOSED — owner approved N/A on 30-Nov-2026 | No |
 | CLOSE-02 | U-05 | Confirm manual/mobile testing is not applicable because no application UI/build exists in Phase 1. | Closeout review | CLOSED — owner approved N/A on 30-Nov-2026 | No |
-| CLOSE-03 | U-13 | Explicitly approve or request changes to this overall Phase 1 closeout report. | Closeout approval | Project owner | Yes |
+| CLOSE-03 | U-13 | Explicitly approve or request changes to this overall Phase 1 closeout report. | Closeout approval | CLOSED — owner approved on 30-Nov-2026 | No |
 | CLOSE-04 | U-15 | After approval, create/merge the closeout PR and record the final status/date/merge SHA in the roadmap. | Closeout record | Project owner and maintainer | Yes |
 
 No application defects are known from this requirements-only phase. UA-03–UA-21 are deliberately DEFERRED for their stated future evidence gates; they are not silently resolved and are not claimed as completed data/model work.
@@ -148,26 +148,26 @@ No application defects are known from this requirements-only phase. UA-03–UA-2
 - [ ] **BLOCKED**
 - [x] **REVIEW_REQUIRED**
 
-**Decision rationale:** All P01-01–P01-22 owner-approval items are complete and the requirements PR sequence is merged into `main`. However, U-04/U-05 non-applicability has now been owner-approved. The overall Phase 1 closeout under U-13 is still awaiting explicit owner approval. U-15 final roadmap completion record is intentionally pending. Phase 1 must not be marked COMPLETED, and Phase 2 must not begin, until these closeout items are resolved.
+**Decision rationale:** All P01-01–P01-22 owner-approval items are complete; U-04/U-05 N/A and U-13 overall closeout approval have been explicitly approved by the owner on 30-Nov-2026. The approved closeout PR must still be merged, after which U-15 and the Master Roadmap completion record will be finalized. Phase 1 is not marked COMPLETED before that merge.
 
 ## 10. If completed — roadmap update values
 
-Leave blank until the owner approves the closeout and the closeout PR is merged.
+Owner approval is recorded; the following merge-dependent fields will be finalized immediately after PR #28 merges.
 
-- **Master roadmap status:** Pending
-- **Completion date:** Pending
-- **PR URL:** Pending
-- **Merge commit SHA:** Pending
-- **Test evidence:** Repository data-boundary workflow run 46367934695; owner review of U-04/U-05 pending.
-- **Closeout report link:** Pending merge.
-- **Owner approval reference:** Pending.
+- **Master roadmap status:** APPROVED — merge pending
+- **Completion date:** 30-Nov-2026 (owner approval date; formal completion is gated on merge)
+- **PR URL:** https://github.com/naveenm2020it-glitch/SellersFootPrints/pull/28
+- **Merge commit SHA:** Pending merge
+- **Test evidence:** Repository data-boundary workflow run 46367934695; U-04/U-05 N/A owner-approved; documentation-only scope reviewed.
+- **Closeout report link:** https://github.com/naveenm2020it-glitch/SellersFootPrints/blob/main/docs/phase-reports/PHASE-1-CLOSEOUT.md (available after merge)
+- **Owner approval reference:** Explicit owner message “Approve phase 1 closeout” on 30-Nov-2026.
 
 ## 11. Owner review
 
-- **Owner decision:** PENDING — APPROVE / REQUEST CHANGES / REJECT
-- **Decision date:** Pending
-- **Comments:** Owner approved U-04 and U-05 N/A on 30-Nov-2026. Final overall Phase 1 closeout decision remains pending. No phase completion is claimed until U-13 approval and the closeout PR merge.
+- **Owner decision:** APPROVED
+- **Decision date:** 30-Nov-2026
+- **Comments:** Owner explicitly approved the overall Phase 1 closeout on 30-Nov-2026 after review of PR #28. U-04 and U-05 N/A were separately approved. Formal phase completion remains gated on merging PR #28 and recording U-15.
 
 ---
 
-**Reminder:** Phase 1 remains REVIEW_REQUIRED. Phase 2 is not authorized to start yet.
+**Reminder:** Phase 1 closeout is owner-approved and awaiting PR #28 merge plus U-15 recording. Phase 2 is not authorized to start until the merge-dependent completion record is finalized.
