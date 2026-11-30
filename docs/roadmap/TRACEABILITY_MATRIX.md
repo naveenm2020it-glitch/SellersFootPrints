@@ -1,7 +1,7 @@
 # Requirements Traceability Matrix
 
-**Version:** 1.4  
-**Status:** Owner approval recorded for P01-02 (writing-consistent inference only), P01-03 and P01-04 (10 analysis sessions plus one separate baseline), and P01-05 (next valid exchange session as fixed-level target); remaining Phase 1 approval pending.  
+**Version:** 1.5  
+**Status:** Owner approval recorded for P01-02 (writing-consistent inference only), P01-03 and P01-04 (10 analysis sessions plus one separate baseline), and P01-05 (next valid exchange session as fixed-level target), and P01-06 (official NSE source inventory and manual download procedure); remaining Phase 1 approval pending.  
 **Parent:** [Master Roadmap](MASTER_ROADMAP.md)
 
 This matrix maps each fixed product requirement to its phase checklist, test evidence and report. It is a navigation/traceability aid, not a separate source of requirements. The Master Roadmap and its companion specifications remain authoritative.
@@ -35,16 +35,17 @@ For every checkbox in the Master Roadmap:
 
 | Requirement ID | Requirement | Phase/checklist | Verification | Output/report |
 |---|---|---|---|---|
-| NSE-01 | UDiFF Common Bhavcopy Final is the authoritative contract EOD source | P04, P06 | Real-file schema and date validation | RPT-01, RPT-04 |
-| NSE-02 | MII contract file resolves identity, expiry and contract metadata | P04, P05, P06 | Contract reconciliation | RPT-03, RPT-04 |
-| NSE-03 | Official NIFTY 50 historical OHLC is used | P04, P06 | Date and close reconciliation | RPT-01, RPT-04 |
-| NSE-04 | Official India VIX historical data supports volatility context | P04, P06, P09 | Date/value validation | RPT-01, RPT-04 |
-| NSE-05 | Participant-wise reports are optional aggregate context only | P04, P12 | Schema/scope inspection | Context panel and RPT-01 |
-| NSE-06 | Old discontinued Bhavcopy format is not the primary parser | P04 | Importer schema tests | RPT-01 |
-| NSE-07 | Raw report units and lot-size conventions are audited | P04, P06 | Official schema evidence and unit tests | RPT-01, RPT-04 |
-| NSE-08 | Source checksum/date/schema and provenance are retained | P03, P04, P06 | Re-import and tampering tests | RPT-01, RPT-04 |
-| NSE-09 | Missing or invalid reports are rejected/flagged, not fabricated | P04–P06 | Negative fixtures | RPT-01, RPT-02 |
-| NSE-10 | Calendar and special-session validity are sourced from official NSE notices | P05 | Holiday/special-session test cases | RPT-02 |
+| NSE-01 | UDiFF Common Bhavcopy Final is the authoritative contract EOD source | P01, P04, P06 | Owner-approved inventory; real-file schema and date validation | RPT-01, RPT-04 |
+| NSE-02 | Date-matched NSE F&O-MII contract file validates the historical NSE contract universe, identity, expiry and metadata; historical gaps are disclosed rather than reconstructed | P01, P04, P05, P06 | Owner-approved inventory; date-specific contract reconciliation and availability audit | RPT-03, RPT-04 |
+| NSE-03 | Official NIFTY 50 historical OHLC is used | P01, P04, P06 | Owner-approved inventory; date and close reconciliation | RPT-01, RPT-04 |
+| NSE-04 | Official India VIX history is required for the standard volatility-aware run; it is not contract-specific IV | P01, P04, P06, P09 | Owner-approved inventory; date/value validation and explicit missing-data handling | RPT-01, RPT-04 |
+| NSE-05 | Participant-wise OI and volume reports are supplementary aggregate context only and excluded from routine strike-level analysis | P01, P04, P12 | Owner-approved exclusion; schema/scope inspection if a later approved context panel is added | Context panel and RPT-01 |
+| NSE-06 | Old discontinued Bhavcopy format is not the primary parser; UDiFF Final is the post-discontinuation source | P01, P04 | Owner-approved source choice; importer schema/version tests | RPT-01 |
+| NSE-07 | Raw report units and lot-size conventions are audited; settlement prices remain a conditional diagnostic and do not replace UDiFF close | P01, P04, P06 | Actual official schema evidence and unit tests; conditional report use requires feature approval | RPT-01, RPT-04 |
+| NSE-08 | Source checksum/date/schema and provenance are retained for every core and conditionally imported file | P01, P03, P04, P06 | Re-import and tampering tests | RPT-01, RPT-04 |
+| NSE-09 | Missing or invalid reports are rejected/flagged, not fabricated or substituted; historical MII master gaps are disclosed | P01, P04–P06 | Negative fixtures and date-coverage tests | RPT-01, RPT-02 |
+| NSE-10 | F&O calendar and special-session validity are sourced from official F&O circulars/notices, not a different segment's calendar | P01, P05 | Owner-approved inventory; holiday/special-session test cases | RPT-02 |
+| NSE-11 | NIFTY 50 historical dividend yield is conditional on the approved P01-14 carry policy; F&O Daily Volatility and Daily Settlement Prices are conditional diagnostics only | P01, P04, P06, P07 | Conditional report schema audit and explicit feature approval before use | RPT-01, RPT-05 |
 
 ## 4. Date, expiry and historical-window requirements
 
