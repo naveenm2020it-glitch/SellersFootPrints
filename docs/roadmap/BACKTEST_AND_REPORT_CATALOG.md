@@ -1,7 +1,7 @@
 # Backtesting, Engine Output and Report Catalogue
 
-**Version:** 1.0  
-**Status:** Proposed baseline; owner approval required in Phase 1  
+**Version:** 1.1  
+**Status:** P01-17 next-session outcome definitions are owner-approved; the complete report catalogue remains subject to P01-20 owner approval.
 **Parent:** [Master Roadmap](MASTER_ROADMAP.md)  
 **Companions:** [Analytical Engine Specification](ANALYTICAL_ENGINE_SPEC.md), [NSE Data Catalogue](NSE_DATA_CATALOG.md)
 
@@ -225,29 +225,39 @@ Acceptance:
 
 ## 11. RPT-09 — Next-Session Outcome Report
 
-For a historical prediction generated after EOD date D, evaluate only the next valid exchange session.
+For a historical prediction generated after EOD date D, evaluate only the first next valid exchange session. Use its validated official NIFTY 50 daily OHLC. Evaluate every available predicted S1/S2/R1/R2 zone independently; never regenerate or move the predicted zone using target-session data.
 
 Required fields:
-- Prediction analysis date.
-- Target session date.
-- Model/configuration ID.
-- Predicted S1/S2/R1/R2 boundaries.
-- Target NIFTY daily OHLC.
-- Whether each zone intersects the target-day range.
-- Whether target close finished above, inside or below the zone.
-- Outcome class and exact rule.
-- Missing/ambiguous status.
-- Whether more than one zone was within the day's range; if so, touch order is UNKNOWN from EOD OHLC.
+- Prediction analysis date and target session date.
+- Model/configuration and methodology version.
+- Predicted S1/S2/R1/R2 lower/upper boundaries, side and availability status.
+- Target NIFTY 50 daily Open, High, Low and Close with source/date validation status.
+- Inclusive range-intersection flag for each zone.
+- Close location relative to each zone: above, inside/on-boundary or below.
+- Exact outcome class and rule/threshold comparison.
+- Missing/ambiguous status with reason code.
+- Gap-through classification, with support and resistance reported separately.
+- Whether more than one zone intersected the day's range; if so, touch order is UNKNOWN from daily OHLC.
 
-Outcome definitions:
-- **No touch:** target day's [Low, High] range does not intersect the zone.
-- **Touch:** target day's [Low, High] range intersects the zone.
-- **Touch + favourable close-side:** a support was touched and target close finished above its upper boundary; a resistance was touched and target close finished below its lower boundary.
-- **Touch + adverse close-side:** a support was touched and target close finished below its lower boundary; a resistance was touched and target close finished above its upper boundary.
-- **Touch + close inside:** target close finished inside the zone.
-- **Ambiguous/missing:** required outcome data is missing or inconsistent.
+Outcome definitions (apply independently to every predicted zone):
 
-These are daily EOD outcome labels/proxies. They are not an intraday touch sequence or proof of rejection. The report must never call them an intraday win rate.
+Let ZL be the zone lower boundary, ZU its upper boundary, and H/L/C the target-session High/Low/Close.
+
+- **Touch:** H >= ZL AND L <= ZU. Equality at either range boundary counts as an intersection.
+- **Support NO_TOUCH:** no intersection and L > ZU; the entire daily range stayed above support.
+- **Support GAP_THROUGH:** no intersection and H < ZL; the entire daily range traded below support.
+- **Resistance NO_TOUCH:** no intersection and H < ZL; the entire daily range stayed below resistance.
+- **Resistance GAP_THROUGH:** no intersection and L > ZU; the entire daily range traded above resistance.
+- **TOUCH_CLOSE_HOLD_PROXY — support:** a touch occurred and C > ZU.
+- **TOUCH_CLOSE_BREAK_PROXY — support:** a touch occurred and C < ZL.
+- **TOUCH_CLOSE_HOLD_PROXY — resistance:** a touch occurred and C < ZL.
+- **TOUCH_CLOSE_BREAK_PROXY — resistance:** a touch occurred and C > ZU.
+- **TOUCH_CLOSE_INSIDE:** a touch occurred and ZL <= C <= ZU. A close exactly on either boundary is included here; hold/break comparisons are strict.
+- **AMBIGUOUS_MISSING_OR_INVALID:** target OHLC is missing, date-mismatched, malformed or inconsistent, or zone boundaries are invalid. Record the reason; never convert this to NO_TOUCH.
+
+Gap-through is intentionally separate from ordinary NO_TOUCH because those outcomes describe opposite sides of the predicted zone. Report counts and denominators separately for support gap-through and resistance gap-through.
+
+These are daily EOD outcome labels/proxies, not an intraday touch sequence or proof of rejection, seller defence or trading success. If multiple zones intersect the same daily range, their touch order is UNKNOWN from daily OHLC. The report must never call these outcomes an intraday win rate.
 
 ## 12. RPT-10 — Backtest Results Report
 
@@ -260,7 +270,7 @@ Required sections:
 - Chronological train/validation/test dates.
 - Number of prediction dates, eligible levels and unavailable levels.
 - S1/S2/R1/R2 coverage by level and overall.
-- No-touch, touch, favourable-close-side, adverse-close-side, inside-zone and ambiguous counts.
+- Ordinary no-touch, touch, close-hold proxy, close-break proxy, close-inside, support gap-through, resistance gap-through and ambiguous counts, each with its denominator.
 - Denominators for every percentage.
 - Average/median zone width.
 - Average/median distance from previous close.
