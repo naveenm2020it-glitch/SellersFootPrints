@@ -1,7 +1,7 @@
 # Requirements Traceability Matrix
 
-**Version:** 2.1  
-**Status:** Owner approval recorded for P01-02 (writing-consistent inference only), P01-03 and P01-04 (10 analysis sessions plus one separate baseline), P01-05 (next valid exchange session as fixed-level target), P01-06 (official NSE source inventory and manual download procedure), P01-07 (normalized contract-field policy and source-data safeguards), P01-08 (selected-expiry output isolation and CE/PE calculation separation), P01-09 (full selected-expiry strike-range coverage without ATM/fixed pre-truncation), P01-10 (FSF component set and candidate weights), and P01-11 (PPF component set and candidate weights); remaining Phase 1 approval pending.  
+**Version:** 2.2  
+**Status:** Owner approval recorded for P01-02 (writing-consistent inference only), P01-03 and P01-04 (10 analysis sessions plus one separate baseline), P01-05 (next valid exchange session as fixed-level target), P01-06 (official NSE source inventory and manual download procedure), P01-07 (normalized contract-field policy and source-data safeguards), P01-08 (selected-expiry output isolation and CE/PE calculation separation), P01-09 (full selected-expiry strike-range coverage without ATM/fixed pre-truncation), P01-10 (FSF component set and candidate weights), P01-11 (PPF component set and candidate weights), and P01-12 (60:40 FSF/PPF combined-score baseline candidate); remaining Phase 1 approval pending.  
 **Parent:** [Master Roadmap](MASTER_ROADMAP.md)
 
 This matrix maps each fixed product requirement to its phase checklist, test evidence and report. It is a navigation/traceability aid, not a separate source of requirements. The Master Roadmap and its companion specifications remain authoritative.
@@ -75,7 +75,7 @@ For every checkbox in the Master Roadmap:
 | ANA-06 | PPF measures current OI concentration (40%), ten-session persistence (30%), position retention (20%) and contract activity/liquidity quality (10%) using the owner-approved experimental candidate weights under P01-11; it describes positioning concentration, not confirmed seller ownership | P01, P08 | Owner approval record; component/unit tests for concentration, persistence denominator, retention/unwinding, activity quality and missing/new listings; versioned weights and chronological alternative-weight comparison | RPT-06, RPT-11, RPT-12 |
 | ANA-07 | PPF never describes OI as confirmed seller-owned | P08, P12 | Text/label audit | RPT-06 |
 | ANA-08 | FSF and PPF remain separately visible and auditable | P07–P12 | Output schema tests | RPT-05–RPT-07 |
-| ANA-09 | Combined score and all weights are versioned | P09, P11 | Reproducibility test | RPT-07, RPT-12 |
+| ANA-09 | Initial combined-score baseline is `0.60 × FSF + 0.40 × PPF` (owner-approved under P01-12) and remains a candidate, not a proven winner; retain separate FSF/PPF diagnostics and version exact weights/configuration | P01, P09, P11 | Owner approval record; reproducibility/configuration audit; chronological comparison against alternative weights, FSF-only, PPF-only and transparent OI baselines on identical samples | RPT-07, RPT-11, RPT-12 |
 | ANA-10 | Missing inputs are not imputed silently | P04–P11 | Missing-input tests | RPT-01, RPT-04–RPT-08 |
 | ANA-11 | India VIX is market-level context, not contract IV | P06, P07, P09 | Feature-scope tests | RPT-04, RPT-05 |
 | ANA-12 | Price residual accounts for spot/time repricing and exposes assumptions | P07 | Independent model/pricing tests | RPT-05 |
