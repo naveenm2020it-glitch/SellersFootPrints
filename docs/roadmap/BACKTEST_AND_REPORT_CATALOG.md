@@ -1,7 +1,7 @@
 # Backtesting, Engine Output and Report Catalogue
 
-**Version:** 1.2  
-**Status:** P01-17 next-session outcome definitions and P01-18 EOD-only operating limits are owner-approved; the complete report catalogue remains subject to P01-20 owner approval.
+**Version:** 1.3  
+**Status:** P01-17 next-session outcome definitions, P01-18 EOD-only operating limits and P01-19 model-evaluation protocol are owner-approved; the complete report catalogue remains subject to P01-20 owner approval.
 **Parent:** [Master Roadmap](MASTER_ROADMAP.md)  
 **Companions:** [Analytical Engine Specification](ANALYTICAL_ENGINE_SPEC.md), [NSE Data Catalogue](NSE_DATA_CATALOG.md)
 
@@ -284,28 +284,30 @@ Do not report a P&L, Sharpe ratio or trade success rate unless a separate, owner
 
 ## 13. RPT-11 — Model Comparison Report
 
-Compare all predeclared candidates on identical dates and coverage.
+Compare the predeclared candidates on identical chronological dates, selected-expiry conditions, validated data coverage and P01-17 next-session outcome definitions. The report must identify the frozen split boundaries and distinguish training, validation and untouched final-holdout results; a predeclared walk-forward design must list each chronological fold and its role.
 
-Required columns:
-- Model ID/configuration.
-- FSF/PPF weights.
-- Analysis lookback.
-- Premium residual and volume thresholds.
-- Proximity rule and expected-move convention.
-- Maximum zone width.
-- Valid prediction count and coverage.
-- Touch rate.
-- Favourable/adverse close-side proxy rates.
-- No-touch and ambiguous rates.
-- Average/median zone width.
-- Distance from close.
-- Results by volatility regime and period.
-- Training, validation and untouched-test metrics separately.
-- Baseline comparisons.
-- Sensitivity/stability observations.
-- Limitations and selection rationale.
+Required columns and summaries:
+- Model ID/configuration and methodology version.
+- Candidate type: FSF+PPF (including the initial 60:40 candidate), maximum-OI/nearest-OI baseline, PPF-only or FSF-only.
+- FSF/PPF weights and every varied parameter.
+- Analysis lookback; identify 5- and 20-session tests as experimental alternatives, not replacements for the ten-observation operational baseline.
+- Premium-residual, volume, persistence and zone-width thresholds.
+- Proximity rule, expected-move convention and tested P01-15 multiplier.
+- Maximum/average/median zone width.
+- Expected prediction count, valid prediction count and coverage, including non-computable/unavailable predictions and reasons.
+- Touch and ordinary no-touch counts/rates.
+- Favourable and adverse close-side proxy counts/rates.
+- Support gap-through and resistance gap-through counts/rates, reported separately.
+- Close-inside and ambiguous outcome counts/rates, with ambiguous reasons.
+- Sample size and denominator for every reported rate; do not combine distinct P01-17 classes to inflate a headline metric.
+- Distance from previous close and distance in expected-move units.
+- Results by chronological period and volatility regime.
+- Training, validation and untouched final-holdout metrics separately; include exact date boundaries and evaluation protocol.
+- Baseline comparisons on identical samples and coverage.
+- Sensitivity/stability observations across weights, lookbacks, thresholds, zone widths and the ten expected-move/proximity combinations.
+- Selection rationale, limitations, data-coverage caveats and whether the result is `NO_CLEAR_WINNER`.
 
-Acceptance: the model cannot be selected solely from an in-sample score or an unreported subset of dates.
+Acceptance: do not select a model solely from an in-sample score, touch rate or an unreported subset of dates. Consider coverage, adverse/gap-through outcomes, zone width and stability together. Freeze the selected configuration before evaluating the untouched final holdout; do not tune against final-holdout results. If evidence is inconclusive, report `NO_CLEAR_WINNER` and retain experimental status.
 
 ## 14. RPT-12 — Model Card and Approval Record
 
