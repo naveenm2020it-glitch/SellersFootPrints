@@ -1,7 +1,7 @@
 # Requirements Traceability Matrix
 
-**Version:** 2.5  
-**Status:** Owner approval recorded for P01-02 (writing-consistent inference only), P01-03 and P01-04 (10 analysis sessions plus one separate baseline), P01-05 (next valid exchange session as fixed-level target), P01-06 (official NSE source inventory and manual download procedure), P01-07 (normalized contract-field policy and source-data safeguards), P01-08 (selected-expiry output isolation and CE/PE calculation separation), P01-09 (full selected-expiry strike-range coverage without ATM/fixed pre-truncation), P01-10 (FSF component set and candidate weights), P01-11 (PPF component set and candidate weights), P01-12 (60:40 FSF/PPF combined-score baseline candidate), P01-13 (comparable-group normalization and strict missing-data policy), P01-14 (European BSM repricing and official rate/carry source policy), and P01-15 (India VIX expected-move formula candidates and proximity-multiplier test grid); remaining Phase 1 approval pending.  
+**Version:** 2.6  
+**Status:** Owner approval recorded for P01-02 (writing-consistent inference only), P01-03 and P01-04 (10 analysis sessions plus one separate baseline), P01-05 (next valid exchange session as fixed-level target), P01-06 (official NSE source inventory and manual download procedure), P01-07 (normalized contract-field policy and source-data safeguards), P01-08 (selected-expiry output isolation and CE/PE calculation separation), P01-09 (full selected-expiry strike-range coverage without ATM/fixed pre-truncation), P01-10 (FSF candidate components and weights), P01-11 (PPF candidate components and weights), P01-12 (60:40 FSF/PPF combined-score baseline candidate), P01-13 (comparable-group normalization and strict missing-data policy), P01-14 (European BSM repricing and official rate/carry source policy), P01-15 (India VIX expected-move formula candidates and proximity-multiplier test grid), and P01-16 (selected-expiry, adjacent-strike zone construction and level ranking); remaining Phase 1 approval pending.
 **Parent:** [Master Roadmap](MASTER_ROADMAP.md)
 
 This matrix maps each fixed product requirement to its phase checklist, test evidence and report. It is a navigation/traceability aid, not a separate source of requirements. The Master Roadmap and its companion specifications remain authoritative.
@@ -87,15 +87,15 @@ For every checkbox in the Master Roadmap:
 
 | Requirement ID | Requirement | Phase/checklist | Verification | Output/report |
 |---|---|---|---|---|
-| ZONE-01 | Previous NIFTY close is the proximity reference | P09 | Reference-price test | RPT-08 |
+| ZONE-01 | Previous NIFTY close is the proximity reference; after full-chain coverage, candidate eligibility is limited to the validated selected expiry, required evidence/liquidity and component coverage, and the approved P01-15 search radius | P01, P09 | Full-chain-before-filter test; selected-expiry isolation; eligibility and radius-boundary tests; confirm thresholds are configured/versioned separately | RPT-03, RPT-08 |
 | ZONE-02 | Owner-approved P01-15 expected-move candidates use calendar-day `S × (VIX/100) × sqrt(Δcalendar_days/365)` and trading-session `S × (VIX/100) × sqrt(N/252)` scaling; test each with multipliers 0.50/0.75/1.00/1.25/1.50 (ten combinations), with full-chain coverage before proximity filtering and no final winner selected before chronological validation | P01, P09–P11 | Owner approval record; calendar/holiday elapsed-time tests; India VIX missing/stale-date tests; ten-combination reproducible sensitivity tests on identical chronological samples; report coverage/candidate/unavailable-level counts | RPT-08, RPT-11 |
-| ZONE-03 | Zone width obeys the approved maximum | P09 | Wide-cluster rejection test | RPT-08 |
-| ZONE-04 | Only adjacent eligible strikes can be grouped | P09 | Gap/no-bridge test | RPT-08 |
-| ZONE-05 | Supports remain below close and resistances above close | P09 | Boundary tests | RPT-08 |
-| ZONE-06 | S1/S2 are nearest distinct qualifying PE zones | P09 | Ordering tests | RPT-08 |
-| ZONE-07 | R1/R2 are nearest distinct qualifying CE zones | P09 | Ordering tests | RPT-08 |
-| ZONE-08 | Missing levels remain unavailable rather than forced | P09 | Insufficient-evidence tests | RPT-08 |
-| ZONE-09 | Every zone exposes expiry, component scores, width, distance and reasons | P09, P12 | Report schema/UI tests | RPT-08 |
+| ZONE-03 | Zone width is no wider than one observed adjacent strike interval; the cap may be tightened after testing but never widened to force a level | P01, P09 | Width-cap tests for single- and multi-strike zones; reject over-width candidates | RPT-08 |
+| ZONE-04 | Group only adjacent listed strikes within the same expiry and side; missing, invalid, illiquid or below-threshold strikes break adjacency and must never be bridged | P01, P09 | Adjacent grouping tests and negative gap/no-bridge fixtures for every exclusion reason | RPT-08 |
+| ZONE-05 | PE supports remain below close and CE resistances above close; single-strike bands use midpoint half-step boundaries with no edge extrapolation; zones cannot cross close and clipped boundaries are recorded | P01, P09 | Side/boundary tests, missing-neighbor edge tests, close-clipping reason-code tests and zero-width rejection tests | RPT-08 |
+| ZONE-06 | S1/S2 are the nearest and next distinct qualifying PE support zones below close; ties use combined score, data quality, then narrower width | P01, P09 | PE-only ordering, distinct-zone and deterministic tie-break tests; never force unavailable levels | RPT-08 |
+| ZONE-07 | R1/R2 are the nearest and next distinct qualifying CE resistance zones above close; ties use combined score, data quality, then narrower width | P01, P09 | CE-only ordering, distinct-zone and deterministic tie-break tests; never force unavailable levels | RPT-08 |
+| ZONE-08 | Missing/weak levels remain unavailable; numeric evidence/liquidity thresholds and confidence cutoffs must be calibrated and versioned before holdout evaluation | P01, P09, P11 | Insufficient-evidence tests; threshold/version audit; verify no forced S1/S2/R1/R2 output | RPT-08, RPT-11 |
+| ZONE-09 | Every zone exposes label, bounds, analysis/target dates, selected expiry and auto/manual mode, side, constituent strikes, FSF/PPF/combined scores, quality/confidence reasons, distance, width, source coverage, exclusions and methodology version | P01, P09, P12 | Complete output-schema and provenance tests, including excluded-strike reason codes and boundary-clipping status | RPT-08 |
 
 ## 7. Backtesting and model governance requirements
 
