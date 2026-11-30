@@ -1,10 +1,10 @@
 # SellersFootPrints — Master Roadmap and Phase Acceptance Checklists
 
-**Document version:** 1.8  
+**Document version:** 1.9  
 **Baseline date:** 30 November 2026  
 **Repository:** https://github.com/naveenm2020it-glitch/SellersFootPrints  
 **Default branch:** `main`  
-**Roadmap branch:** `phase/1-p01-07-normalized-contract-unit-approval`  
+**Roadmap branch:** `phase/1-p01-08-selected-expiry-output-approval`  
 **Product:** NIFTY Seller Footprints — EOD-derived next-session intraday reference levels  
 **Status:** Owner-approved controlled baseline — implementation remains gated by phase acceptance and PR review
 
@@ -158,6 +158,10 @@ Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until e
 
 
 **Owner approval recorded — 30 November 2026 (P01-07):** The owner approved the normalized option-contract field policy and seven source-data safeguards: (1) preserve original NSE source values; (2) audit OI, change in OI and traded-volume units independently; (3) use the lot size applicable to the contract date; (4) calculate CE and PE separately; (5) keep each expiry separate; (6) never convert a missing value or missing contract row into zero; and (7) never guess a contract mapping when UDiFF and MII details conflict. This approves the policy only; it does not claim that actual NSE units, field definitions or historical files have already been audited. The real-file/schema/unit audit remains required in the relevant data-validation phase. This approval does not approve the remaining Phase 1 items or close Phase 1.
+
+
+
+**Partial owner decision recorded — 30 November 2026 (P01-08):** The owner approved the selected-expiry output-isolation rule: calculate S1/S2/R1/R2 only from the expiry explicitly selected by the user; do not use OI or other observations from a different expiry to improve, supplement or alter those levels. This is a partial approval under P01-08 only. The P01-08 checklist remains unchecked until the remaining expiry/CE/PE calculation rules are explicitly approved.
 
 ### Checklist
 - [x] `P01-01` Approve the product objective and every project-wide constraint in Section 2. Owner approved on 30-Nov-2026; see the P01-01 owner approval record above.
@@ -705,5 +709,7 @@ The project cannot be declared complete or ready for use if any of the following
 | 1.7 | 30-Nov-2026 | Recorded owner approval of the core, conditional and supplementary official NSE source inventory and manual download/coverage procedure under P01-06 | Owner approved P01-06; Phase 1 remains IN_PROGRESS |
 
 | 1.8 | 30-Nov-2026 | Recorded owner approval of normalized option-contract fields and seven source-data safeguards under P01-07 | Owner approved P01-07; actual source-unit audit remains pending; Phase 1 remains IN_PROGRESS |
+
+| 1.9 | 30-Nov-2026 | Recorded partial owner approval under P01-08: S1/S2/R1/R2 use only the user-selected expiry; other-expiry data cannot alter those levels | Partial rule approved; P01-08 remains pending completion |
 
 **End of master roadmap.** All project work must trace back to a phase checklist, analytical requirement, data contract or approved change record in this roadmap pack.
