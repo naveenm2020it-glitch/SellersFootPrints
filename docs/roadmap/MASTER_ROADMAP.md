@@ -1,10 +1,10 @@
 # SellersFootPrints — Master Roadmap and Phase Acceptance Checklists
 
-**Document version:** 3.3  
+**Document version:** 3.4  
 **Baseline date:** 30 November 2026  
 **Repository:** https://github.com/naveenm2020it-glitch/SellersFootPrints  
 **Default branch:** `main`  
-**Roadmap branch:** `phase/1-p01-21-closeout-procedure-approval`  
+**Roadmap branch:** `phase/1-p01-22-unresolved-assumptions-register`  
 **Product:** NIFTY Seller Footprints — EOD-derived next-session intraday reference levels  
 **Status:** Owner-approved controlled baseline — implementation remains gated by phase acceptance and PR review
 
@@ -88,6 +88,18 @@ At the end of every phase, perform this exact procedure:
    - record completion date, PR URL, merge commit SHA, test evidence and closeout report link;
    - create/update the phase closeout report in `docs/phase-reports/`.
 9. Keep the historical completion record. If a later defect invalidates an acceptance, open a corrective issue/change record; do not silently erase the original phase history.
+
+### Mandatory phase-start assumption review
+
+Before starting work on **every** new phase, review the [Unresolved Assumptions Register](UNRESOLVED_ASSUMPTIONS_REGISTER.md):
+
+1. Filter the register for DEFERRED, IN_REVIEW or BLOCKED items whose resolution phase includes the phase being started or a prerequisite phase.
+2. List the matching IDs, the evidence needed and whether each item blocks planned work. Do not ask the owner to re-decide already approved items.
+3. Resolve an item only after the relevant source audit, testing or chronological validation is available; present the evidence, alternatives and recommendation for owner approval.
+4. Until explicitly resolved, keep the item open and do not silently choose a production formula, threshold, fallback or default. Where the unresolved item is mandatory for a calculation, keep that calculation unavailable.
+5. Carry every still-open item into the next applicable phase review and record any decision in the register and affected specification/traceability documents.
+
+**Standard phase-start instruction:** “Start Phase N. Check the Unresolved Assumptions Register and list the pending items relevant to this phase.” The assistant must perform this review against the repository register whenever a new phase is started.
 
 ### Checklist change control — no ad hoc checklist expansion
 
@@ -200,6 +212,8 @@ Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until e
 
 **Owner approval recorded — 30 November 2026 (P01-21):** The owner approved the phase-specific checklist governance and universal closeout procedure. Every phase-specific checklist item must retain its stable ID and exact acceptance meaning; each phase must be audited item by item and checked only when verifiable evidence exists. The mandatory nine-step end-of-phase procedure must be followed: freeze the reviewed branch/commit; audit every phase checkbox; run required automated and manual/mobile tests; prepare the phase closeout report; link non-market-data evidence; audit U-01 through U-15; keep incomplete work open and document blockers; when all applicable checks pass, obtain owner approval and merge the approved phase PR into `main`; then record the completion date, PR, merge SHA, evidence and closeout report while preserving historical records. The U-01–U-15 list in this Master Roadmap is a reusable unchecked template and must be evaluated afresh for every phase. Phase 0's completed universal-closeout evidence remains in its historical closeout report and must not be treated as satisfying later phases. The standard Phase Closeout Template now carries the same stable U IDs and the evidence, test, privacy, defect, owner-decision and merge-record sections. A phase cannot be marked `COMPLETED` until all applicable phase-specific and universal checks have evidence, owner approval is recorded, and the approved PR is merged into `main`. This approval does not approve P01-22 or close Phase 1.
 
+**Owner approval recorded — 30 November 2026 (P01-22):** The owner approved the [Unresolved Assumptions Register](UNRESOLVED_ASSUMPTIONS_REGISTER.md) as the canonical record for unresolved technical decisions. Original items 3–21 are recorded as DEFERRED; no numerical values, thresholds, transforms or formulas are selected by this register. Each item must be revisited at the listed phase gate using the specified official-source audit, synthetic tests, calibration or chronological backtesting, then resolved only after evidence and explicit owner approval. The owner also approved two clarifications: (1) remove the selected-analysis-date previous-valid-session MII fallback; use only the date-matched MII contract file for that date, and treat a missing D-date file as a contract/expiry-coverage failure that blocks the standard dependent analysis rather than substituting another date's file; (2) do not produce partial or degraded aggregate scores—when an FSF or PPF aggregate is invalid, CombinedScore is INSUFFICIENT_DATA, and future partial/degraded behaviour requires a separate explicit, versioned owner approval and tests. The register must be reviewed at the start of every phase, and unresolved items must not be silently converted into production assumptions. P01-22's register and tracking requirement is owner-approved; this does not complete the Phase 1 closeout or mark Phase 1 COMPLETED.
+
 ### Checklist
 - [x] `P01-01` Approve the product objective and every project-wide constraint in Section 2. Owner approved on 30-Nov-2026; see the P01-01 owner approval record above.
 - [x] `P01-02` Approve the distinction between writing-consistent inference and confirmed seller identity. Owner approved on 30-Nov-2026; see the P01-02 owner approval record above.
@@ -222,9 +236,9 @@ Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until e
 - [x] `P01-19` Approve the chronological training/validation/untouched-holdout or predeclared walk-forward protocol; compare FSF+PPF (60:40 candidate), maximum-OI/nearest-OI, PPF-only and FSF-only on identical samples; report coverage, sample counts/denominators, P01-17 outcomes (including separate gap-through and ambiguous cases), zone width, distance and regime/period stability; test predeclared weight/lookback/threshold/proximity alternatives without changing the ten-session operational baseline; never select on touch rate alone or force a winner (`NO_CLEAR_WINNER`); keep P&L/Sharpe/win-rate out of scope absent separate approval. Owner approved on 30-Nov-2026.
 - [x] `P01-20` Approve the complete report catalogue (RPT-01–RPT-14), shared report-design/privacy rules, mandatory metadata/provenance/denominators, local-only reporting/export boundaries, RPT-02 no-degraded-mode/missing-mandatory-input rules, and RPT-03 historical-MII/no-silent-fallback rules. Owner approved on 30-Nov-2026.
 - [x] `P01-21` Approve stable phase-specific checklist IDs and evidence-based item review; require the nine-step end-of-phase procedure; use U-01–U-15 as an unchecked reusable template and re-evaluate them for every phase; preserve Phase 0's completed closeout evidence only in its historical report; use the standard closeout report with checklist, test, privacy, defect, owner decision and merge evidence; never mark a phase COMPLETED until all applicable checks have evidence, the owner approves, and the approved PR is merged into main. Owner approved on 30-Nov-2026.
-- [ ] `P01-22` Record every unresolved assumption explicitly; no unresolved assumption may be silently converted into a production formula.
+- [x] `P01-22` Create and maintain the [Unresolved Assumptions Register](UNRESOLVED_ASSUMPTIONS_REGISTER.md); record all unresolved items with status, target phase and evidence gate; record the owner-approved no-MII-fallback and no-partial/degraded-score rules; require a register review at the start of every phase. Owner approved on 30-Nov-2026.
 
-**Deliverables:** Approved analytical specification, NSE data catalogue, report catalogue, traceability matrix and signed-off baseline.
+**Deliverables:** Approved analytical specification, NSE data catalogue, report catalogue, traceability matrix, Unresolved Assumptions Register and signed-off baseline.
 
 ---
 
@@ -462,7 +476,7 @@ Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until e
 - [ ] `P09-13` Do not bridge low-score, missing, illiquid or invalid strike gaps.
 - [ ] `P09-14` Keep each zone entirely on its intended side of the previous close.
 - [ ] `P09-15` Require a minimum combined evidence threshold.
-- [ ] `P09-16` Require minimum FSF/PPF component coverage; report any degraded score.
+- [ ] `P09-16` Require the applicable owner-approved FSF/PPF component-coverage rule; if either aggregate is invalid, set CombinedScore to INSUFFICIENT_DATA. Do not emit partial/degraded aggregate scores or renormalize weights; any future exception requires separate explicit owner approval, versioned requirements and tests.
 - [ ] `P09-17` Select S1 as the nearest qualifying Put-side zone below close.
 - [ ] `P09-18` Select S2 as the next distinct qualifying Put-side zone below S1.
 - [ ] `P09-19` Select R1 as the nearest qualifying Call-side zone above close.
