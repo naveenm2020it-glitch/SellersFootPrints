@@ -1,5 +1,7 @@
 # Phase NN — Closeout Report
 
+**Template version:** 1.1  
+
 > Copy this template to `docs/phase-reports/PHASE-NN-closeout.md` at the end of the relevant phase. Do not mark the phase complete until all required evidence exists and the project owner approves it.
 
 ## 1. Phase identity
@@ -43,21 +45,23 @@ Checklist audit summary:
 
 ## 4. Universal closeout checklist
 
-- [ ] Every phase-specific item has been reviewed.
-- [ ] Every checked item has verifiable evidence.
-- [ ] Failed/incomplete items remain unchecked.
-- [ ] Required automated tests passed.
-- [ ] Required manual/mobile tests passed.
-- [ ] No release-blocking defect is hidden.
-- [ ] No unapproved scope/formula/data-source change was introduced.
-- [ ] No raw NSE report or user market data was uploaded or committed.
-- [ ] Documentation and README links are current.
-- [ ] This closeout report is complete.
-- [ ] Open items and blockers are listed below.
-- [ ] The phase PR contains only approved phase scope.
-- [ ] Project-owner review is complete.
-- [ ] Approved PR is merged into `main`.
-- [ ] Master roadmap status, date, PR, merge SHA and report link have been updated.
+Evaluate every U-ID for this phase. Mark an item complete only after its evidence exists; record a reason and owner approval for any item treated as not applicable. Do not copy a previous phase's status.
+
+- [ ] `U-01` Every phase-specific checkbox has been reviewed.
+- [ ] `U-02` Every checked item has verifiable evidence linked or recorded.
+- [ ] `U-03` Every failed or incomplete item remains unchecked.
+- [ ] `U-04` All required automated tests for the phase have passed, or any approved non-applicability is documented with evidence.
+- [ ] `U-05` All required manual/mobile tests for the phase have passed, or any approved non-applicability is documented with evidence.
+- [ ] `U-06` No known release-blocking defect is hidden or omitted; open defects and blockers are recorded.
+- [ ] `U-07` No unapproved requirement, formula, source, scope or acceptance change was introduced.
+- [ ] `U-08` No raw NSE report, user market data or backtest data was committed or uploaded to a remote service.
+- [ ] `U-09` Documentation and README links are current.
+- [ ] `U-10` The phase closeout report is complete using the standard template.
+- [ ] `U-11` The closeout report lists unfinished items and blockers, or explicitly states none.
+- [ ] `U-12` The phase PR contains only approved phase scope.
+- [ ] `U-13` The project owner has reviewed and explicitly approved the phase.
+- [ ] `U-14` The approved phase PR has been merged into `main`.
+- [ ] `U-15` The Master Roadmap records the phase status, completion date, PR URL, merge commit SHA, evidence and closeout report link.
 
 ## 5. Test and validation evidence
 
