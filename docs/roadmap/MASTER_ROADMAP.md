@@ -1,6 +1,6 @@
 # SellersFootPrints — Master Roadmap and Phase Acceptance Checklists
 
-**Document version:** 1.4  
+**Document version:** 1.5  
 **Baseline date:** 30 November 2026  
 **Repository:** https://github.com/naveenm2020it-glitch/SellersFootPrints  
 **Default branch:** `main`  
@@ -145,9 +145,11 @@ Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until e
 
 **Owner approvals recorded — 30 November 2026 (P01-03 and P01-04):** The owner explicitly approved (P01-03) ten analysis observations consisting of selected completed EOD date D plus the nine previous valid NSE F&O/index sessions, and (P01-04) one immediately preceding valid NSE F&O/index session as a separate baseline for calculations requiring the prior observation. The baseline is additional to, not part of, the ten-observation analysis window. If the baseline report/data is missing or invalid, affected baseline-dependent features for the oldest observation are non-computable; no fabricated, interpolated or forward-filled values are permitted. These approvals do not approve the remaining Phase 1 methodology/data-contract items or close Phase 1.
 
+**Owner approval recorded — 30 November 2026 (P01-02):** The owner explicitly approved the distinction between writing-consistent inference and confirmed seller identity. Official NSE EOD OI, premium repricing, volume and persistence may support a *writing-consistent activity* inference and evidence ranking, but cannot identify the trader, prove the aggressor/initiating side, or establish confirmed seller ownership. OI increase alone and volume alone are insufficient to classify writing-consistent activity. FSF and PPF are evidence scores/rankings, not confirmed-seller measures, guaranteed support/resistance or calibrated probabilities. This approval does not approve the remaining Phase 1 items or close Phase 1.
+
 ### Checklist
 - [x] `P01-01` Approve the product objective and every project-wide constraint in Section 2. Owner approved on 30-Nov-2026; see the P01-01 owner approval record above.
-- [ ] `P01-02` Approve the distinction between writing-consistent inference and confirmed seller identity.
+- [x] `P01-02` Approve the distinction between writing-consistent inference and confirmed seller identity. Owner approved on 30-Nov-2026; see the P01-02 owner approval record above.
 - [x] `P01-03` Approve the daily operational window of 10 observations for next-session reference levels: selected completed EOD date D plus the nine previous valid NSE F&O/index sessions. Owner approved on 30-Nov-2026; actual exchange sessions must be resolved from the validated NSE calendar and report coverage.
 - [x] `P01-04` Approve one immediately preceding valid NSE F&O/index session as a separate calculation baseline for the oldest analysis observation's OI/premium changes; it is additional to and not counted among the ten observations. If its data is missing or invalid, affected baseline-dependent features remain non-computable; no imputation or forward-fill. Owner approved on 30-Nov-2026.
 - [ ] `P01-05` Approve the next valid NSE exchange session as the target session for intraday use of the fixed EOD-derived reference levels and for subsequent daily-outcome observation.

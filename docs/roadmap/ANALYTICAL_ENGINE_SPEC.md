@@ -1,7 +1,7 @@
 # Analytical Engine Specification — FSF, PPF and NIFTY Zones
 
-**Version:** 1.2  
-**Status:** Owner approval recorded for P01-03 and P01-04 (10 analysis sessions plus one separate baseline); remaining Phase 1 methodology approval pending.  
+**Version:** 1.3  
+**Status:** Owner approval recorded for P01-02 (writing-consistent inference only; no confirmed seller identity), P01-03 and P01-04 (10 analysis sessions plus one separate baseline); remaining Phase 1 methodology approval pending.  
 **Parent:** [Master Roadmap](MASTER_ROADMAP.md)  
 **Companion:** [NSE Data Catalogue](NSE_DATA_CATALOG.md)
 
@@ -25,6 +25,8 @@ The engines must remain separate until the combined-ranking stage.
 - Participant-wise EOD reports are broad participant-category totals and are not a per-strike seller tape.
 - Therefore, FSF is a *writing-consistent inference score*, PPF is a *persistent positioning score*, and the combined score is an *evidence-ranking score*. None is a confirmed seller-position measure or a calibrated probability unless separate validation establishes that meaning.
 - Daily EOD OHLC can establish whether the next session's range intersected a zone and where the session closed relative to it. It cannot establish which of multiple zones was touched first or prove an intraday rejection path.
+
+**Owner-approved interpretation (P01-02, 30 November 2026):** Official NSE EOD OI, premium repricing, volume and persistence may be combined to rank activity as *writing-consistent*; they cannot identify the trader, prove which side initiated the trade, or establish confirmed seller ownership. OI increase alone and volume alone are insufficient. FSF and PPF remain evidence scores, not confirmed-seller measures, guaranteed outcomes or calibrated probabilities.
 
 The interface, CSV/PDF exports and model cards must use these limitations consistently.
 
