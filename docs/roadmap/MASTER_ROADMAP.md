@@ -1,10 +1,10 @@
 # SellersFootPrints — Master Roadmap and Phase Acceptance Checklists
 
-**Document version:** 2.9  
+**Document version:** 3.0  
 **Baseline date:** 30 November 2026  
 **Repository:** https://github.com/naveenm2020it-glitch/SellersFootPrints  
 **Default branch:** `main`  
-**Roadmap branch:** `phase/1-p01-17-next-session-outcomes-approval`  
+**Roadmap branch:** `phase/1-p01-18-eod-limitations-approval`  
 **Product:** NIFTY Seller Footprints — EOD-derived next-session intraday reference levels  
 **Status:** Owner-approved controlled baseline — implementation remains gated by phase acceptance and PR review
 
@@ -120,6 +120,8 @@ Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until e
 
 **Owner approval recorded — 30 November 2026 (P01-17):** The owner approved the next-valid-session daily OHLC outcome rules for each predicted zone independently. A touch occurs when target-session High is greater than or equal to the zone lower boundary and Low is less than or equal to the zone upper boundary; equality counts as an intersection. For PE support, a non-intersecting range entirely above the zone is `NO_TOUCH`, while a range entirely below the zone is separately `GAP_THROUGH_SUPPORT`. For CE resistance, a non-intersecting range entirely below the zone is `NO_TOUCH`, while a range entirely above the zone is separately `GAP_THROUGH_RESISTANCE`. After a touch, support close above the zone upper boundary is `TOUCH_CLOSE_HOLD_PROXY`, support close below the lower boundary is `TOUCH_CLOSE_BREAK_PROXY`; resistance close below the lower boundary is `TOUCH_CLOSE_HOLD_PROXY`, and resistance close above the upper boundary is `TOUCH_CLOSE_BREAK_PROXY`. A close within or exactly on either zone boundary is `TOUCH_CLOSE_INSIDE`. Missing, mismatched, malformed or inconsistent target OHLC/zone data is `AMBIGUOUS_MISSING_OR_INVALID`, with a reason; it is never counted as no-touch. Evaluate S1/S2/R1/R2 independently. If multiple zones intersect the same daily range, touch order is `UNKNOWN` from daily OHLC. These daily labels are measurement proxies only and do not establish intraday touch order, rejection, seller defence or trading success. Report counts, denominators and gap-through separately. This approval does not approve the remaining Phase 1 items or close Phase 1.
 
+**Owner approval recorded — 30 November 2026 (P01-18):** The owner approved the EOD-only operating boundary as a permanent first-release rule. Levels are calculated only after the selected analysis date's official EOD data is complete and are frozen for the full next valid trading session. The application may display these static prior-EOD levels as reference zones, but it does not ingest or monitor live index/option prices, live OI or intraday order flow; it does not refresh or recalculate levels during the target session and does not provide live seller detection or touch/rejection alerts. A user may compare the fixed levels with a separate external market chart, but the application does not receive that live chart data. Daily OHLC is limited to the P01-17 range-intersection and closing-location proxies; it cannot establish intraday touch sequence, first-touch order, a true rejection path, seller identity/defence or order flow. The interface and exports must state these limits and must not present an EOD estimate as a live signal, guaranteed level or confirmed seller activity. This approval does not approve the remaining Phase 1 items or close Phase 1.
+
 ### Checklist
 - [x] `P00-01` Confirm repository identity is exactly `naveenm2020it-glitch/SellersFootPrints`.
 - [x] `P00-02` Confirm `main` is the base branch and inspect its current contents before each new phase.
@@ -208,7 +210,7 @@ Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until e
 - [x] `P01-15` Approve both expected-move formula candidates—calendar-day scaling `S × (IndiaVIX/100) × sqrt(Δcalendar_days/365)` and trading-session scaling `S × (IndiaVIX/100) × sqrt(N/252)`—and the five proximity multipliers `0.50, 0.75, 1.00, 1.25, 1.50` for a ten-combination chronological backtest grid. Use validated analysis-date India VIX only; missing/invalid VIX blocks the standard volatility-aware run. Complete full-chain coverage before applying the proximity band; PE below close is support-only and CE above close is resistance-only. Owner accepted the recommendation on 30-Nov-2026. No final formula/multiplier winner is selected; expected move is an approximation, not a guaranteed range or probability.
 - [x] `P01-16` Approve zone construction and selection: selected-expiry, full-chain-first eligibility; post-coverage P01-15 proximity filtering; separate PE-below-close support and CE-above-close resistance; adjacent-strike-only grouping with no gap bridging; maximum width of one observed adjacent strike interval; single-strike half-step bands and qualifying-constituent multi-strike bounds; no zone crossing the previous close; nearest distinct S1/S2 and R1/R2 ranking with score/quality/width tie-breaks; explicit unavailable levels and auditable output fields. Owner approved on 30-Nov-2026. Numeric evidence/liquidity thresholds and confidence cutoffs remain to be calibrated/versioned; no P01-15 formula/multiplier winner is selected.
 - [x] `P01-17` Approve next-session daily OHLC outcomes for each level independently: inclusive zone-range intersection; ordinary no-touch on the favourable side; separate gap-through support/resistance when the entire range is beyond the zone on the adverse side; touch + favourable close-side proxy; touch + adverse close-side proxy; close-inside including exact boundary closes; missing/invalid data as ambiguous with reasons; multiple-zone touch order unknown. Owner approved on 30-Nov-2026. These are EOD measurement proxies, not intraday rejection or trading-success claims.
-- [ ] `P01-18` Approve EOD-only limitations: next-session intraday use means fixed reference zones from prior-session EOD data, not live intraday monitoring; daily OHLC cannot prove intraday touch order, rejection or order flow.
+- [x] `P01-18` Approve permanent first-release EOD-only limits: calculate after completed analysis-date EOD and freeze levels for the whole next valid session; display as static reference zones only; no live index/option feed, live OI, intraday recalculation, live seller detection or touch/rejection alerts; external live-chart comparison remains outside the app; daily OHLC cannot prove touch order, first touch, true intraday rejection, seller defence or order flow; display these limitations in the UI and exports. Owner approved on 30-Nov-2026.
 - [ ] `P01-19` Approve model-selection metrics, chronological splits, baseline comparisons and minimum reporting requirements.
 - [ ] `P01-20` Approve the full report catalogue in `BACKTEST_AND_REPORT_CATALOG.md`.
 - [ ] `P01-21` Approve the phase checklists and universal closeout procedure.
@@ -559,7 +561,7 @@ Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until e
 - [ ] `P12-13` Provide excluded-candidate explanations.
 - [ ] `P12-14` Provide links to local import, session coverage, expiry and diagnostic reports.
 - [ ] `P12-15` Provide export of analysis summaries without automatically uploading data.
-- [ ] `P12-16` Provide clear disclaimer that EOD-derived levels are estimates, not intraday order-flow observations or guaranteed trading levels.
+- [ ] `P12-16` Display a clear disclaimer that levels are static prior-EOD estimates for next-session reference only, not live-market monitoring, live seller detection, intraday order-flow observations or guaranteed trading levels; explain that daily OHLC cannot prove intraday touch order or rejection.
 - [ ] `P12-17` Verify phone-sized screens, accessibility, readable numeric formatting and error states.
 - [ ] `P12-18` Verify that results remain local and no market data is sent to the host.
 
