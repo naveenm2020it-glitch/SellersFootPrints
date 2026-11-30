@@ -15,7 +15,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest",
-    "typecheck": "tsc -b"
+    "typecheck": "tsc -b",
+    "generate-lock": "npm install --package-lock-only --ignore-scripts"
   },
   "dependencies": {
     "react": "19.2.0",
