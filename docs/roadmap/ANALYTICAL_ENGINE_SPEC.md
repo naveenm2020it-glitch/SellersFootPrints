@@ -302,7 +302,7 @@ Rules:
 
 
 
-**Owner-approved selected-expiry output rule (partial P01-08, 30 November 2026):** After the user selects an expiry, S1, S2, R1 and R2 must be derived solely from that expiry's validated option contracts and evidence. Data from another expiry must not be pooled, used as a substitute, or used to improve, supplement or alter the selected-expiry levels. This approval covers the output-isolation rule only; the remaining P01-08 calculation/separation rules still require approval.
+**Owner-approved selected-expiry output rule (P01-08, 30 November 2026):** After the user selects an expiry, S1, S2, R1 and R2 must be derived solely from that expiry's validated option contracts and evidence. Data from another expiry must not be pooled, used as a substitute, or used to improve, supplement or alter the selected-expiry levels. This rule is approved together with the side-isolation rule below.
 
 
 
