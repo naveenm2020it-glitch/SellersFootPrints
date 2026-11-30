@@ -1,7 +1,7 @@
 # Requirements Traceability Matrix
 
-**Version:** 2.0  
-**Status:** Owner approval recorded for P01-02 (writing-consistent inference only), P01-03 and P01-04 (10 analysis sessions plus one separate baseline), and P01-05 (next valid exchange session as fixed-level target), P01-06 (official NSE source inventory and manual download procedure), and P01-07 (normalized contract-field policy and source-data safeguards); P01-08 (selected-expiry output isolation and CE/PE calculation separation), P01-09 (full selected-expiry strike-range coverage without ATM/fixed pre-truncation), and P01-10 (FSF component set and candidate weights) owner-approved; remaining Phase 1 approval pending.  
+**Version:** 2.1  
+**Status:** Owner approval recorded for P01-02 (writing-consistent inference only), P01-03 and P01-04 (10 analysis sessions plus one separate baseline), P01-05 (next valid exchange session as fixed-level target), P01-06 (official NSE source inventory and manual download procedure), P01-07 (normalized contract-field policy and source-data safeguards), P01-08 (selected-expiry output isolation and CE/PE calculation separation), P01-09 (full selected-expiry strike-range coverage without ATM/fixed pre-truncation), P01-10 (FSF component set and candidate weights), and P01-11 (PPF component set and candidate weights); remaining Phase 1 approval pending.  
 **Parent:** [Master Roadmap](MASTER_ROADMAP.md)
 
 This matrix maps each fixed product requirement to its phase checklist, test evidence and report. It is a navigation/traceability aid, not a separate source of requirements. The Master Roadmap and its companion specifications remain authoritative.
@@ -72,7 +72,7 @@ For every checkbox in the Master Roadmap:
 | ANA-03 | FSF measures fresh writing-consistent evidence, not confirmed sellers; owner approved this distinction under P01-02 | P01, P07 | Owner approval record; synthetic classification tests and wording audit | RPT-05 |
 | ANA-04 | FSF includes owner-approved candidate components and weights: Fresh OI build-up 40%, premium repricing residual 30%, relative volume/activity 20%, recent-session consistency 10% (P01-10); weights remain experimental pending chronological comparison | P01, P07, P11 | Owner approval record; component unit tests, versioned configuration and predeclared alternative-weight backtest comparisons | RPT-05, RPT-11, RPT-12 |
 | ANA-05 | OI or volume alone cannot establish seller writing | P07 | Adversarial tests | RPT-05 |
-| ANA-06 | PPF measures current concentration, persistence and retention | P08 | Synthetic persistence/unwind tests | RPT-06 |
+| ANA-06 | PPF measures current OI concentration (40%), ten-session persistence (30%), position retention (20%) and contract activity/liquidity quality (10%) using the owner-approved experimental candidate weights under P01-11; it describes positioning concentration, not confirmed seller ownership | P01, P08 | Owner approval record; component/unit tests for concentration, persistence denominator, retention/unwinding, activity quality and missing/new listings; versioned weights and chronological alternative-weight comparison | RPT-06, RPT-11, RPT-12 |
 | ANA-07 | PPF never describes OI as confirmed seller-owned | P08, P12 | Text/label audit | RPT-06 |
 | ANA-08 | FSF and PPF remain separately visible and auditable | P07–P12 | Output schema tests | RPT-05–RPT-07 |
 | ANA-09 | Combined score and all weights are versioned | P09, P11 | Reproducibility test | RPT-07, RPT-12 |
