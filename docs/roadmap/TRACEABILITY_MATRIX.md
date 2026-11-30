@@ -1,7 +1,7 @@
 # Requirements Traceability Matrix
 
-**Version:** 2.6  
-**Status:** Owner approval recorded for P01-02 (writing-consistent inference only), P01-03 and P01-04 (10 analysis sessions plus one separate baseline), P01-05 (next valid exchange session as fixed-level target), P01-06 (official NSE source inventory and manual download procedure), P01-07 (normalized contract-field policy and source-data safeguards), P01-08 (selected-expiry output isolation and CE/PE calculation separation), P01-09 (full selected-expiry strike-range coverage without ATM/fixed pre-truncation), P01-10 (FSF candidate components and weights), P01-11 (PPF candidate components and weights), P01-12 (60:40 FSF/PPF combined-score baseline candidate), P01-13 (comparable-group normalization and strict missing-data policy), P01-14 (European BSM repricing and official rate/carry source policy), P01-15 (India VIX expected-move formula candidates and proximity-multiplier test grid), and P01-16 (selected-expiry, adjacent-strike zone construction and level ranking); remaining Phase 1 approval pending.
+**Version:** 2.7  
+**Status:** Owner approval recorded for P01-02 (writing-consistent inference only), P01-03 and P01-04 (10 analysis sessions plus one separate baseline), P01-05 (next valid exchange session as fixed-level target), P01-06 (official NSE source inventory and manual download procedure), P01-07 (normalized contract-field policy and source-data safeguards), P01-08 (selected-expiry output isolation and CE/PE calculation separation), P01-09 (full selected-expiry strike-range coverage without ATM/fixed pre-truncation), P01-10 (FSF candidate components and weights), P01-11 (PPF candidate components and weights), P01-12 (60:40 FSF/PPF combined-score baseline candidate), P01-13 (comparable-group normalization and strict missing-data policy), P01-14 (European BSM repricing and official rate/carry source policy), P01-15 (India VIX expected-move formula candidates and proximity-multiplier test grid), P01-16 (selected-expiry, adjacent-strike zone construction and level ranking), and P01-17 (next-session daily OHLC outcomes with separate gap-through classifications); remaining Phase 1 approval pending.
 **Parent:** [Master Roadmap](MASTER_ROADMAP.md)
 
 This matrix maps each fixed product requirement to its phase checklist, test evidence and report. It is a navigation/traceability aid, not a separate source of requirements. The Master Roadmap and its companion specifications remain authoritative.
@@ -103,12 +103,12 @@ For every checkbox in the Master Roadmap:
 |---|---|---|---|---|
 | BT-01 | Historical input remains local | P03, P10, P13 | Network/storage audit | Privacy report |
 | BT-02 | Prediction uses only data known on or before analysis date | P10 | Leakage tests | RPT-10 |
-| BT-03 | Outcome uses next actual exchange session | P10 | Date alignment tests | RPT-09 |
-| BT-04 | Daily OHLC outcome labels are not called intraday rejection | P10, P12 | Report wording tests | RPT-09, RPT-10 |
+| BT-03 | Outcome uses only the first next valid exchange session and validated NIFTY 50 daily OHLC; every available S/R zone is evaluated independently and never recalculated from target-session data | P01, P10 | Holiday/session alignment, OHLC source/date validation, per-zone independence and no-lookahead tests (P01-05/P01-17) | RPT-02, RPT-09 |
+| BT-04 | Use inclusive OHLC range intersection for touch; distinguish favourable-side NO_TOUCH from adverse-side GAP_THROUGH; after touch classify strict favourable/adverse close-side proxies or close-inside (including exact boundary closes); missing/invalid data is ambiguous with a reason; daily OHLC never proves touch order or intraday rejection | P01, P10, P12 | Synthetic boundary, support/resistance symmetry, gap-through, close-location, malformed/missing-data, multi-zone UNKNOWN-order and wording tests under P01-17 | RPT-09, RPT-10 |
 | BT-05 | Train/validation/test are chronological | P10 | Split tests | RPT-10 |
 | BT-06 | Final holdout is not used for tuning | P10, P11 | Configuration/commit audit | RPT-11 |
 | BT-07 | Baselines and FSF-only/PPF-only candidates are compared | P10, P11 | Identical sample tests | RPT-11 |
-| BT-08 | Coverage, sample counts, false/adverse outcomes and width are reported | P10, P11 | Denominator checks | RPT-10, RPT-11 |
+| BT-08 | Coverage, sample counts, denominators, zone width, ordinary no-touch, touch outcomes, separate support/resistance gap-through and ambiguous outcomes are reported without hiding unavailable predictions | P01, P10, P11 | Denominator/reconciliation tests; verify gap-through and ordinary no-touch remain separate and missing outcomes remain visible | RPT-09, RPT-10, RPT-11 |
 | BT-09 | No model is selected on in-sample score alone | P11 | Model approval review | RPT-11, RPT-12 |
 | BT-10 | Model config and rollback version are retained locally | P11 | Re-run/rollback test | RPT-12 |
 | BT-11 | Backtest is chunked, cancellable, resumable and bounded | P10, P13 | Interrupted-run/performance tests | RPT-10 |
