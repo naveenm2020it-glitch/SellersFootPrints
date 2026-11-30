@@ -1,7 +1,7 @@
 # Requirements Traceability Matrix
 
 **Version:** 2.0  
-**Status:** Owner approval recorded for P01-02 (writing-consistent inference only), P01-03 and P01-04 (10 analysis sessions plus one separate baseline), and P01-05 (next valid exchange session as fixed-level target), P01-06 (official NSE source inventory and manual download procedure), and P01-07 (normalized contract-field policy and source-data safeguards); P01-08 (selected-expiry output isolation and CE/PE calculation separation) P01-09 (full selected-expiry strike-range coverage without ATM/fixed pre-truncation), and P01-10 (FSF component set and candidate weights) owner-approved; remaining Phase 1 approval pending.  
+**Status:** Owner approval recorded for P01-02 (writing-consistent inference only), P01-03 and P01-04 (10 analysis sessions plus one separate baseline), and P01-05 (next valid exchange session as fixed-level target), P01-06 (official NSE source inventory and manual download procedure), and P01-07 (normalized contract-field policy and source-data safeguards); P01-08 (selected-expiry output isolation and CE/PE calculation separation), P01-09 (full selected-expiry strike-range coverage without ATM/fixed pre-truncation), and P01-10 (FSF component set and candidate weights) owner-approved; remaining Phase 1 approval pending.  
 **Parent:** [Master Roadmap](MASTER_ROADMAP.md)
 
 This matrix maps each fixed product requirement to its phase checklist, test evidence and report. It is a navigation/traceability aid, not a separate source of requirements. The Master Roadmap and its companion specifications remain authoritative.
