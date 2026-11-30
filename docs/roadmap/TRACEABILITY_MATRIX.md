@@ -1,7 +1,7 @@
 # Requirements Traceability Matrix
 
-**Version:** 1.7  
-**Status:** Owner approval recorded for P01-02 (writing-consistent inference only), P01-03 and P01-04 (10 analysis sessions plus one separate baseline), and P01-05 (next valid exchange session as fixed-level target), P01-06 (official NSE source inventory and manual download procedure), and P01-07 (normalized contract-field policy and source-data safeguards); partial P01-08 selected-expiry output rule approved; remaining Phase 1 approval pending.  
+**Version:** 1.8  
+**Status:** Owner approval recorded for P01-02 (writing-consistent inference only), P01-03 and P01-04 (10 analysis sessions plus one separate baseline), and P01-05 (next valid exchange session as fixed-level target), P01-06 (official NSE source inventory and manual download procedure), and P01-07 (normalized contract-field policy and source-data safeguards); P01-08 (selected-expiry output isolation and CE/PE calculation separation) owner-approved; remaining Phase 1 approval pending.  
 **Parent:** [Master Roadmap](MASTER_ROADMAP.md)
 
 This matrix maps each fixed product requirement to its phase checklist, test evidence and report. It is a navigation/traceability aid, not a separate source of requirements. The Master Roadmap and its companion specifications remain authoritative.
@@ -60,7 +60,7 @@ For every checkbox in the Master Roadmap:
 | EXP-01 | Nearest expiry is derived from date-specific verified contract data | P05 | Historical expiry-resolution tests | RPT-03 |
 | EXP-02 | User can override only to an available expiry | P05 | Override tests | RPT-03 |
 | EXP-03 | Changing date resets default expiry; changing expiry preserves date/window | P05 | UI/state tests | RPT-03 |
-| EXP-04 | Keep expiry observations separate; S1/S2/R1/R2 must use only the user-selected expiry, with no cross-expiry OI/score pooling (selected-expiry output rule partially owner-approved under P01-08) | P01, P05–P09 | Cross-expiry contamination tests proving other expiries cannot alter selected-expiry levels | RPT-03, RPT-04, RPT-08 |
+| EXP-04 | Keep expiry observations separate; S1/S2/R1/R2 use only the user-selected expiry, with no cross-expiry OI/score pooling (owner-approved under P01-08) | P01, P05–P09 | Cross-expiry contamination tests proving other expiries cannot alter selected-expiry levels | RPT-03, RPT-04, RPT-08 |
 | EXP-05 | Contract absence is not forward-filled | P05, P06 | Missing/new-listing contract fixtures | RPT-03, RPT-04 |
 
 ## 5. Analytical requirements
@@ -68,7 +68,7 @@ For every checkbox in the Master Roadmap:
 | Requirement ID | Requirement | Phase/checklist | Verification | Output/report |
 |---|---|---|---|---|
 | ANA-01 | Full available selected-expiry option chain is analysed | P06–P09 | Strike coverage count/reconciliation | RPT-03, RPT-04 |
-| ANA-02 | CE and PE are analysed separately | P06–P09 | Side-isolation tests | RPT-05, RPT-06 |
+| ANA-02 | PE calculations independently produce support-side evidence; CE calculations independently produce resistance-side evidence; OI, volume and scores are never mixed between sides (owner-approved under P01-08) | P01, P06–P09 | Side-isolation tests, support/resistance side mapping and auditability checks | RPT-05, RPT-06, RPT-08 |
 | ANA-03 | FSF measures fresh writing-consistent evidence, not confirmed sellers; owner approved this distinction under P01-02 | P01, P07 | Owner approval record; synthetic classification tests and wording audit | RPT-05 |
 | ANA-04 | FSF includes OI, adjusted premium residual, activity and recent consistency | P07 | Component unit tests | RPT-05 |
 | ANA-05 | OI or volume alone cannot establish seller writing | P07 | Adversarial tests | RPT-05 |
