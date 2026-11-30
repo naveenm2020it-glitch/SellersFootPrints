@@ -1,7 +1,7 @@
 # Analytical Engine Specification — FSF, PPF and NIFTY Zones
 
-**Version:** 2.5  
-**Status:** Owner approval recorded for P01-02 (writing-consistent inference only; no confirmed seller identity), P01-03 and P01-04 (10 analysis sessions plus one separate baseline), P01-05 (next valid NSE session as fixed-level target), P01-07 (normalized contract-field policy and source-data safeguards), P01-10 (FSF candidate components/weights), P01-11 (PPF candidate components/weights), P01-12 (60:40 FSF/PPF combined-score baseline candidate), P01-13 (comparable-group normalization and strict missing-data policy), P01-14 (European BSM repricing and official rate/carry source policy), P01-15 (calendar/trading-session expected-move candidates and proximity-multiplier test grid), and P01-16 (selected-expiry, adjacent-strike zone construction and level ranking); remaining Phase 1 methodology approval pending.
+**Version:** 2.6  
+**Status:** Owner approval recorded for P01-02 (writing-consistent inference only; no confirmed seller identity), P01-03 and P01-04 (10 analysis sessions plus one separate baseline), P01-05 (next valid NSE session as fixed-level target), P01-07 (normalized contract-field policy and source-data safeguards), P01-10 (FSF candidate components/weights), P01-11 (PPF candidate components/weights), P01-12 (60:40 FSF/PPF combined-score baseline candidate), P01-13 (comparable-group normalization and strict missing-data policy), P01-14 (European BSM repricing and official rate/carry source policy), P01-15 (calendar/trading-session expected-move candidates and proximity-multiplier test grid), P01-16 (selected-expiry, adjacent-strike zone construction and level ranking), and P01-17 (next-session daily OHLC outcome labels and gap-through separation); remaining Phase 1 methodology approval pending.
 **Parent:** [Master Roadmap](MASTER_ROADMAP.md)  
 **Companion:** [NSE Data Catalogue](NSE_DATA_CATALOG.md)
 
@@ -562,6 +562,20 @@ All methods must use the same analysis dates, expiry constraints, data coverage 
 - S1/S2 and R1/R2 are ordered correctly.
 - Missing qualified levels remain unavailable.
 - Expiry remains explicit in every candidate and output.
+
+### Next-session daily outcome tests (P01-17 owner-approved, 30 November 2026)
+
+Evaluate each predicted S1/S2/R1/R2 zone independently using only the next valid exchange session's validated NIFTY 50 daily OHLC. Let zone boundaries be ZL (lower) and ZU (upper), and target-session High/Low/Close be H/L/C.
+
+- Inclusive range intersection is a touch: H >= ZL AND L <= ZU. Equality at either range boundary counts as a touch.
+- For support, if there is no intersection and L > ZU, classify NO_TOUCH (the entire range stayed above the support). If there is no intersection and H < ZL, classify GAP_THROUGH_SUPPORT (the entire range traded below the support).
+- For resistance, if there is no intersection and H < ZL, classify NO_TOUCH (the entire range stayed below the resistance). If there is no intersection and L > ZU, classify GAP_THROUGH_RESISTANCE (the entire range traded above the resistance).
+- After a support touch: C > ZU is TOUCH_CLOSE_HOLD_PROXY; C < ZL is TOUCH_CLOSE_BREAK_PROXY; ZL <= C <= ZU is TOUCH_CLOSE_INSIDE.
+- After a resistance touch: C < ZL is TOUCH_CLOSE_HOLD_PROXY; C > ZU is TOUCH_CLOSE_BREAK_PROXY; ZL <= C <= ZU is TOUCH_CLOSE_INSIDE.
+- A close exactly on either zone boundary is TOUCH_CLOSE_INSIDE. The hold/break comparisons are strict.
+- Missing, mismatched target date, malformed/inconsistent OHLC, or invalid zone boundaries produce AMBIGUOUS_MISSING_OR_INVALID with an explicit reason, never NO_TOUCH.
+- Keep support and resistance gap-through counts separate. When multiple zones intersect the same day's range, mark touch order UNKNOWN; daily OHLC cannot establish which was reached first.
+- These labels describe daily-range intersection and close location only. They do not prove intraday rejection, seller defence, touch sequence or trading success.
 
 ### Backtest safety tests
 - No observation after analysis date is used for a signal.
