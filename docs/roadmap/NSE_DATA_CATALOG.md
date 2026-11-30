@@ -1,7 +1,7 @@
 # NSE Data Catalogue and Import Contract
 
-**Version:** 1.5  
-**Status:** Owner approval recorded for P01-03 through P01-06 (10+1 session structure, next-session target and official NSE report inventory/download procedure), P01-07 (normalized contract-field policy and seven source-data safeguards), and P01-09 (full available selected-expiry strike-range analysis). Actual field definitions, source units and date coverage remain subject to real-file audit in Phase 4; remaining Phase 1 data-contract approval is pending.  
+**Version:** 1.6  
+**Status:** Owner approval recorded for P01-03 through P01-06 (10+1 session structure, next-session target and official NSE report inventory/download procedure), P01-07 (normalized contract-field policy and seven source-data safeguards), P01-09 (full available selected-expiry strike-range analysis), and P01-14 (NIFTY 50 dividend-yield carry input and RBI Treasury Bill auction-yield rate source for European BSM repricing). Actual field definitions, source units and date coverage remain subject to real-file audit in Phase 4; source-age and model-parameter validation remain pending.  
 **Parent:** [Master Roadmap](MASTER_ROADMAP.md)
 
 ---
@@ -18,6 +18,7 @@ Official starting points:
 - NSE F&O circulars archive: https://www.nseindia.com/resources/exchange-communication-circulars
 - NSE historical reports, including index and India VIX history: https://www.nseindia.com/resources/historical-reports-capital-market-daily-monthly-archives
 - NSE India VIX methodology and historical value entry point: https://www.nseindia.com/static/products-services/indices-indiavix-index
+- RBI Treasury Bills: Full Auction Result (official RBI Press Release example, 25 November 2026): https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=64040. For each valuation date, retrieve the latest applicable official RBI auction result published on or before that date; search the RBI Press Release archive for `Treasury Bills: Full Auction Result`.
 - NSE NIFTY 50 index information: https://www.nseindia.com/static/products-services/indices-nifty50-index
 - Official 2026 F&O trading-holiday circular (year-specific example): https://nsearchives.nseindia.com/content/circulars/FAOP71777.pdf. For each calendar year, use that year's official F&O trading-holiday circular and subsequent amendments; do not carry a prior year's calendar forward.
 - NSE circular on daily MII contract-file dissemination (effective 5 February 2024): https://nsearchives.nseindia.com/content/circulars/MSD60315.pdf.
@@ -41,7 +42,8 @@ The report catalogue currently exposes the UDiFF Common Bhavcopy Final ZIP, MII 
 | SRC-08 | F&O - Daily Volatility | Conditional diagnostic | Additional volatility diagnostic after schema audit | Download only for an approved feature; never substitute for India VIX or contract-specific IV |
 | SRC-09 | F&O-MII - Spd Contract File (.gz) | Excluded from first release; future conditional | Spread-contract metadata | Do not download for current single-option-contract analysis |
 | SRC-10 | Official NSE F&O trading-holiday circulars and special-session notices | Core calendar reference | Validate actual F&O sessions, holidays and next target session | Obtain each relevant calendar-year circular plus later applicable amendments/notices |
-| SRC-11 | NIFTY 50 historical P/E, P/B and Dividend Yield values (select Div Yield) | Conditional; depends on P01-14 carry policy | Historical dividend-yield input if explicitly required by the approved pricing/carry model | Do not download routinely; only if P01-14 approves its use |
+| SRC-11 | NIFTY 50 historical P/E, P/B and Dividend Yield values (select Div Yield) | Approved pricing/carry input under P01-14 | Date-matched annualized NIFTY 50 index-level dividend-yield proxy for European BSM dividend carry (q) | Manually import the official NIFTY 50 `Div Yield %` history for required signal dates; preserve source/date; no future values or forward-fill; missing/invalid date makes residual non-computable |
+| SRC-12 | RBI - Treasury Bills: Full Auction Result (91-day, 182-day and 364-day) | Approved external supporting pricing input under P01-14 | Risk-free-rate proxy for European BSM repricing using RBI published weighted-average YTM (WAY) | Manually retain the official result published on or before each valuation date; use 91-day as a flagged short-tenor proxy below 91 days, interpolate only between bracketing tenors from 91–364 days, never extrapolate beyond 364 days; disclose rate age and mark stale/unsupported input non-computable |
 
 ### 2.1 Core-source rule
 
@@ -112,6 +114,25 @@ For one analysis date D, use 10 analysis observations plus the separate baseline
 - SRC-10: relevant yearly F&O holiday circulars and applicable special-session notices.
 
 For a historical backtest, extend SRC-01 through SRC-04 across the full local archive, including sufficient earlier sessions for each 10+1 signal window and the next valid session after each analysis date for outcome measurement. Do not confuse the routine 11-session input with the longer backtest history.
+
+### 2.5 Approved pricing-model carry inputs (P01-14)
+
+The European BSM premium-repricing residual uses two additional official historical inputs:
+
+**SRC-11 — NIFTY 50 historical dividend yield**
+- On the official NSE Indices historical-data page (https://niftyindices.com/reports), select `P/E, P/B & Div.Yield values`, choose `NIFTY 50`, select `Div Yield`, and download the required date range.
+- Use the published `Div Yield %` as an annualized index-level carry proxy, not an exact forecast of future constituent dividends.
+- Use only values available on or before the valuation date. Do not forward-fill missing dates; a missing/invalid required input makes the residual non-computable.
+
+**SRC-12 — RBI Treasury Bill auction yields**
+- Official source: RBI Press Releases, report title `Treasury Bills: Full Auction Result`. The 25 November 2026 result is an example of the published format (https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=64040).
+- Retain the 91-day, 182-day and 364-day weighted-average YTM (WAY) observations and source/publication date. Preserve cut-off YTM as a diagnostic, not the primary selected rate.
+- Use only auction results published on or before the valuation date. Record rate age and the selected tenor/yield.
+- For remaining maturity below 91 days, use the 91-day yield as an explicitly flagged short-tenor proxy (`RATE_TENOR_PROXY`); for 91–364 days, interpolate linearly only between available bracketing tenor observations; do not extrapolate beyond 364 days.
+- A maximum acceptable rate-age threshold remains to be established through historical source-coverage audit. Once defined, a rate older than that threshold is stale and makes the residual non-computable.
+- RBI T-Bill yields are a discrete-tenor proxy, not a full daily zero-coupon curve. Report the proxy/interpolation method and its limitations in every relevant diagnostic.
+
+These are manually acquired supporting pricing inputs. They do not change the approved NSE EOD market-data source policy, permit automatic scraping or send any market data to a server.
 
 ### 2.4 Supplementary participant-report rule
 
