@@ -255,6 +255,8 @@ Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until e
 
 ### Checklist
 - [ ] `P02-01` Create the React + Vite application in the supplied repository.
+
+**P02-01 implementation note — 30 November 2026:** The initial React 19 + Vite + TypeScript source foundation, strict TypeScript configuration, ESLint/Prettier configuration, and a synthetic-data-free shell test have been committed on the Phase 2 branch. P02-01 remains unchecked: `package-lock.json` has not yet been generated, and `npm ci`, formatting, lint, test and production build have not been executed. The current execution environment cannot reach GitHub/npm registries, so dependency installation and lockfile generation require a network-enabled Node/npm environment. No acceptance evidence is claimed yet.
 - [ ] `P02-02` Implement a responsive mobile-first layout for the owner's phone.
 - [ ] `P02-03` Add the web app manifest with application name, short name, theme, background, display mode and icons.
 - [ ] `P02-04` Add a service worker that caches application assets only.
