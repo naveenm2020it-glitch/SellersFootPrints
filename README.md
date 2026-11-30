@@ -1,8 +1,8 @@
 # SellersFootPrints
 
-**NIFTY option seller-footprint and next-session support/resistance research application.**
+**NIFTY option-positioning research application: prior-session NSE EOD analysis for next-session intraday support/resistance reference zones.**
 
-The owner-approved project objective is a free-first, mobile-first React/Vite Progressive Web App (PWA). Imported NSE reports, normalized market data, analysis outputs and backtest datasets are intended to remain in the user's phone/browser storage. Render Static Site is the planned initial host. GitHub is for code, documentation and synthetic tests only.
+The selected Phase 1 product direction is a free-first, mobile-first React/Vite Progressive Web App (PWA): calculate S1/S2/R1/R2 after a completed NSE session using official EOD reports, then present them as pre-session reference zones for use during the next eligible exchange session. This is not a live intraday positioning detector; levels are not refreshed from intraday feeds. Imported NSE reports, normalized market data, analysis outputs and backtest datasets are intended to remain in the user's phone/browser storage. Render Static Site is the planned initial host. GitHub is for code, documentation and synthetic tests only.
 
 ## Project control documents
 
@@ -13,7 +13,7 @@ Read the [Master Roadmap](docs/roadmap/MASTER_ROADMAP.md) first. It defines 15 p
 ## Analytical scope
 
 - Official NSE EOD data only.
-- Ten completed trading-session observations for each daily analysis.
+- Ten analysis observations (selected EOD date plus nine prior valid sessions), with one earlier validated baseline observation for first-window changes when available.
 - User-selected EOD date and automatic nearest eligible NIFTY expiry, with manual override.
 - Separate Fresh Seller Footprint (FSF) and Persistent Positioning Footprint (PPF) engines.
 - Expiry-specific, CE/PE-separated analysis across the full available strike chain.
@@ -49,4 +49,4 @@ See [docs/development/FOUNDATION.md](docs/development/FOUNDATION.md) for the doc
 
 ## Development status
 
-Phase 0 repository foundation is awaiting final phase review on the phase/0-repository-foundation branch. The owner has approved the project objective and confirmed that no additional external service is needed. No analytical engine or production deployment should be considered complete until its phase acceptance evidence and closeout report are recorded.
+Phase 0 repository foundation is COMPLETED and PR #2 is merged into `main` (30 November 2026). Phase 1 is IN_PROGRESS. The owner-selected direction is prior-session official NSE EOD analysis for next-session intraday reference zones, using 10 analysis sessions plus one earlier baseline as the candidate operational window. This decision does not authorize live intraday feeds or mark Phase 1 complete; its remaining checklist approvals and evidence are still required.
