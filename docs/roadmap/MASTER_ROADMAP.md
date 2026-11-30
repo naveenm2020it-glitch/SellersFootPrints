@@ -51,6 +51,10 @@ These are project-wide constraints and apply to every phase.
 
 ## 3. Phase status and completion rules
 
+### Stable checklist identifiers
+
+For traceability, assign each phase-specific checkbox a stable ID in top-to-bottom order: Phase 0 uses `P00-01`, `P00-02`, and so on; Phase 14 uses `P14-01`, `P14-02`, and so on. The universal closeout checklist uses `U-01`, `U-02`, etc. The [Traceability Matrix](TRACEABILITY_MATRIX.md) uses these identifiers. Do not reorder or change the meaning of a checklist item without an owner-approved, versioned change record. The closeout report must record every ID and its evidence.
+
 Each phase has one status:
 
 - `NOT_STARTED`: work has not begun.
