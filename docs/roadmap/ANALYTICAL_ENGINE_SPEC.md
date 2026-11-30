@@ -1,7 +1,7 @@
 # Analytical Engine Specification — FSF, PPF and NIFTY Zones
 
-**Version:** 2.4  
-**Status:** Owner approval recorded for P01-02 (writing-consistent inference only; no confirmed seller identity), P01-03 and P01-04 (10 analysis sessions plus one separate baseline), P01-05 (next valid NSE session as fixed-level target), P01-07 (normalized contract-field policy and source-data safeguards), P01-10 (FSF candidate components/weights), P01-11 (PPF candidate components/weights), P01-12 (60:40 FSF/PPF combined-score baseline candidate), P01-13 (comparable-group normalization and strict missing-data policy), P01-14 (European BSM repricing and official rate/carry source policy), and P01-15 (calendar/trading-session expected-move candidates and proximity-multiplier test grid); remaining Phase 1 methodology approval pending.  
+**Version:** 2.5  
+**Status:** Owner approval recorded for P01-02 (writing-consistent inference only; no confirmed seller identity), P01-03 and P01-04 (10 analysis sessions plus one separate baseline), P01-05 (next valid NSE session as fixed-level target), P01-07 (normalized contract-field policy and source-data safeguards), P01-10 (FSF candidate components/weights), P01-11 (PPF candidate components/weights), P01-12 (60:40 FSF/PPF combined-score baseline candidate), P01-13 (comparable-group normalization and strict missing-data policy), P01-14 (European BSM repricing and official rate/carry source policy), P01-15 (calendar/trading-session expected-move candidates and proximity-multiplier test grid), and P01-16 (selected-expiry, adjacent-strike zone construction and level ranking); remaining Phase 1 methodology approval pending.
 **Parent:** [Master Roadmap](MASTER_ROADMAP.md)  
 **Companion:** [NSE Data Catalogue](NSE_DATA_CATALOG.md)
 
@@ -453,55 +453,51 @@ UpperSearchBoundary = S_D + SearchRadius
 
 **Owner-approved full-chain rule (P01-09, 30 November 2026):** Analyse every valid available strike across the entire strike range in the user-selected expiry before candidate selection. Do not pre-filter discovery to ATM, nearby strikes, a fixed number of strikes or a fixed price-distance band. Assess and report full-chain contract/side coverage first. Any approved evidence, liquidity or proximity filter is applied only after that full-chain assessment; it may exclude a candidate from final zone selection but must not erase it from coverage accounting. Missing or invalid contract observations remain missing/non-computable and are not fabricated or treated as zero.
 
+**Owner-approved zone-construction rule (P01-16, 30 November 2026):** Apply candidate eligibility and the P01-15 search radius only after full selected-expiry chain discovery and coverage assessment. Eligible candidates must pass source/contract validation and the applicable evidence, liquidity and FSF/PPF coverage requirements; their numeric thresholds are not set by this approval. PE and CE remain separate, with PE below the previous close eligible only for support and CE above it eligible only for resistance. Group adjacent listed strikes only within the same expiry and side. An excluded, missing, invalid, illiquid or below-threshold strike breaks adjacency; do not bridge it. The maximum initial zone width is one observed adjacent strike interval and may be tightened after testing, never widened to force an output. A single-strike zone uses midpoint half-step boundaries to the nearest listed strike on each side; no edge extrapolation is allowed, and the resulting band must satisfy the same width cap. A multi-strike zone uses the outer qualifying constituent strikes as its bounds and must also satisfy the cap. Zones may not cross the previous close: clip a crossing boundary at the close and record CLOSE_BOUNDARY_CLIPPED; reject a zone if clipping leaves no positive width. S1/S2 are the nearest and next distinct qualifying PE support zones; R1/R2 are the nearest and next distinct qualifying CE resistance zones. Equal-distance ties are broken by higher combined score, then higher data quality, then narrower width. Do not force levels; unavailable levels and exclusions must carry reasons. Each zone records its label, price bounds, optional midpoint, analysis date, target session, selected expiry and auto/manual selection mode, side, constituent strikes, FSF/PPF/combined scores, data-quality/confidence label and reasons, distance from previous close in points and expected-move units, width and adjacent-strike interval, source coverage, excluded strikes/reasons and methodology version. The ten P01-15 expected-move/multiplier combinations remain candidates for chronological comparison; P01-16 selects no winner. Numeric evidence/liquidity thresholds and confidence cutoffs remain calibration/versioning items before holdout evaluation.
+
 ### 9.1 Candidate eligibility
 
 A candidate strike must:
 - Belong to the user-selected NIFTY expiry; contracts from other expiries are ineligible for the selected-expiry level calculation.
-- Be a valid CE or PE contract for the analysis date.
-- Have adequate source and contract validation.
-- Meet the approved minimum evidence and liquidity requirements.
-- Have sufficient FSF/PPF component coverage.
-- Fall within the approved search distance from the previous NIFTY close. This is a post-full-chain candidate-eligibility filter; it must not be used to truncate initial strike discovery, data import or full-chain coverage assessment.
+- Be a valid CE or PE contract for the analysis date and pass source/contract validation.
+- Meet the applicable minimum evidence and liquidity requirements and have sufficient valid FSF/PPF component coverage. The numeric thresholds are not fixed by P01-16; they require calibration, versioning and approval before holdout evaluation.
+- Fall within the selected P01-15 search radius from the previous NIFTY close. Apply this only after full-chain discovery and coverage assessment; it must not truncate initial strike discovery, data import or coverage accounting.
+- Remain non-computable when required inputs are missing/invalid under P01-13; do not replace missing values with zero or silently redistribute weights.
 
-### 9.2 Strike grouping
+### 9.2 Strike grouping and zone boundaries
 
-- Calculate PE-side candidates independently; PE evidence may produce support candidates only.
-- Calculate CE-side candidates independently; CE evidence may produce resistance candidates only.
-- Do not mix CE and PE OI, volume or scores during their individual calculations; retain separate side-specific diagnostics and provenance.
-- Create candidate clusters separately for PE and CE, within the same expiry.
-- For the selected-expiry output, construct and rank candidates only from the user-selected expiry; do not pool scores or OI from other expiries.
-- Only adjacent listed strikes may be grouped.
-- Do not bridge an invalid, missing, illiquid or below-threshold strike.
-- Initial maximum zone width is no wider than one observed adjacent strike interval. This is a candidate constraint that may be tightened after testing, but cannot be silently widened to force a level.
-- For a single-strike candidate, derive a band using a documented half-step boundary rule based on adjacent listed strikes.
-- For multi-strike candidates, bounds are based on qualifying constituent strikes, subject to the maximum width.
-- Record each constituent strike and its score.
-- A zone must not cross the previous session's close.
+- Calculate PE-side candidates independently; PE evidence may produce support candidates only below the previous close.
+- Calculate CE-side candidates independently; CE evidence may produce resistance candidates only above the previous close.
+- Do not mix CE and PE OI, volume or scores; construct zones separately for each side and the same selected expiry.
+- Only adjacent listed strikes that independently qualify may be grouped.
+- A missing, invalid, illiquid or below-threshold strike breaks the sequence; never bridge across it.
+- The initial maximum zone width is no wider than one observed adjacent strike interval. Testing may tighten this cap, but it must not be widened to force a level.
+- For a single-strike candidate, place the lower and upper boundaries at the midpoints between that strike and the nearest listed strike below and above it. Both adjacent listed strikes are required; do not extrapolate beyond the listed chain. The resulting band remains subject to the maximum-width cap; reject it if it exceeds that cap.
+- For a multi-strike candidate, use the outer qualifying constituent strikes as the zone bounds, subject to the same maximum-width cap.
+- A zone must not cross the previous session's close. If a calculated boundary crosses the close, clip that boundary at the close and record CLOSE_BOUNDARY_CLIPPED. Reject the zone if clipping leaves no positive width.
+- Record every constituent strike and its score; preserve excluded strikes and their reason codes.
 
 ### 9.3 Selection
 
 - Support candidates come only from PE writing-consistent/persistent-positioning evidence below the previous close.
 - Resistance candidates come only from CE writing-consistent/persistent-positioning evidence above the previous close.
-- S1 is the nearest qualifying support zone below close.
-- S2 is the next distinct qualifying support zone below S1.
-- R1 is the nearest qualifying resistance zone above close.
-- R2 is the next distinct qualifying resistance zone above R1.
-- If multiple candidates have equal distance, apply the documented tie-breaker: higher combined score, then higher data quality, then narrower width.
-- Never create a level simply to fill the four output slots.
-- Report unavailable levels and the reason.
+- S1 is the nearest qualifying support zone below close; S2 is the next distinct qualifying support zone farther below S1.
+- R1 is the nearest qualifying resistance zone above close; R2 is the next distinct qualifying resistance zone farther above R1.
+- If candidates have equal distance, apply this tie-break order: higher combined score, then higher data quality, then narrower width.
+- Never create a level simply to fill the four output slots. Report unavailable levels and the reason.
+- P01-15 formula/multiplier alternatives remain a chronological backtest grid; no final expected-move formula or multiplier is selected by P01-16.
 
 ### 9.4 Required zone fields
 
 - Level name (S1/S2/R1/R2).
-- Lower and upper price boundaries.
-- Midpoint if used.
+- Lower and upper price boundaries; midpoint if used.
 - Selected analysis date and target session.
-- Selected expiry and auto/manual mode.
-- Option side and constituent strikes.
+- Selected expiry and auto/manual selection mode.
+- Option side and every constituent strike.
 - FSF score, PPF score and combined evidence score.
 - Data-quality/confidence label and reasons.
 - Distance from previous close in points and expected-move units.
-- Zone width in points and relative to observed strike interval.
+- Zone width in points and relative to the observed adjacent strike interval.
 - Source coverage, excluded strikes and reason codes.
 - Methodology/model version.
 
