@@ -108,13 +108,16 @@ Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until e
 
 ## Phase 0 — Repository and project foundation
 
-**Status:** REVIEW_REQUIRED  
+**Status:** COMPLETED — 30 November 2026  
+**Completion PR:** [#2](https://github.com/naveenm2020it-glitch/SellersFootPrints/pull/2)  
+**Merge commit:** [`04dca5b647983c3389457477d5d16ac8d67a5028`](https://github.com/naveenm2020it-glitch/SellersFootPrints/commit/04dca5b647983c3389457477d5d16ac8d67a5028)  
+**Closeout report:** [Phase 0 verification report](../phase-reports/PHASE-0-CLOSEOUT.md)  
 **Objective:** Establish a controlled, reproducible project in the supplied repository.
 
 ### Checklist
 - [x] `P00-01` Confirm repository identity is exactly `naveenm2020it-glitch/SellersFootPrints`.
 - [x] `P00-02` Confirm `main` is the base branch and inspect its current contents before each new phase.
-- [x] `P00-03` Record the owner-approved project name, objective and fixed constraints in the README. **Pending owner approval.**
+- [x] `P00-03` Record the owner-approved project name, objective and fixed constraints in the README. Owner approved the objective and fixed constraints.
 - [x] `P00-04` Create the documented folder structure for frontend, public assets, tests, documentation and synthetic fixtures.
 - [x] `P00-05` Establish branch and pull-request naming conventions.
 - [x] `P00-06` Establish code formatting, linting and test commands.
@@ -124,7 +127,7 @@ Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until e
 - [x] `P00-10` Configure CI to use synthetic fixtures only.
 - [x] `P00-11` Verify the repository has no user NSE reports, personal data, credentials or database dumps.
 - [x] `P00-12` Record the exact build/test commands in the README.
-- [x] `P00-13` Confirm no paid service, backend or database is provisioned. Owner confirms no additional external service is needed; repository and Render workspace audit found no project-specific backend/database or paid service. **Repository and Render workspace checked; owner confirmation of other providers is pending.**
+- [x] `P00-13` Confirm no paid service, backend or database is provisioned. Owner confirmed no additional external service is needed; repository and connected Render workspace audit found no project-specific backend/database or paid service.
 
 **Deliverables:** README, folder structure, development standards, ignore rules and CI baseline.
 
@@ -599,9 +602,9 @@ This checklist is mandatory for every phase and is completed in addition to that
 - [x] `U-10` Phase closeout report is complete using the standard template.
 - [x] `U-11` Closeout report lists unfinished items and blockers, or explicitly states none.
 - [x] `U-12` Pull request contains only the approved phase scope.
-- [ ] `U-13` Project owner has reviewed and approved the phase.
-- [ ] `U-14` Approved pull request has been merged into `main`.
-- [ ] `U-15` Master roadmap status, completion date, merge commit and report link have been updated.
+- [x] `U-13` Project owner has reviewed and approved the phase. Owner explicitly approved Phase 0 completion on 30-Nov-2026.
+- [x] `U-14` Approved pull request has been merged into `main`. PR #2 merged on 30-Nov-2026; merge commit [`04dca5b647983c3389457477d5d16ac8d67a5028`](https://github.com/naveenm2020it-glitch/SellersFootPrints/commit/04dca5b647983c3389457477d5d16ac8d67a5028).
+- [x] `U-15` Master roadmap status, completion date, merge commit and report link have been updated in this commit and the Phase 0 closeout report.
 
 **Completion rule:** The phase may be marked `COMPLETED` only when every applicable item above is checked and the evidence is present. If any item is unchecked, the phase stays open.
 
@@ -671,7 +674,8 @@ The project cannot be declared complete or ready for use if any of the following
 
 | Version | Date | Change | Approval |
 |---|---|---|---|
-| 1.0 | 30-Nov-2026 | Initial complete phase roadmap and fixed acceptance checklist baseline | Pending owner approval |
+| 1.0 | 30-Nov-2026 | Initial complete phase roadmap and fixed acceptance checklist baseline | Owner approved project objective and constraints |
+| 1.1 | 30-Nov-2026 | Recorded Phase 0 approval, PR #2 merge, merge SHA and closeout evidence | Owner approved; PR #2 merged |
 
 ---
 
