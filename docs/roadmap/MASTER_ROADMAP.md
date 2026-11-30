@@ -1,0 +1,678 @@
+# SellersFootPrints — Master Roadmap and Phase Acceptance Checklists
+
+**Document version:** 1.0  
+**Baseline date:** 30 November 2026  
+**Repository:** https://github.com/naveenm2020it-glitch/SellersFootPrints  
+**Default branch:** `main`  
+**Roadmap branch:** `docs/final-roadmap-checklists-2026-11-30`  
+**Product:** NIFTY Seller Footprints — next-session EOD positioning analysis  
+**Status:** Proposed controlled baseline — requires project-owner approval before implementation
+
+---
+
+## 1. Product objective
+
+Build a free-first, mobile-first Progressive Web App (PWA) that uses verified official NSE end-of-day (EOD) reports to estimate fresh and persistent option-positioning footprints and derive evidence-backed, narrow NIFTY support and resistance zones for the next eligible trading session.
+
+The intended output is:
+
+- S1 and S2: two nearest qualifying Put-side support zones below the selected session's NIFTY 50 close.
+- R1 and R2: two nearest qualifying Call-side resistance zones above that close.
+- Separate Fresh Seller Footprint (FSF) and Persistent Positioning Footprint (PPF) evidence.
+- Expiry-specific calculations, data coverage, quality flags, zone-width measurements and an explanation for every selected or unavailable level.
+- Historical validation reports that measure what the EOD data can genuinely establish.
+
+**Terminology safeguard:** Public EOD OI does not identify the aggressor or prove who owns the short side of an individual contract. The application must use terms such as *writing-consistent activity*, *fresh positioning evidence* and *persistent OI concentration*. It must never describe an EOD inference as a confirmed seller, named participant, defended level or guaranteed support/resistance.
+
+## 2. Fixed project constraints
+
+These are project-wide constraints and apply to every phase.
+
+- Use only this repository: `naveenm2020it-glitch/SellersFootPrints`. Do not use another repository as a code or data source unless the owner explicitly changes this decision.
+- Start with a React + Vite PWA and deploy it as a Render Static Site on a free tier, subject to the provider's current quotas and terms.
+- No paid hosting, paid database, paid data provider or paid developer tool without explicit owner approval.
+- NSE reports, imported source files, normalized market data, model runs and backtest datasets stay on the user's phone in browser-managed storage.
+- No NSE market data may be uploaded to GitHub, Render, a remote database, object storage, analytics or telemetry.
+- GitHub stores source code, documentation, synthetic test fixtures and non-market-data build evidence only.
+- No backend or cloud database is required for the first release.
+- Initial report acquisition is user-driven/manual from official NSE pages. Do not implement automated NSE scraping or undocumented endpoints.
+- Use official NSE reports as the authoritative market-data source. A third-party repository may not silently replace or fill missing NSE data.
+- Keep original source files immutable. Parsing is read-only.
+- Never invent, interpolate, forward-fill or silently substitute missing EOD reports, contracts, prices, OI, volume, expiries or trading sessions.
+- The default operational analysis window is 10 completed trading-session observations, including the selected EOD analysis date. One earlier session may be imported as a calculation baseline for the first observation; it is not counted as one of the ten analysis observations.
+- Backtests must use a longer, locally imported history and strictly time-ordered evaluation. Ten sessions are not a sufficient model-validation sample.
+- Analyse the full available NIFTY option chain for the selected expiry; do not limit discovery to ATM or a fixed number of strikes.
+- Keep CE and PE separate, and keep every expiry separate until the explicitly documented ranking step.
+- The user can select an EOD analysis date, receives a validated nearest eligible expiry automatically, and can manually select another expiry actually present in validated local data.
+- A missing or weak level remains unavailable. The application must never force four levels.
+- No live-market feed, intraday order-flow claim, broker integration, order placement, automated trading, alerts or P&L strategy is in scope.
+- EOD data can test next-session range interaction and close-location proxies. It cannot establish intraday touch sequence or true intraday rejection without intraday observations. The app must disclose this limitation.
+- Work on a branch and propose changes through a pull request. Do not merge, deploy, change repository visibility or approve a winning model without the owner's explicit approval.
+
+## 3. Phase status and completion rules
+
+### Stable checklist identifiers
+
+Every checkbox has a visible stable ID at the start of its line. Phase-specific items use `P00-01`, `P00-02`, ... `P14-xx`, numbered top-to-bottom within each phase. Universal closeout items use `U-01`, `U-02`, etc. The [Traceability Matrix](TRACEABILITY_MATRIX.md) uses these identifiers. Do not reorder or change the meaning of a checklist item without an owner-approved, versioned change record. The closeout report must record every ID and its evidence.
+
+Each phase has one status:
+
+- `NOT_STARTED`: work has not begun.
+- `IN_PROGRESS`: work is active; unchecked items remain.
+- `BLOCKED`: work cannot safely continue; the blocker and owner decision are recorded.
+- `REVIEW_REQUIRED`: phase-specific items appear complete, but evidence or owner review is outstanding.
+- `COMPLETED`: every applicable phase checklist item and the universal closeout checklist is checked, evidence is linked, the owner has approved the phase, and the phase PR is merged into `main`.
+
+**A phase is not complete because code exists, a screen renders, a developer says it is done, or a CI job passes by itself.**
+
+### Mandatory end-of-phase procedure
+
+At the end of every phase, perform this exact procedure:
+
+1. Freeze the phase work and identify the exact branch/commit being reviewed.
+2. Walk through every checkbox in that phase, one by one. Check an item only after its acceptance evidence exists.
+3. Run all phase-specific automated tests and required manual phone/browser tests.
+4. Create the phase closeout report using [PHASE_CLOSEOUT_TEMPLATE.md](PHASE_CLOSEOUT_TEMPLATE.md).
+5. Link test results, screenshots where useful, source-audit reports, build output and relevant commits/PRs. Do not attach raw NSE reports or user data.
+6. Run the universal closeout checklist in Section 5.
+7. If any required checkbox is unfinished, failed or lacks evidence:
+   - leave it unchecked;
+   - set the phase to `IN_PROGRESS`, `BLOCKED` or `REVIEW_REQUIRED`;
+   - list the exact unfinished items and blockers in the closeout report;
+   - do not mark the phase completed and do not begin a dependent phase that requires the missing acceptance.
+8. If every required item is complete:
+   - request project-owner review;
+   - merge the approved phase PR;
+   - update this roadmap's phase status to `COMPLETED`;
+   - record completion date, PR URL, merge commit SHA, test evidence and closeout report link;
+   - create/update the phase closeout report in `docs/phase-reports/`.
+9. Keep the historical completion record. If a later defect invalidates an acceptance, open a corrective issue/change record; do not silently erase the original phase history.
+
+### Checklist change control — no ad hoc checklist expansion
+
+This document, the analytical specification, data catalogue and report catalogue form the complete baseline checklist pack for the currently defined product scope.
+
+- Do not invent additional checklist categories during implementation.
+- A defect found by an existing test is recorded against the relevant existing checklist item and in the defect log; it does not automatically create a new feature requirement.
+- A genuinely new requirement, source report, data field, formula, output or feature requires an owner-approved change request before it is added.
+- A change request must state the reason, affected phase/checklist IDs, data/privacy impact, testing impact and whether an already completed phase must be reopened.
+- Do not silently change formulas, weights, tolerances, report requirements, phase gates or acceptance definitions.
+- If an item is not applicable, it may be marked `N/A` only with a written reason and owner approval. It is not considered complete merely by leaving it blank.
+- Once this baseline is approved, implement against it. Do not ask the owner to invent new checklists during routine development.
+
+## 4. Phase roadmap and phase-specific checklists
+
+Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until evidence is reviewed.
+
+---
+
+## Phase 0 — Repository and project foundation
+
+**Status:** NOT_STARTED  
+**Objective:** Establish a controlled, reproducible project in the supplied repository.
+
+### Checklist
+- [ ] `P00-01` Confirm repository identity is exactly `naveenm2020it-glitch/SellersFootPrints`.
+- [ ] `P00-02` Confirm `main` is the base branch and inspect its current contents before each new phase.
+- [ ] `P00-03` Record the owner-approved project name, objective and fixed constraints in the README.
+- [ ] `P00-04` Create the documented folder structure for frontend, public assets, tests, documentation and synthetic fixtures.
+- [ ] `P00-05` Establish branch and pull-request naming conventions.
+- [ ] `P00-06` Establish code formatting, linting and test commands.
+- [ ] `P00-07` Establish frontend dependency and lockfile policy.
+- [ ] `P00-08` Add a strict `.gitignore` for local market data, raw/processed archives, browser exports, databases, secrets and build output.
+- [ ] `P00-09` Add a repository data-handling warning stating that real NSE reports and user data must never be committed.
+- [ ] `P00-10` Configure CI to use synthetic fixtures only.
+- [ ] `P00-11` Verify the repository has no user NSE reports, personal data, credentials or database dumps.
+- [ ] `P00-12` Record the exact build/test commands in the README.
+- [ ] `P00-13` Confirm no paid service, backend or database is provisioned.
+
+**Deliverables:** README, folder structure, development standards, ignore rules and CI baseline.
+
+---
+
+## Phase 1 — Complete requirements, data contract and methodology approval
+
+**Status:** NOT_STARTED  
+**Objective:** Freeze all analytical definitions and acceptance requirements before implementation.
+
+### Checklist
+- [ ] `P01-01` Approve the product objective and every project-wide constraint in Section 2.
+- [ ] `P01-02` Approve the distinction between writing-consistent inference and confirmed seller identity.
+- [ ] `P01-03` Approve the 10-session convention: analysis date plus nine prior completed sessions.
+- [ ] `P01-04` Approve the extra earlier baseline observation needed to compute the first session's OI/premium changes, where available.
+- [ ] `P01-05` Approve the next eligible exchange session as the forecast/observation target date.
+- [ ] `P01-06` Approve the exact core, conditional and supplementary NSE report inventory in `NSE_DATA_CATALOG.md`.
+- [ ] `P01-07` Approve the normalized option-contract field contract and source-unit audit requirement.
+- [ ] `P01-08` Approve expiry-specific, CE/PE-separated calculation.
+- [ ] `P01-09` Approve full-chain coverage and prohibit ATM-only/fixed-strike discovery.
+- [ ] `P01-10` Approve FSF component definitions and candidate weights in `ANALYTICAL_ENGINE_SPEC.md`.
+- [ ] `P01-11` Approve PPF component definitions and candidate weights in `ANALYTICAL_ENGINE_SPEC.md`.
+- [ ] `P01-12` Approve that the initial 60:40 FSF/PPF combination is a baseline candidate, not an empirically proven winner.
+- [ ] `P01-13` Approve that all score inputs are normalized within comparable expiry/side/session groups and that missing inputs are flagged, not fabricated.
+- [ ] `P01-14` Approve the option repricing/residual assumptions, rate/carry source policy and non-computable conditions.
+- [ ] `P01-15` Approve the volatility/proximity candidate definitions and the test grid for expected-move scaling.
+- [ ] `P01-16` Approve the candidate zone-construction, width, separation, proximity and ranking rules.
+- [ ] `P01-17` Approve the exact definitions of next-session touch, close-hold, close-break, no-touch and ambiguous daily outcomes.
+- [ ] `P01-18` Approve EOD-only limitations and prohibit claims of intraday rejection/order flow without intraday data.
+- [ ] `P01-19` Approve model-selection metrics, chronological splits, baseline comparisons and minimum reporting requirements.
+- [ ] `P01-20` Approve the full report catalogue in `BACKTEST_AND_REPORT_CATALOG.md`.
+- [ ] `P01-21` Approve the phase checklists and universal closeout procedure.
+- [ ] `P01-22` Record every unresolved assumption explicitly; no unresolved assumption may be silently converted into a production formula.
+
+**Deliverables:** Approved analytical specification, NSE data catalogue, report catalogue, traceability matrix and signed-off baseline.
+
+---
+
+## Phase 2 — Mobile PWA foundation and interface shell
+
+**Status:** NOT_STARTED  
+**Objective:** Deliver an installable, usable mobile application shell.
+
+### Checklist
+- [ ] `P02-01` Create the React + Vite application in the supplied repository.
+- [ ] `P02-02` Implement a responsive mobile-first layout for the owner's phone.
+- [ ] `P02-03` Add the web app manifest with application name, short name, theme, background, display mode and icons.
+- [ ] `P02-04` Add a service worker that caches application assets only.
+- [ ] `P02-05` Ensure the service worker never caches imported NSE reports, normalized market data or analysis results.
+- [ ] `P02-06` Configure HTTPS hosting on a Render Static Site using the approved free tier.
+- [ ] `P02-07` Configure SPA route fallback for direct navigation and refresh.
+- [ ] `P02-08` Implement the approved navigation: Home, Analysis Setup, NSE Data, Footprints, S/R Levels, Backtesting, Model Manager and Settings.
+- [ ] `P02-09` Display clear states for loading, empty data, validation errors, unsupported browser features and offline status.
+- [ ] `P02-10` Add install guidance for the supported mobile browser.
+- [ ] `P02-11` Verify installed standalone mode and browser mode.
+- [ ] `P02-12` Verify the PWA reopens after its application assets have been cached.
+- [ ] `P02-13` Verify no login, API server or database is required.
+- [ ] `P02-14` Verify the UI contains no live-price claims, broker links or order-execution controls.
+- [ ] `P02-15` Verify initial screen works with no market data imported.
+- [ ] `P02-16` Record mobile browser/device versions used for acceptance.
+
+**Deliverables:** Installable PWA shell, Render static deployment configuration, mobile test report.
+
+---
+
+## Phase 3 — Phone-local storage, privacy and deletion
+
+**Status:** NOT_STARTED  
+**Objective:** Keep all market data and analytical state under the user's local browser storage.
+
+### Checklist
+- [ ] `P03-01` Implement a versioned IndexedDB database and migration mechanism.
+- [ ] `P03-02` Define separate stores for source-file Blobs, source manifests, normalized index rows, normalized option rows, analysis runs, backtest runs, model configurations and report summaries.
+- [ ] `P03-03` Store raw imported reports as immutable Blobs with metadata and SHA-256.
+- [ ] `P03-04` Request persistent browser storage where supported and display whether the request was granted.
+- [ ] `P03-05` Display storage usage/quota estimates where supported.
+- [ ] `P03-06` Handle quota errors without corrupting existing records.
+- [ ] `P03-07` Use bounded/chunked reads and writes for large files.
+- [ ] `P03-08` Provide export/backup of selected local data with a clear warning that backup files leave browser-managed storage when the user saves them.
+- [ ] `P03-09` Provide deletion of an individual source report.
+- [ ] `P03-10` Provide deletion of selected sessions and all dependent derived records.
+- [ ] `P03-11` Provide deletion of an individual analysis/backtest run.
+- [ ] `P03-12` Provide a clearly confirmed “Clear all application market data” operation.
+- [ ] `P03-13` Ensure deletion removes relevant Blobs, normalized rows, results and dependent indexes.
+- [ ] `P03-14` Ensure deleting raw files alone does not silently delete normalized history.
+- [ ] `P03-15` Provide a local deletion receipt with counts and timestamp; explain that a full clear also deletes its local receipt unless exported first.
+- [ ] `P03-16` Explain that the PWA cannot automatically delete the original copy in the phone's Downloads folder.
+- [ ] `P03-17` Audit all network requests and confirm no user data, reports, records, scores or results are transmitted.
+- [ ] `P03-18` Confirm the service worker cache contains app assets only.
+- [ ] `P03-19` Confirm no analytics/telemetry or third-party script receives market data.
+- [ ] `P03-20` Test browser restart, offline reopen, quota exhaustion and storage migration.
+
+**Deliverables:** IndexedDB schema, storage manager, export/deletion controls, local-data privacy test report.
+
+---
+
+## Phase 4 — Official NSE report importer and file validation
+
+**Status:** NOT_STARTED  
+**Objective:** Import official NSE reports manually and reject invalid or incomplete data before analysis.
+
+### Checklist
+- [ ] `P04-01` Implement phone file-picker import for ZIP, GZ, CSV and other explicitly approved report formats.
+- [ ] `P04-02` Implement ZIP/GZIP magic-byte and decompression validation.
+- [ ] `P04-03` Detect HTML pages, login pages, error pages and non-report content renamed as ZIP/CSV.
+- [ ] `P04-04` Validate archive member names and prevent path traversal.
+- [ ] `P04-05` Read CSV headers without changing the original file.
+- [ ] `P04-06` Maintain versioned header mappings for the audited UDiFF schema.
+- [ ] `P04-07` Validate report type, exchange/segment, business/trade date and filename/date agreement.
+- [ ] `P04-08` Validate required columns, data types, date formats and numeric formats.
+- [ ] `P04-09` Detect duplicate records, duplicate contract identifiers and conflicting files for the same source/date.
+- [ ] `P04-10` Validate minimum row/contract coverage against the selected report type and date.
+- [ ] `P04-11` Detect missing, malformed, non-finite and negative numeric values where invalid.
+- [ ] `P04-12` Validate OHLC consistency and option premium price rules.
+- [ ] `P04-13` Record native OI and volume units; do not assume they are interchangeable.
+- [ ] `P04-14` Validate OI, change in OI, volume and lot-size conventions using the official report specification and contract file.
+- [ ] `P04-15` Preserve zero-volume records without inventing OHLC values.
+- [ ] `P04-16` Compute SHA-256 and byte size for every imported source file.
+- [ ] `P04-17` Show a per-file validation status: valid, warning, rejected or not applicable.
+- [ ] `P04-18` Generate the Data Import Validation Report defined in `BACKTEST_AND_REPORT_CATALOG.md`.
+- [ ] `P04-19` Keep rejected files available for inspection until the user deletes them.
+- [ ] `P04-20` Prevent rejected or warning-blocked data from being used by the analytical engine.
+- [ ] `P04-21` Test valid, malformed, truncated, duplicate, wrong-date, wrong-schema and HTML-error fixtures.
+- [ ] `P04-22` Confirm all processing remains on the phone.
+
+**Deliverables:** Local importer, schema registry, source manifest, validation report and synthetic test suite.
+
+---
+
+## Phase 5 — Analysis-date, trading-session and expiry resolver
+
+**Status:** NOT_STARTED  
+**Objective:** Validate the user's EOD date and select the correct eligible NIFTY expiry.
+
+### Checklist
+- [ ] `P05-01` Provide a user-selectable EOD analysis date.
+- [ ] `P05-02` Reject future dates.
+- [ ] `P05-03` Reject weekends.
+- [ ] `P05-04` Validate exchange holidays using a versioned official NSE calendar.
+- [ ] `P05-05` Accept a special session only when official EOD source reports confirm it and the calendar marks it correctly.
+- [ ] `P05-06` Require the selected date's core reports to pass validation.
+- [ ] `P05-07` Resolve exactly ten completed analysis observations ending on the selected date.
+- [ ] `P05-08` Resolve the earlier baseline observation for first-window change calculations when available.
+- [ ] `P05-09` Display every included session date and any missing date.
+- [ ] `P05-10` Do not forward-fill or replace missing sessions.
+- [ ] `P05-11` Read the actual NIFTY contract universe from the selected-date MII contract file or explicitly documented validated fallback.
+- [ ] `P05-12` Filter to NIFTY index options and valid CE/PE contracts using audited instrument identifiers and fields.
+- [ ] `P05-13` Derive eligible expiry dates from actual contract data; do not hardcode a weekday.
+- [ ] `P05-14` Default to the nearest expiry strictly after the analysis date that is present and eligible in the validated data.
+- [ ] `P05-15` Allow a manual override only from the available validated expiry list.
+- [ ] `P05-16` Display auto/manual selection mode and why the expiry was selected.
+- [ ] `P05-17` Display per-session contract and CE/PE coverage for the selected expiry.
+- [ ] `P05-18` Mark contracts that were not listed or not available in earlier sessions as unavailable; do not fabricate records.
+- [ ] `P05-19` When analysis date changes, reset the expiry to the new nearest eligible expiry.
+- [ ] `P05-20` When expiry changes, preserve the date/window and reload only the relevant contract set.
+- [ ] `P05-21` Generate the Session Coverage and Expiry/Contract Coverage reports.
+- [ ] `P05-22` Test expiry holidays, weekly/monthly dates, newly introduced contracts, expiry changes, missing contract files and historical selections.
+
+**Deliverables:** Date validator, trading calendar, expiry resolver and coverage reports.
+
+---
+
+## Phase 6 — Normalized historical data and quality audit
+
+**Status:** NOT_STARTED  
+**Objective:** Convert verified source files into consistent local analytical records.
+
+### Checklist
+- [ ] `P06-01` Normalize NIFTY 50 OHLC using the official historical index report.
+- [ ] `P06-02` Normalize India VIX OHLC using the official historical VIX report.
+- [ ] `P06-03` Normalize NIFTY option CE/PE contracts from UDiFF.
+- [ ] `P06-04` Normalize expiry, strike, option type, underlying, trade date and contract identifiers.
+- [ ] `P06-05` Use the contract master to validate contract identity, lot size and actual expiry details.
+- [ ] `P06-06` Preserve source values and source units alongside normalized values.
+- [ ] `P06-07` Reconcile option underlying close with the official NIFTY 50 close within an approved tolerance.
+- [ ] `P06-08` Reconcile UDiFF and MII contract identifiers and expiry/strike/option type.
+- [ ] `P06-09` Preserve original close, settlement price, previous close, volume, OI and change in OI as separate fields.
+- [ ] `P06-10` Do not replace close with settlement price or vice versa.
+- [ ] `P06-11` Retain zero-volume records with explicit liquidity flags.
+- [ ] `P06-12` Exclude invalid or stale premium observations from repricing without deleting the source row.
+- [ ] `P06-13` Validate ten analysis sessions plus baseline dependency.
+- [ ] `P06-14` Record source file hash and row provenance for every normalized record.
+- [ ] `P06-15` Implement deterministic, idempotent local normalization.
+- [ ] `P06-16` Reject conflicting normalized records instead of silently overwriting them.
+- [ ] `P06-17` Generate the Normalized Data Quality and Contract Reconciliation reports.
+- [ ] `P06-18` Test multiple expiries, all available strikes, both option types, zero-volume contracts, missing sessions and conflicting sources.
+- [ ] `P06-19` Verify that normalized records remain on the phone.
+
+**Deliverables:** Versioned normalized schema, reconciliation engine, quality report and local history store.
+
+---
+
+## Phase 7 — Fresh Seller Footprint Engine (FSF)
+
+**Status:** NOT_STARTED  
+**Objective:** Identify new contract-level positioning whose EOD behaviour is consistent with option writing.
+
+### Checklist
+- [ ] `P07-01` Implement per-contract OI change from verified consecutive sessions.
+- [ ] `P07-02` Handle zero/invalid previous OI denominators without creating infinite percentage changes.
+- [ ] `P07-03` Normalize fresh OI build-up within comparable expiry, option type and session groups.
+- [ ] `P07-04` Identify positive build-up, unwinding and inconclusive OI changes separately.
+- [ ] `P07-05` Derive previous-session implied volatility from valid option close and approved pricing inputs.
+- [ ] `P07-06` Derive current-session implied volatility where the option price supports a valid solution.
+- [ ] `P07-07` Calculate option Greeks using the approved pricing model and versioned inputs.
+- [ ] `P07-08` Reprice the previous implied volatility using current underlying, current time-to-expiry and approved carry/rate assumptions.
+- [ ] `P07-09` Calculate the premium pricing residual and preserve its sign and units.
+- [ ] `P07-10` Separate effects due to spot movement, time decay and volatility change as far as the approved model permits.
+- [ ] `P07-11` Mark residual as non-computable for stale, zero, illiquid, invalid or non-convergent contracts.
+- [ ] `P07-12` Calculate volume relative to a comparable rolling baseline; report the number of observations used.
+- [ ] `P07-13` Treat volume as activity/liquidity confirmation, never as directional proof.
+- [ ] `P07-14` Calculate recent multi-session consistency over the approved recent-session window.
+- [ ] `P07-15` Apply the approved candidate FSF component weights and normalization.
+- [ ] `P07-16` Prevent volume alone or OI alone from producing a high writing-consistent classification.
+- [ ] `P07-17` Produce separate Call-side and Put-side FSF outputs.
+- [ ] `P07-18` Preserve component scores, raw measurements, coverage and exclusion reasons.
+- [ ] `P07-19` Generate the FSF Diagnostic Report.
+- [ ] `P07-20` Validate calculations with hand-calculated synthetic cases and independent test fixtures.
+- [ ] `P07-21` Verify that output labels remain probabilistic/inferential, not confirmed seller identity.
+
+**Deliverables:** FSF engine, component-level diagnostics, tests and methodology version.
+
+---
+
+## Phase 8 — Persistent Positioning Footprint Engine (PPF)
+
+**Status:** NOT_STARTED  
+**Objective:** Identify persistent open-interest concentrations without asserting that OI belongs to sellers.
+
+### Checklist
+- [ ] `P08-01` Calculate current OI concentration within each selected expiry and CE/PE side.
+- [ ] `P08-02` Calculate cross-strike relative rank/percentile using the full available chain.
+- [ ] `P08-03` Calculate the number of sessions with material OI concentration.
+- [ ] `P08-04` Calculate persistence of rank/concentration across the ten-session window.
+- [ ] `P08-05` Calculate position retention and latest-session change/unwinding.
+- [ ] `P08-06` Distinguish new positions from retained existing OI.
+- [ ] `P08-07` Apply liquidity and contract-coverage quality flags.
+- [ ] `P08-08` Handle contracts first listed partway through the ten-session window.
+- [ ] `P08-09` Do not forward-fill absent contracts.
+- [ ] `P08-10` Apply the approved candidate PPF component weights and normalization.
+- [ ] `P08-11` Produce separate Call-side and Put-side PPF outputs.
+- [ ] `P08-12` Keep expiry-specific PPF results separate.
+- [ ] `P08-13` Include current OI, prior OI, changes, persistence count and retention inputs in diagnostics.
+- [ ] `P08-14` Generate the PPF Diagnostic Report.
+- [ ] `P08-15` Validate known synthetic build-up, stable OI, unwinding and newly listed contract cases.
+- [ ] `P08-16` Ensure the PPF label says persistent positioning/concentration, not confirmed seller exposure.
+
+**Deliverables:** PPF engine, component diagnostics, tests and methodology version.
+
+---
+
+## Phase 9 — Combined ranking and narrow S1/S2/R1/R2 zone engine
+
+**Status:** NOT_STARTED  
+**Objective:** Convert independent FSF and PPF evidence into four nearby, narrow and auditable candidate zones.
+
+### Checklist
+- [ ] `P09-01` Combine FSF and PPF only after independent scores and validity flags are available.
+- [ ] `P09-02` Apply the approved baseline combined weights; keep weights configurable and versioned.
+- [ ] `P09-03` Compare multiple FSF/PPF weight candidates during backtesting.
+- [ ] `P09-04` Keep CE and PE scores separate until the documented ranking logic.
+- [ ] `P09-05` Keep each expiry separate; never sum weekly and monthly OI.
+- [ ] `P09-06` Analyse every available strike in the selected expiry before candidate selection.
+- [ ] `P09-07` Use previous NIFTY close as the proximity reference.
+- [ ] `P09-08` Calculate the agreed volatility/expected-move context from verified India VIX data.
+- [ ] `P09-09` Test the agreed VIX annualization/day-count conventions and proximity multipliers.
+- [ ] `P09-10` Apply a versioned, backtested maximum search distance; disclose candidates outside it.
+- [ ] `P09-11` Apply a maximum zone-width constraint no wider than the approved initial strike-interval rule.
+- [ ] `P09-12` Group only adjacent, eligible strikes of the same expiry and option side.
+- [ ] `P09-13` Do not bridge low-score, missing, illiquid or invalid strike gaps.
+- [ ] `P09-14` Keep each zone entirely on its intended side of the previous close.
+- [ ] `P09-15` Require a minimum combined evidence threshold.
+- [ ] `P09-16` Require minimum FSF/PPF component coverage; report any degraded score.
+- [ ] `P09-17` Select S1 as the nearest qualifying Put-side zone below close.
+- [ ] `P09-18` Select S2 as the next distinct qualifying Put-side zone below S1.
+- [ ] `P09-19` Select R1 as the nearest qualifying Call-side zone above close.
+- [ ] `P09-20` Select R2 as the next distinct qualifying Call-side zone above R1.
+- [ ] `P09-21` If no qualifying zone exists, report unavailable; do not force a level.
+- [ ] `P09-22` Record zone lower/upper bounds, constituent strikes, selected expiry, FSF, PPF, combined score, distance, expected-move units and width.
+- [ ] `P09-23` Record all excluded candidates with reason codes.
+- [ ] `P09-24` Distinguish evidence score from probability of success; do not display a success probability without calibrated validation.
+- [ ] `P09-25` Generate the Zone Derivation and Ranking Report.
+- [ ] `P09-26` Test narrow/wide cluster, same-side, cross-close, adjacent gaps, insufficient scores and missing-signal cases.
+
+**Deliverables:** Combined ranking engine, zone engine, exclusion audit and S/R derivation report.
+
+---
+
+## Phase 10 — Historical backtesting engine
+
+**Status:** NOT_STARTED  
+**Objective:** Measure the methodology on historical dates without look-ahead or fabricated data.
+
+### Checklist
+- [ ] `P10-01` Support local import of a longer verified historical archive than the ten-session analysis window.
+- [ ] `P10-02` Keep backtesting data entirely on the phone.
+- [ ] `P10-03` Use a deterministic backtest run ID and configuration snapshot.
+- [ ] `P10-04` Generate each historical signal using only reports available on or before that historical analysis date.
+- [ ] `P10-05` For each simulated date, use the ten-session window including that date and the required earlier calculation baseline.
+- [ ] `P10-06` Resolve expiry using contract data available as of the simulated analysis date.
+- [ ] `P10-07` Use the next actual exchange session as the target outcome session.
+- [ ] `P10-08` Do not use future data to select strikes, expiries, thresholds, weights or zones.
+- [ ] `P10-09` Keep train, validation and final test periods strictly chronological.
+- [ ] `P10-10` Preserve an untouched final holdout period.
+- [ ] `P10-11` Implement walk-forward evaluation where sample size permits.
+- [ ] `P10-12` Compare against a simple maximum-OI/nearest-OI baseline and any approved transparent benchmark.
+- [ ] `P10-13` Define zone touch using the target session's OHLC range intersection.
+- [ ] `P10-14` Define support close-hold proxy: target close finishes above the support zone's upper boundary.
+- [ ] `P10-15` Define resistance close-hold proxy: target close finishes below the resistance zone's lower boundary.
+- [ ] `P10-16` Define support close-break proxy: target close finishes below the support zone's lower boundary.
+- [ ] `P10-17` Define resistance close-break proxy: target close finishes above the resistance zone's upper boundary.
+- [ ] `P10-18` Define close-inside-zone and missing-data outcomes as ambiguous/unclassified.
+- [ ] `P10-19` Mark daily OHLC touch order as unknown when multiple zones are inside the same day's range.
+- [ ] `P10-20` Do not claim intraday rejection or first-touch ordering from daily OHLC.
+- [ ] `P10-21` Calculate S/R coverage, touch rate, close-hold proxy, close-break rate, no-touch rate and ambiguous rate.
+- [ ] `P10-22` Calculate average/median zone width, distance from previous close and distance in expected-move units.
+- [ ] `P10-23` Report sample counts and denominators for every metric.
+- [ ] `P10-24` Break results down by expiry, CE/PE side, volatility regime and date period.
+- [ ] `P10-25` Include failed/missing predictions in coverage calculations; do not remove them to inflate results.
+- [ ] `P10-26` Run memory-bounded, cancellable batches in a Web Worker.
+- [ ] `P10-27` Support resume/retry without duplicating or corrupting a run.
+- [ ] `P10-28` Generate the Backtest Results and Daily Outcome reports.
+- [ ] `P10-29` Validate with synthetic chronological data designed to expose look-ahead leakage.
+
+**Deliverables:** Local backtest runner, event-label definitions, benchmark results and reproducible run records.
+
+---
+
+## Phase 11 — Model comparison, selection and model card
+
+**Status:** NOT_STARTED  
+**Objective:** Select a robust candidate using out-of-sample evidence, not the highest in-sample score.
+
+### Checklist
+- [ ] `P11-01` Define and freeze the candidate model/parameter grid before inspecting final holdout results.
+- [ ] `P11-02` Compare FSF/PPF weight candidates, including the initial 60:40 baseline.
+- [ ] `P11-03` Compare 5-, 10- and 20-session windows where the dataset supports them.
+- [ ] `P11-04` Compare approved premium residual, volume, persistence and proximity thresholds.
+- [ ] `P11-05` Compare approved maximum zone widths and score thresholds.
+- [ ] `P11-06` Use validation data to select a candidate.
+- [ ] `P11-07` Evaluate the selected candidate exactly once on the untouched holdout or follow a predeclared walk-forward protocol.
+- [ ] `P11-08` Compare against the approved simple baseline.
+- [ ] `P11-09` Report coverage, touch, close-hold proxy, close-break, no-touch and ambiguous outcomes.
+- [ ] `P11-10` Report zone width and proximity, not accuracy alone.
+- [ ] `P11-11` Report sample size, missingness and excluded observations.
+- [ ] `P11-12` Test stability across market-volatility regimes and sub-periods.
+- [ ] `P11-13` Identify overfitting, parameter sensitivity and unstable results.
+- [ ] `P11-14` Do not call a model “best” when differences are statistically/operationally inconclusive.
+- [ ] `P11-15` Create a versioned Model Card with formulas, parameters, data period, splits, metrics and limitations.
+- [ ] `P11-16` Store the selected configuration and non-market-data summary locally and allow user export.
+- [ ] `P11-17` Obtain explicit owner approval before making any candidate the default.
+- [ ] `P11-18` Preserve the prior approved model configuration for rollback.
+- [ ] `P11-19` Generate the Model Comparison and Model Approval reports.
+
+**Deliverables:** Model comparison, approved model card, selected configuration and rollback record.
+
+---
+
+## Phase 12 — Final dashboard and user reports
+
+**Status:** NOT_STARTED  
+**Objective:** Present outputs in a clear, explainable mobile interface.
+
+### Checklist
+- [ ] `P12-01` Display analysis date, target session and selected expiry.
+- [ ] `P12-02` Display automatic/manual expiry selection mode.
+- [ ] `P12-03` Display data-source and ten-session coverage status.
+- [ ] `P12-04` Display previous NIFTY close and India VIX reference.
+- [ ] `P12-05` Display FSF and PPF separately for each relevant Call/Put strike.
+- [ ] `P12-06` Display S1, S2, R1 and R2 with lower/upper bounds.
+- [ ] `P12-07` Display unavailable levels explicitly.
+- [ ] `P12-08` Display zone width, distance from close and expected-move distance.
+- [ ] `P12-09` Display expiry and constituent strike(s) for each zone.
+- [ ] `P12-10` Display FSF, PPF and combined evidence scores without representing them as success probabilities.
+- [ ] `P12-11` Display confidence/data-quality labels with the exact reasons.
+- [ ] `P12-12` Provide “Why this zone?” explanation with key source measurements.
+- [ ] `P12-13` Provide excluded-candidate explanations.
+- [ ] `P12-14` Provide links to local import, session coverage, expiry and diagnostic reports.
+- [ ] `P12-15` Provide export of analysis summaries without automatically uploading data.
+- [ ] `P12-16` Provide clear disclaimer that EOD-derived levels are estimates, not intraday order-flow observations or guaranteed trading levels.
+- [ ] `P12-17` Verify phone-sized screens, accessibility, readable numeric formatting and error states.
+- [ ] `P12-18` Verify that results remain local and no market data is sent to the host.
+
+**Deliverables:** Mobile dashboard, zone cards, diagnostic views and local report export.
+
+---
+
+## Phase 13 — Full quality, privacy, performance and recovery testing
+
+**Status:** NOT_STARTED  
+**Objective:** Verify the complete product on the user's phone before release.
+
+### Checklist
+- [ ] `P13-01` Run all unit tests for date, calendar and expiry resolution.
+- [ ] `P13-02` Run all importer, schema, checksum and archive security tests.
+- [ ] `P13-03` Run all normalization and source-reconciliation tests.
+- [ ] `P13-04` Run all FSF component and classification tests.
+- [ ] `P13-05` Run all PPF concentration and persistence tests.
+- [ ] `P13-06` Run all combined ranking and zone-width tests.
+- [ ] `P13-07` Run all backtest and leakage tests.
+- [ ] `P13-08` Run complete end-to-end tests with synthetic archives.
+- [ ] `P13-09` Run a controlled end-to-end test with verified official NSE reports imported by the user.
+- [ ] `P13-10` Reconcile selected test contracts manually against the source rows.
+- [ ] `P13-11` Reconcile selected index closes to the official NIFTY 50 data.
+- [ ] `P13-12` Test no-report, one-report-missing and one-session-missing conditions.
+- [ ] `P13-13` Test wrong date, wrong expiry, duplicate file and schema-version change.
+- [ ] `P13-14` Test low storage, quota failure and large ZIP handling.
+- [ ] `P13-15` Test interrupted import and interrupted backtest recovery.
+- [ ] `P13-16` Test browser restart and PWA offline reopen.
+- [ ] `P13-17` Test individual deletion, session deletion and clear-all deletion.
+- [ ] `P13-18` Verify deletion removes every dependent local data object.
+- [ ] `P13-19` Verify raw reports, normalized data and backtest datasets never appear in network requests.
+- [ ] `P13-20` Verify application cache contains static assets only.
+- [ ] `P13-21` Verify no credentials, market data or personal data are in repository commits/build logs.
+- [ ] `P13-22` Measure memory and execution time on the owner's actual phone.
+- [ ] `P13-23` Set an evidence-based supported maximum archive/backtest size.
+- [ ] `P13-24` Verify exports/imports and recovery from a user-created backup.
+- [ ] `P13-25` Review all disclaimers and seller-inference terminology.
+- [ ] `P13-26` Complete the security/privacy and performance reports.
+- [ ] `P13-27` Resolve all release-blocking defects.
+
+**Deliverables:** Complete QA report, phone performance report, privacy/network audit and release-candidate evidence.
+
+---
+
+## Phase 14 — Render deployment, release and user handover
+
+**Status:** NOT_STARTED  
+**Objective:** Publish the validated static PWA and hand over a phone-only operating workflow.
+
+### Checklist
+- [ ] `P14-01` Confirm the owner-approved commit is on the release branch.
+- [ ] `P14-02` Confirm all required phase closeout records are completed.
+- [ ] `P14-03` Confirm no unresolved release-blocking defects remain.
+- [ ] `P14-04` Confirm Render Static Site is the selected free-tier service.
+- [ ] `P14-05` Confirm the correct repository and approved branch are connected to Render.
+- [ ] `P14-06` Confirm the build command matches the repository structure.
+- [ ] `P14-07` Confirm the publish directory is correct.
+- [ ] `P14-08` Confirm SPA route fallback and HTTPS work.
+- [ ] `P14-09` Confirm the PWA manifest, icons and service worker are served correctly.
+- [ ] `P14-10` Confirm Render hosts static application assets only.
+- [ ] `P14-11` Confirm no API server, hosted database, object storage or paid service is deployed.
+- [ ] `P14-12` Confirm Render/GitHub receive no imported NSE data or derived market records.
+- [ ] `P14-13` Confirm current free-tier quotas and billing safeguards before release.
+- [ ] `P14-14` Install the deployed PWA on the owner's phone.
+- [ ] `P14-15` Verify normal and offline reopening.
+- [ ] `P14-16` Verify import, analysis, reports and deletion on the deployed build.
+- [ ] `P14-17` Provide a non-technical user guide with screenshots and exact steps.
+- [ ] `P14-18` Provide a data-source download guide with official NSE links.
+- [ ] `P14-19` Provide a model limitations and interpretation guide.
+- [ ] `P14-20` Provide backup, restore and deletion instructions.
+- [ ] `P14-21` Record release version, commit, deployment URL and deployment evidence.
+- [ ] `P14-22` Obtain explicit owner release approval.
+
+**Deliverables:** Deployed PWA, release record, user guide and final project handover.
+
+---
+
+## 5. Universal phase closeout checklist
+
+This checklist is mandatory for every phase and is completed in addition to that phase's specific checklist.
+
+- [ ] `U-01` Every phase-specific checkbox has been reviewed.
+- [ ] `U-02` Every checked item has a verifiable evidence link or test record.
+- [ ] `U-03` Every failed or incomplete item remains unchecked.
+- [ ] `U-04` All required automated tests for the phase have passed.
+- [ ] `U-05` All required manual/mobile tests for the phase have passed.
+- [ ] `U-06` No known release-blocking defect is hidden or omitted.
+- [ ] `U-07` No unapproved requirement, formula, source or scope change was introduced.
+- [ ] `U-08` No raw NSE report or user market data was committed or uploaded.
+- [ ] `U-09` Documentation and README links are current.
+- [ ] `U-10` Phase closeout report is complete using the standard template.
+- [ ] `U-11` Closeout report lists unfinished items and blockers, or explicitly states none.
+- [ ] `U-12` Pull request contains only the approved phase scope.
+- [ ] `U-13` Project owner has reviewed and approved the phase.
+- [ ] `U-14` Approved pull request has been merged into `main`.
+- [ ] `U-15` Master roadmap status, completion date, merge commit and report link have been updated.
+
+**Completion rule:** The phase may be marked `COMPLETED` only when every applicable item above is checked and the evidence is present. If any item is unchecked, the phase stays open.
+
+## 6. Mandatory project reports and where they live
+
+The report definitions and required fields are fixed in [BACKTEST_AND_REPORT_CATALOG.md](BACKTEST_AND_REPORT_CATALOG.md).
+
+### Reports generated locally by the application
+- Data Import Validation Report
+- Trading Session Coverage Report
+- Expiry and Contract Coverage Report
+- Normalized Data Quality and Reconciliation Report
+- FSF Diagnostic Report
+- PPF Diagnostic Report
+- Combined Candidate Ranking Report
+- S1/S2/R1/R2 Zone Derivation Report
+- Next-Session Outcome Report
+- Backtest Results and Model Comparison Report
+- Model Card and Model Approval Record
+- Local Data Deletion Receipt
+
+These reports and all market-specific values remain in IndexedDB or a user-exported file. They are not committed to GitHub.
+
+### Project control records stored in GitHub
+- Master Roadmap and Phase Acceptance Checklists
+- NSE Data Catalogue
+- Analytical Engine Specification
+- Backtest and Report Catalogue
+- Traceability Matrix
+- One Phase Closeout Report per phase
+- Approved change records and defect log (without market-data payloads)
+
+## 7. Change request and defect handling
+
+Every defect discovered during development must be linked to an existing phase and checklist item wherever possible. The defect record must include:
+
+- ID and severity.
+- Phase and checklist item.
+- Expected behaviour.
+- Actual behaviour.
+- Reproduction steps using synthetic data where possible.
+- Root cause.
+- Fix commit/PR.
+- Regression test.
+- Verification evidence.
+
+A genuinely new requirement must use an owner-approved change request. The request must include the affected documents, checklists, phases, tests and reports. No developer may add a new checklist type, report category, scoring feature or data source without approval.
+
+## 8. Project-wide release blockers
+
+The project cannot be declared complete or ready for use if any of the following remains true:
+
+- The application uploads user market data off the phone.
+- A core report is missing, unverified or silently substituted.
+- OI/volume units are assumed rather than audited.
+- Expiry or historical-session selection uses hardcoded guesses.
+- Weekly and monthly expiry OI are combined.
+- Any formula uses future data during historical simulation.
+- A score is labelled as confirmed seller identity.
+- A zone is widened or fabricated merely to force S1/S2/R1/R2.
+- Intraday rejection or touch order is claimed from daily OHLC alone.
+- Model selection is based only on in-sample hit rate.
+- The user's local delete operation leaves dependent market data behind.
+- A phase is marked completed without all required evidence and owner approval.
+
+## 9. Roadmap history
+
+| Version | Date | Change | Approval |
+|---|---|---|---|
+| 1.0 | 30-Nov-2026 | Initial complete phase roadmap and fixed acceptance checklist baseline | Pending owner approval |
+
+---
+
+**End of master roadmap.** All project work must trace back to a phase checklist, analytical requirement, data contract or approved change record in this roadmap pack.

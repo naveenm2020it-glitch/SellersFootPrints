@@ -1,0 +1,133 @@
+# Requirements Traceability Matrix
+
+**Version:** 1.0  
+**Status:** Proposed baseline; owner approval required in Phase 1  
+**Parent:** [Master Roadmap](MASTER_ROADMAP.md)
+
+This matrix maps each fixed product requirement to its phase checklist, test evidence and report. It is a navigation/traceability aid, not a separate source of requirements. The Master Roadmap and its companion specifications remain authoritative.
+
+## 1. Stable checklist IDs
+
+For every checkbox in the Master Roadmap:
+- Assign IDs in top-to-bottom order within the phase: `P00-01`, `P00-02`, ... `P14-xx`.
+- Universal closeout items use `U-01`, `U-02`, etc.
+- IDs do not change when text is clarified without changing meaning.
+- Reordering or changing an acceptance item requires an owner-approved versioned change record.
+- The phase closeout report must use these IDs and exact checklist wording.
+
+## 2. Product, privacy and deployment requirements
+
+| Requirement ID | Requirement | Phase/checklist | Verification | Output/evidence |
+|---|---|---|---|---|
+| SYS-01 | Only the supplied SellersFootPrints repository is used | P00 | Repository identity and PR review | Repository/branch evidence |
+| SYS-02 | React/Vite installable mobile PWA | P02 | Mobile install and manifest test | PWA build/test record |
+| SYS-03 | Render Static Site only for first deployment | P02, P14 | Render configuration inspection | Release record |
+| SYS-04 | No paid service without owner approval | P00, P14, U | Service/plan review | Phase closeout |
+| DAT-01 | Source reports stay on phone | P03, P13 | Network request audit | Privacy audit |
+| DAT-02 | Normalized market data/backtest data stay on phone | P03, P10, P13 | Network request audit and storage inspection | Privacy audit |
+| DAT-03 | GitHub CI uses synthetic fixtures only | P00, P13 | Repository and workflow inspection | CI report |
+| DAT-04 | User can delete raw imports, normalized sessions and all data separately | P03, P13 | Deletion tests | RPT-13 |
+| DAT-05 | User can export/restore local data under their control | P03, P13 | Backup/restore tests | RPT-14 |
+| DAT-06 | Browser storage quota/eviction is handled transparently | P03, P13 | Quota and recovery tests | Storage test report |
+| SYS-05 | No live data, broker, order execution or alerts | All phases | UI/source/network scope inspection | Release checklist |
+
+## 3. NSE source and data requirements
+
+| Requirement ID | Requirement | Phase/checklist | Verification | Output/report |
+|---|---|---|---|---|
+| NSE-01 | UDiFF Common Bhavcopy Final is the authoritative contract EOD source | P04, P06 | Real-file schema and date validation | RPT-01, RPT-04 |
+| NSE-02 | MII contract file resolves identity, expiry and contract metadata | P04, P05, P06 | Contract reconciliation | RPT-03, RPT-04 |
+| NSE-03 | Official NIFTY 50 historical OHLC is used | P04, P06 | Date and close reconciliation | RPT-01, RPT-04 |
+| NSE-04 | Official India VIX historical data supports volatility context | P04, P06, P09 | Date/value validation | RPT-01, RPT-04 |
+| NSE-05 | Participant-wise reports are optional aggregate context only | P04, P12 | Schema/scope inspection | Context panel and RPT-01 |
+| NSE-06 | Old discontinued Bhavcopy format is not the primary parser | P04 | Importer schema tests | RPT-01 |
+| NSE-07 | Raw report units and lot-size conventions are audited | P04, P06 | Official schema evidence and unit tests | RPT-01, RPT-04 |
+| NSE-08 | Source checksum/date/schema and provenance are retained | P03, P04, P06 | Re-import and tampering tests | RPT-01, RPT-04 |
+| NSE-09 | Missing or invalid reports are rejected/flagged, not fabricated | P04–P06 | Negative fixtures | RPT-01, RPT-02 |
+| NSE-10 | Calendar and special-session validity are sourced from official NSE notices | P05 | Holiday/special-session test cases | RPT-02 |
+
+## 4. Date, expiry and historical-window requirements
+
+| Requirement ID | Requirement | Phase/checklist | Verification | Output/report |
+|---|---|---|---|---|
+| DATE-01 | User selects a completed EOD analysis date | P05 | Valid/invalid date tests | RPT-02 |
+| DATE-02 | Weekends/holidays/future dates are validated | P05 | Calendar tests | RPT-02 |
+| DATE-03 | Ten observations include the selected analysis date | P01, P05, P06 | Exact session-list tests | RPT-02 |
+| DATE-04 | Earlier calculation baseline is separate from ten observations | P01, P05, P06 | OI/premium delta tests | RPT-02 |
+| DATE-05 | Next eligible exchange session is the outcome date | P05, P10 | Holiday/next-session tests | RPT-02, RPT-09 |
+| EXP-01 | Nearest expiry is derived from date-specific verified contract data | P05 | Historical expiry-resolution tests | RPT-03 |
+| EXP-02 | User can override only to an available expiry | P05 | Override tests | RPT-03 |
+| EXP-03 | Changing date resets default expiry; changing expiry preserves date/window | P05 | UI/state tests | RPT-03 |
+| EXP-04 | Weekly/monthly expiry and all strike data remain separate | P05–P09 | Cross-expiry contamination tests | RPT-03, RPT-04 |
+| EXP-05 | Contract absence is not forward-filled | P05, P06 | Missing/new-listing contract fixtures | RPT-03, RPT-04 |
+
+## 5. Analytical requirements
+
+| Requirement ID | Requirement | Phase/checklist | Verification | Output/report |
+|---|---|---|---|---|
+| ANA-01 | Full available selected-expiry option chain is analysed | P06–P09 | Strike coverage count/reconciliation | RPT-03, RPT-04 |
+| ANA-02 | CE and PE are analysed separately | P06–P09 | Side-isolation tests | RPT-05, RPT-06 |
+| ANA-03 | FSF measures fresh writing-consistent evidence, not confirmed sellers | P07 | Synthetic classification tests and wording audit | RPT-05 |
+| ANA-04 | FSF includes OI, adjusted premium residual, activity and recent consistency | P07 | Component unit tests | RPT-05 |
+| ANA-05 | OI or volume alone cannot establish seller writing | P07 | Adversarial tests | RPT-05 |
+| ANA-06 | PPF measures current concentration, persistence and retention | P08 | Synthetic persistence/unwind tests | RPT-06 |
+| ANA-07 | PPF never describes OI as confirmed seller-owned | P08, P12 | Text/label audit | RPT-06 |
+| ANA-08 | FSF and PPF remain separately visible and auditable | P07–P12 | Output schema tests | RPT-05–RPT-07 |
+| ANA-09 | Combined score and all weights are versioned | P09, P11 | Reproducibility test | RPT-07, RPT-12 |
+| ANA-10 | Missing inputs are not imputed silently | P04–P11 | Missing-input tests | RPT-01, RPT-04–RPT-08 |
+| ANA-11 | India VIX is market-level context, not contract IV | P06, P07, P09 | Feature-scope tests | RPT-04, RPT-05 |
+| ANA-12 | Price residual accounts for spot/time repricing and exposes assumptions | P07 | Independent model/pricing tests | RPT-05 |
+| ANA-13 | Scores are evidence scores, not success probabilities | P07–P12 | UI/report wording audit | RPT-05–RPT-08 |
+| ANA-14 | Candidate confidence reflects data quality and component agreement | P09, P12 | Confidence rule tests | RPT-08 |
+| ANA-15 | Every candidate/exclusion has an explanation | P09, P12 | Candidate audit test | RPT-07, RPT-08 |
+
+## 6. Support/resistance requirements
+
+| Requirement ID | Requirement | Phase/checklist | Verification | Output/report |
+|---|---|---|---|---|
+| ZONE-01 | Previous NIFTY close is the proximity reference | P09 | Reference-price test | RPT-08 |
+| ZONE-02 | VIX expected-move scaling is versioned and backtested | P09–P11 | Scaling sensitivity test | RPT-08, RPT-11 |
+| ZONE-03 | Zone width obeys the approved maximum | P09 | Wide-cluster rejection test | RPT-08 |
+| ZONE-04 | Only adjacent eligible strikes can be grouped | P09 | Gap/no-bridge test | RPT-08 |
+| ZONE-05 | Supports remain below close and resistances above close | P09 | Boundary tests | RPT-08 |
+| ZONE-06 | S1/S2 are nearest distinct qualifying PE zones | P09 | Ordering tests | RPT-08 |
+| ZONE-07 | R1/R2 are nearest distinct qualifying CE zones | P09 | Ordering tests | RPT-08 |
+| ZONE-08 | Missing levels remain unavailable rather than forced | P09 | Insufficient-evidence tests | RPT-08 |
+| ZONE-09 | Every zone exposes expiry, component scores, width, distance and reasons | P09, P12 | Report schema/UI tests | RPT-08 |
+
+## 7. Backtesting and model governance requirements
+
+| Requirement ID | Requirement | Phase/checklist | Verification | Output/report |
+|---|---|---|---|---|
+| BT-01 | Historical input remains local | P03, P10, P13 | Network/storage audit | Privacy report |
+| BT-02 | Prediction uses only data known on or before analysis date | P10 | Leakage tests | RPT-10 |
+| BT-03 | Outcome uses next actual exchange session | P10 | Date alignment tests | RPT-09 |
+| BT-04 | Daily OHLC outcome labels are not called intraday rejection | P10, P12 | Report wording tests | RPT-09, RPT-10 |
+| BT-05 | Train/validation/test are chronological | P10 | Split tests | RPT-10 |
+| BT-06 | Final holdout is not used for tuning | P10, P11 | Configuration/commit audit | RPT-11 |
+| BT-07 | Baselines and FSF-only/PPF-only candidates are compared | P10, P11 | Identical sample tests | RPT-11 |
+| BT-08 | Coverage, sample counts, false/adverse outcomes and width are reported | P10, P11 | Denominator checks | RPT-10, RPT-11 |
+| BT-09 | No model is selected on in-sample score alone | P11 | Model approval review | RPT-11, RPT-12 |
+| BT-10 | Model config and rollback version are retained locally | P11 | Re-run/rollback test | RPT-12 |
+| BT-11 | Backtest is chunked, cancellable, resumable and bounded | P10, P13 | Interrupted-run/performance tests | RPT-10 |
+
+## 8. Required report traceability
+
+| Report ID | Name | Requirement groups | Defined in |
+|---|---|---|---|
+| RPT-01 | Data Import Validation | NSE, DAT | Report Catalogue §3 |
+| RPT-02 | Trading Session Coverage | DATE | Report Catalogue §4 |
+| RPT-03 | Expiry and Contract Coverage | EXP | Report Catalogue §5 |
+| RPT-04 | Normalized Data Quality/Reconciliation | NSE, ANA | Report Catalogue §6 |
+| RPT-05 | FSF Diagnostic | ANA-03/04/05/11/12/13 | Report Catalogue §7 |
+| RPT-06 | PPF Diagnostic | ANA-06/07 | Report Catalogue §8 |
+| RPT-07 | Combined Candidate Ranking | ANA-08/09/15 | Report Catalogue §9 |
+| RPT-08 | S1/S2/R1/R2 Derivation | ZONE | Report Catalogue §10 |
+| RPT-09 | Next-Session Outcome | BT-03/04 | Report Catalogue §11 |
+| RPT-10 | Backtest Results | BT | Report Catalogue §12 |
+| RPT-11 | Model Comparison | BT-05–09 | Report Catalogue §13 |
+| RPT-12 | Model Card/Approval | BT-09/10 | Report Catalogue §14 |
+| RPT-13 | Local Data Deletion | DAT-04 | Report Catalogue §15 |
+| RPT-14 | Backup/Restore Validation | DAT-05/06 | Report Catalogue §16 |
+
+**End of traceability matrix.**

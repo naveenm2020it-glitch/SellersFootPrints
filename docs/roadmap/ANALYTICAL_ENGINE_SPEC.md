@@ -1,0 +1,410 @@
+# Analytical Engine Specification — FSF, PPF and NIFTY Zones
+
+**Version:** 1.0  
+**Status:** Proposed baseline; owner approval required in Phase 1  
+**Parent:** [Master Roadmap](MASTER_ROADMAP.md)  
+**Companion:** [NSE Data Catalogue](NSE_DATA_CATALOG.md)
+
+---
+
+## 1. Purpose and strict interpretation
+
+The engine produces next-session NIFTY support/resistance candidates from official EOD data. It has two independent evidence engines:
+
+- **FSF — Fresh Seller Footprint:** measures fresh option-contract changes that are *consistent with* writing activity.
+- **PPF — Persistent Positioning Footprint:** measures the size and persistence of existing open-interest concentrations.
+
+The engines must remain separate until the combined-ranking stage.
+
+### What this engine can and cannot establish
+
+- OI is the count of outstanding contracts. Each open contract has both a long and a short side.
+- An increase in OI establishes that open positions increased; it does not show which side initiated the trade.
+- A decrease in option premium may result from spot movement, time decay, implied-volatility change, hedging, liquidity or order flow.
+- EOD Bhavcopy does not expose the aggressor side or the identity of the trader at an individual strike.
+- Participant-wise EOD reports are broad participant-category totals and are not a per-strike seller tape.
+- Therefore, FSF is a *writing-consistent inference score*, PPF is a *persistent positioning score*, and the combined score is an *evidence-ranking score*. None is a confirmed seller-position measure or a calibrated probability unless separate validation establishes that meaning.
+- Daily EOD OHLC can establish whether the next session's range intersected a zone and where the session closed relative to it. It cannot establish which of multiple zones was touched first or prove an intraday rejection path.
+
+The interface, CSV/PDF exports and model cards must use these limitations consistently.
+
+## 2. Time and data conventions
+
+### 2.1 Analysis date and target date
+
+- `analysis_date` is a completed NSE EOD session selected by the user.
+- The target is the next valid NSE trading session after `analysis_date`.
+- The ten-observation analysis window is `analysis_date` plus the previous nine completed exchange sessions.
+- A further earlier session may be used only as the baseline needed to calculate first-window changes. It is not counted among the ten observations.
+- For every backtest simulation date D, only data available on or before D may affect the signal. The next valid exchange session is used only for outcome measurement.
+
+### 2.2 Contract identity
+
+A contract observation key must be stable and explicit:
+
+`exchange + segment + underlying + instrument_type + expiry + strike + option_type + instrument_id + trade_date`
+
+The exact key and instrument-type filters must be confirmed against the official NSE UDiFF and MII schemas during the data audit. Do not assume that a display symbol alone uniquely identifies a contract.
+
+### 2.3 Separation rules
+
+- Calculate CE and PE independently.
+- Calculate each expiry independently.
+- Do not sum weekly and monthly OI.
+- Do not carry OI across a changed contract identifier without an audited continuity rule.
+- Do not forward-fill missing observations.
+- Do not compare raw volume with OI until their source units and lot-size conventions are validated.
+- Preserve native source values and separately store any normalized unit.
+
+## 3. Required normalized contract observations
+
+For each selected NIFTY option contract and EOD date, the analytical layer requires (where present and valid):
+
+- Trade date and business date.
+- Underlying symbol and audited instrument type.
+- Instrument identifier.
+- Original expiry and actual expiry if separately supplied.
+- Strike price.
+- Option type (CE/PE).
+- Open, high, low, close, last price, previous close and settlement price.
+- Underlying price supplied by the source.
+- Open interest and change in open interest.
+- Traded volume and number of trades, if provided.
+- Lot size from the appropriate contract master.
+- Source filename, source report date, source SHA-256 and row provenance.
+- Source schema version and native units.
+- Quality flags: zero volume, stale price, missing baseline, newly listed, illiquid, non-convergent IV, reconciliation warning, missing report.
+
+For NIFTY 50, require official daily OHLC and close. For India VIX, require the official daily close and date for the full volatility-aware mode.
+
+A field missing in the source must remain missing. A derived field must include formula version and all inputs used.
+
+## 4. FSF — Fresh Seller Footprint
+
+### 4.1 Objective
+
+At each strike, expiry, option type and session, quantify new positioning and determine whether the observed EOD combination is consistent with option writing.
+
+FSF is evaluated separately for:
+- Put-side writing-consistent activity (candidate support evidence).
+- Call-side writing-consistent activity (candidate resistance evidence).
+
+### 4.2 Components and baseline candidate weights
+
+| Component | Baseline weight | What it measures |
+|---|---:|---|
+| Fresh OI build-up | 40% | Size and relative strength of positive OI change |
+| Premium repricing residual | 30% | Actual premium versus model repricing after spot/time effects |
+| Relative volume/activity | 20% | Whether meaningful trading activity accompanied the change |
+| Recent-session consistency | 10% | Whether writing-consistent evidence repeats in recent sessions |
+| **Total** | **100%** | |
+
+These are baseline experimental weights, not a final validated optimum. Store them in a versioned configuration. The backtest must compare alternatives; do not edit them silently.
+
+### 4.3 Fresh OI build-up
+
+For contract i and consecutive valid EOD dates:
+
+[
+Delta OI_{i,t}=OI_{i,t}-OI_{i,t-1}
+]
+
+Required outputs:
+- Absolute OI change in the audited native/normalized unit.
+- Percentage change only when the prior OI denominator is valid and above the configured minimum.
+- Relative OI-change percentile/rank against comparable strikes in the same expiry, option type and session.
+- State: positive build-up, unwinding, near-neutral, baseline missing or invalid.
+
+Rules:
+- Positive `ΔOI` is new open positioning, not proof of writing.
+- Negative `ΔOI` is net position reduction, not proof that sellers specifically covered.
+- If prior OI is zero/missing or the contract did not exist, percentage change is non-computable.
+- Use robust, documented normalization to prevent a single extreme contract from dominating.
+- Preserve absolute values alongside normalized scores.
+
+### 4.4 Option premium repricing residual
+
+A raw close-to-close premium change is not sufficient. It must be adjusted for spot and time-to-expiry effects.
+
+For a valid option:
+1. Estimate the previous EOD implied volatility from the previous option close and previous underlying/contract inputs using the approved option-pricing model.
+2. Reprice the option at the current EOD underlying and current remaining time-to-expiry while holding previous-session implied volatility constant.
+3. Compare the theoretical repriced value with the current observed EOD option close.
+4. Retain the residual, implied-volatility movement and all model inputs separately.
+
+Conceptually:
+
+[
+PR_{i,t}=P^{actual}_{i,t}-P^{repriced}_{i,t}
+]
+
+Interpretation:
+- Negative residual: current premium is lower than the constant-prior-IV repricing benchmark.
+- Positive residual: current premium is higher than that benchmark.
+- Near-zero residual: observed premium is broadly consistent with the repricing benchmark.
+
+**Important:** A negative residual is not proof of seller aggression. It may reflect IV repricing or other market effects. It is one corroborating feature only.
+
+The implementation must specify and version:
+- Pricing model and European exercise assumptions.
+- Risk-free rate/carry input and its source or approved fallback.
+- Dividend/yield assumption, if required.
+- Calendar/time-to-expiry convention.
+- Trading-day/calendar-day convention.
+- Implied-volatility solver, bounds, convergence and no-arbitrage checks.
+- Treatment of expiry day and near-expiry contracts.
+- Price field chosen as primary (EOD close) and any settlement/last-price cross-check.
+- Price staleness and liquidity filters.
+
+If a required pricing input is unavailable or the IV solver fails, mark the residual non-computable. Do not fill it with zero or infer a value from India VIX. India VIX is an index-level 30-calendar-day expected-volatility measure derived from NIFTY option prices; it is not the individual contract's implied volatility.
+
+### 4.5 Volume/activity confirmation
+
+Calculate:
+- Current traded volume using the source's audited unit.
+- Relative volume against the median/robust baseline of available prior sessions for that contract or an approved comparable group.
+- Number of observed baseline sessions.
+- Current transaction count where the source provides it.
+- Liquidity/staleness status.
+
+Volume confirms activity, not direction. A high-volume trade can be buyer- or seller-initiated. It cannot independently create a high FSF score.
+
+### 4.6 Recent-session consistency
+
+Measure writing-consistent combinations over the latest three available observations within the ten-session window, with the latest observation receiving the highest recency weight under a versioned rule.
+
+Consistency must use valid observations only and must disclose the denominator. Missing sessions are not neutral observations.
+
+### 4.7 FSF classification output
+
+Every contract receives one of:
+- `WRITING_CONSISTENT`
+- `BUYING_CONSISTENT`
+- `UNWINDING`
+- `MIXED`
+- `INCONCLUSIVE`
+- `INSUFFICIENT_DATA`
+
+This is a behaviour classification, not a claim about the identity of the trader.
+
+The FSF diagnostic row must expose raw OI, OI change, premium close, prior/current IV where computable, pricing residual, relative volume, consistency count, component scores, final score and every quality/exclusion flag.
+
+## 5. PPF — Persistent Positioning Footprint
+
+### 5.1 Objective
+
+Identify current and historically persistent OI concentrations by strike, CE/PE and expiry. PPF describes outstanding positioning concentration, not seller ownership.
+
+### 5.2 Components and baseline candidate weights
+
+| Component | Baseline weight | What it measures |
+|---|---:|---|
+| Current OI concentration | 40% | Current OI rank/percentile in the full comparable chain |
+| Ten-session persistence | 30% | Repeated concentration across valid sessions |
+| Position retention | 20% | Whether meaningful OI remains rather than being unwound |
+| Contract activity/liquidity quality | 10% | Whether the position has usable market observations |
+| **Total** | **100%** | |
+
+Weights are experimental and versioned; compare alternatives during backtesting.
+
+### 5.3 Current OI concentration
+
+- Compare a contract only with the same selected expiry and option type.
+- Use the entire available strike universe before candidate filtering.
+- Calculate raw OI, rank and percentile.
+- Record the number of eligible contracts in the comparison group.
+- Do not combine CE and PE or expiries to produce the rank.
+
+### 5.4 Ten-session persistence
+
+For each contract/continuous audited identifier:
+- Count valid sessions in which it ranks within an approved concentration percentile or threshold.
+- Record the actual observed-session denominator.
+- Record first/last observed date.
+- Record whether missing dates are due to a contract not yet listed, missing report or invalid row.
+- Do not treat a missing contract as zero OI or carry its prior OI forward.
+
+### 5.5 Retention and unwinding
+
+Measure current OI relative to the observed recent maximum/median and describe the latest OI change. The formula, denominator and treatment of missing sessions must be versioned.
+
+An existing OI concentration can remain important while showing latest-session unwinding. PPF must show that deterioration; it must not preserve a high rank without qualification.
+
+### 5.6 PPF output
+
+The PPF diagnostic row must expose current OI, current OI rank/percentile, valid-session count, persistence count, first/last observed dates, retention value, latest change, activity flags, component scores and data-quality flags.
+
+Use the labels:
+- `PERSISTENT_CONCENTRATION`
+- `BUILDING_CONCENTRATION`
+- `DECLINING_CONCENTRATION`
+- `NEW_OR_SHORT_HISTORY`
+- `INCONCLUSIVE`
+- `INSUFFICIENT_DATA`
+
+Do not label these as confirmed seller positions.
+
+## 6. Score normalization and missing evidence
+
+- Transform comparable component values to a documented common scale (baseline 0–100) within the correct expiry, side and session group.
+- Record raw value, transformed score, sample size and normalization version.
+- Use robust methods and guard against outliers.
+- A component with missing or invalid input is non-computable, not zero.
+- Do not automatically renormalize remaining weights unless a preapproved minimum-component-coverage rule permits it. If renormalization is allowed, disclose which components were omitted and the effective weights.
+- If critical OI or premium/price inputs are missing, the contract cannot receive a full writing-consistent FSF classification.
+- Separate evidence score from evidence quality/confidence. A high score with poor coverage must not be presented as high confidence.
+- A score is not a probability of success.
+
+## 7. Combined ranking
+
+Initial candidate baseline:
+
+[
+CombinedScore=0.60	imes FSF+0.40	imes PPF
+]
+
+Rules:
+- Store FSF and PPF separately in every output.
+- Store the exact weights, normalization version and feature values used.
+- Keep the initial 60:40 configuration as a candidate, not the final winner.
+- Evaluate other predeclared weights on chronological backtests.
+- Do not combine scores across expiry contracts before the documented zone step.
+- Do not let a high PPF score conceal current strong unwinding; latest direction/quality flags remain visible.
+- Do not let volume alone dominate a fresh-writing classification.
+- If either score is invalid, apply the preapproved missing-score rule and disclose it.
+
+## 8. Volatility context and proximity to previous close
+
+- Use official NIFTY 50 close as the distance reference.
+- Use official India VIX close as an index-level volatility context feature.
+- India VIX represents market expectation of near-term NIFTY volatility, expressed as an annualized percentage based on NIFTY option prices and a 30-calendar-day horizon. It does not identify seller positions or set a support/resistance price by itself.
+- The application may calculate a candidate one-session expected move using a versioned annualization/day-count convention. Compare candidate trading-day/calendar-day scaling methods during backtesting.
+- Proximity multiplier/search radius is a versioned parameter, not a hardcoded guarantee.
+- Search the full selected-expiry chain and then rank eligible candidates inside the approved distance range.
+- If India VIX is unavailable, either run an explicitly degraded non-VIX mode with a warning or block the full volatility-aware run according to the owner's Phase 1 decision. Never fabricate VIX.
+
+## 9. Zone construction and level selection
+
+### 9.1 Candidate eligibility
+
+A candidate strike must:
+- Belong to the selected NIFTY expiry.
+- Be a valid CE or PE contract for the analysis date.
+- Have adequate source and contract validation.
+- Meet the approved minimum evidence and liquidity requirements.
+- Have sufficient FSF/PPF component coverage.
+- Fall within the approved search distance from the previous NIFTY close.
+
+### 9.2 Strike grouping
+
+- Create candidate clusters separately for PE and CE, within the same expiry.
+- Only adjacent listed strikes may be grouped.
+- Do not bridge an invalid, missing, illiquid or below-threshold strike.
+- Initial maximum zone width is no wider than one observed adjacent strike interval. This is a candidate constraint that may be tightened after testing, but cannot be silently widened to force a level.
+- For a single-strike candidate, derive a band using a documented half-step boundary rule based on adjacent listed strikes.
+- For multi-strike candidates, bounds are based on qualifying constituent strikes, subject to the maximum width.
+- Record each constituent strike and its score.
+- A zone must not cross the previous session's close.
+
+### 9.3 Selection
+
+- Support candidates come from PE writing-consistent/persistent-positioning evidence below the previous close.
+- Resistance candidates come from CE writing-consistent/persistent-positioning evidence above the previous close.
+- S1 is the nearest qualifying support zone below close.
+- S2 is the next distinct qualifying support zone below S1.
+- R1 is the nearest qualifying resistance zone above close.
+- R2 is the next distinct qualifying resistance zone above R1.
+- If multiple candidates have equal distance, apply the documented tie-breaker: higher combined score, then higher data quality, then narrower width.
+- Never create a level simply to fill the four output slots.
+- Report unavailable levels and the reason.
+
+### 9.4 Required zone fields
+
+- Level name (S1/S2/R1/R2).
+- Lower and upper price boundaries.
+- Midpoint if used.
+- Selected analysis date and target session.
+- Selected expiry and auto/manual mode.
+- Option side and constituent strikes.
+- FSF score, PPF score and combined evidence score.
+- Data-quality/confidence label and reasons.
+- Distance from previous close in points and expected-move units.
+- Zone width in points and relative to observed strike interval.
+- Source coverage, excluded strikes and reason codes.
+- Methodology/model version.
+
+## 10. Confidence and evidence labels
+
+Use descriptive labels, not an uncalibrated numeric probability:
+
+- `HIGH_EVIDENCE`: required inputs valid, adequate coverage, multiple independent evidence components agree, and historical performance supports the label.
+- `MODERATE_EVIDENCE`: valid core inputs but limited component agreement/coverage.
+- `LOW_EVIDENCE`: weak or conflicting signals, limited history or low liquidity.
+- `INSUFFICIENT_DATA`: critical inputs missing/invalid.
+- `UNAVAILABLE`: no candidate passes the level criteria.
+
+The exact thresholds must be calibrated on training/validation data and locked before the final holdout. A score of 80/100 must never be described as an 80% chance.
+
+## 11. Participant-wise report use
+
+Optional NSE participant-wise OI/volume reports may provide broad category-level context (for example, client, FII, DII or proprietary categories, subject to the report's actual columns).
+
+They:
+- may be used as a market-wide corroboration panel;
+- must be validated against their own report date and schema;
+- must never be attributed to a specific NIFTY strike;
+- must never prove that a given category sold a particular option contract;
+- must not be used to manufacture per-strike OI.
+
+## 12. Baseline comparisons
+
+At minimum, historical testing must compare:
+- the FSF+PPF candidate;
+- a transparent maximum-OI/nearest-OI baseline;
+- a PPF-only baseline;
+- an FSF-only baseline.
+
+All methods must use the same analysis dates, expiry constraints, data coverage and next-session outcome definitions.
+
+## 13. Engine-level acceptance tests
+
+### FSF tests
+- Positive OI change plus negative repricing residual and valid activity is ranked more writing-consistent than an otherwise identical case with no OI increase.
+- OI increase alone never produces a confirmed-seller label.
+- Volume increase alone never produces a writing-consistent label.
+- Negative OI change is classified as unwinding, not fresh writing.
+- Missing prior OI, stale premium, invalid IV or missing pricing input is marked non-computable.
+- Spot/time repricing is applied before residual interpretation.
+- Different expiries and CE/PE sides never share a normalization group.
+
+### PPF tests
+- Large current OI concentration is identified within its expiry/side group.
+- Repeated concentration ranks higher in persistence than a one-session spike with equal current OI.
+- Latest-session unwinding reduces/qualifies retention.
+- A newly listed contract is not assigned ten sessions of persistence.
+- Missing observations do not become zero or forward-filled OI.
+
+### Zone tests
+- PE evidence generates only support candidates below close.
+- CE evidence generates only resistance candidates above close.
+- A candidate zone never crosses close.
+- A wide cluster is rejected or split according to the fixed algorithm.
+- A missing/low-score strike gap is never bridged.
+- S1/S2 and R1/R2 are ordered correctly.
+- Missing qualified levels remain unavailable.
+- Expiry remains explicit in every candidate and output.
+
+### Backtest safety tests
+- No observation after analysis date is used for a signal.
+- Contract universe is resolved as of the simulated analysis date.
+- Next-session OHLC is used only for outcome labels.
+- Holdout data is not used to adjust model weights or thresholds.
+- Same data/configuration yields reproducible results.
+
+---
+
+## 14. Methodology change control
+
+A formula, feature, weight, threshold, data source, price field, session convention, zone rule or confidence label may change only through an owner-approved, versioned change record. A model candidate may be compared without changing the approved baseline. Every change must identify its affected tests and backtest comparisons.
+
+**End of analytical specification.**
