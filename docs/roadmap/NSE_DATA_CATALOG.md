@@ -169,14 +169,17 @@ Limitations:
 - Retain as supplementary cross-checks.
 - Do not silently substitute settlement price for UDiFF close or daily volatility for India VIX.
 
-## 8. Ten-session and backtest coverage contract
+## 8. Ten-session EOD operational window and backtest coverage contract
 
 ### 8.1 Daily analysis
+
+For selected analysis date D, the owner-selected candidate operational window is intended to generate static reference levels for use during the next eligible session. It is not a live intraday seller-detection or live OI-refresh system. The earlier 22-session (17 + 4 + 1) split is not the routine daily signal window; changing this decision requires an owner-approved, versioned change record.
 
 For selected analysis date D:
 - Ten analysis observations: D and the nine previous valid NSE F&O/index sessions.
 - One earlier baseline observation may be used for first-window change calculations.
-- Target session: next valid NSE trading session after D.
+- Target session: next valid NSE trading session after D; generated levels are reference zones for that session, not intraday observations.
+- The ten-session window plus the earlier baseline is the operational signal input only. Backtesting still requires a materially longer local history and chronological evaluation.
 - Every date in the selected analysis window must have required core reports for a full-coverage run.
 - Report per-source coverage independently. Ten dates in a file list do not mean ten valid sessions unless every required file passes validation.
 
