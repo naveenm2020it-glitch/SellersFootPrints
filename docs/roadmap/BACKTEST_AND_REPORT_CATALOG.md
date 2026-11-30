@@ -1,11 +1,13 @@
 # Backtesting, Engine Output and Report Catalogue
 
-**Version:** 1.5  
-**Status:** Complete report catalogue RPT-01–RPT-14, shared report-design/privacy rules and the P01-20 RPT-02/RPT-03 missing-data safeguards are owner-approved on 30 November 2026. The catalogue defines requirements and acceptance expectations; it does not assert that reports are implemented or that actual NSE files have been validated.
+**Version:** 1.6  
+**Status:** Complete report catalogue RPT-01–RPT-14 and shared report-design/privacy rules are owner-approved. P01-22 further confirms that no previous-session MII fallback and no partial/degraded score output are permitted under the current baseline. The catalogue defines requirements and acceptance expectations; it does not assert that reports are implemented or that actual NSE files have been validated.
 **Parent:** [Master Roadmap](MASTER_ROADMAP.md)  
 **Companions:** [Analytical Engine Specification](ANALYTICAL_ENGINE_SPEC.md), [NSE Data Catalogue](NSE_DATA_CATALOG.md)
 
 **Owner approval recorded — 30 November 2026 (P01-20):** The owner approved the complete application report inventory (RPT-01 through RPT-14), report-design principles, shared metadata/provenance/denominator requirements, local-only generation/export and market-data privacy boundaries, and the GitHub-only phase-closeout report restrictions. The approval includes the RPT-02 rule that missing/invalid mandatory inputs make affected standard calculations unavailable and no degraded mode or silent substitution is permitted, and the RPT-03 rule that missing date-matched historical MII data must be disclosed rather than replaced by a current contract master or other unapproved source. Any future degraded mode or alternate contract source requires separate explicit owner approval and versioning. This approval freezes catalogue requirements; it does not indicate implementation completion or real-source validation.
+
+**Owner approval clarification recorded — 30 November 2026 (P01-22):** The selected analysis date D must use its date-matched historical MII contract file. A previous-valid-session MII file is not an allowed fallback, even when contract-by-contract reconciliation appears possible. If D-date MII is missing or invalid, report the gap and block the standard contract/expiry-dependent analysis. Do not use a previous-session, current-master or other alternate file without a separate explicit owner-approved, versioned change. The current baseline also prohibits partial/degraded aggregate score output; invalid FSF or PPF aggregate input makes CombinedScore INSUFFICIENT_DATA.
 
 ---
 
@@ -107,7 +109,7 @@ Required fields:
 - Auto or manual selection mode.
 - All eligible expiry dates found in source contract data.
 - Reason the automatic expiry was selected.
-- Date-matched historical MII contract filename/hash/date and availability status; list missing historical files and the affected contract/expiry coverage. Do not use a current contract master or another source to replace missing historical MII data unless separately approved by the owner and versioned.
+- Date-matched historical MII contract filename/hash/date and availability status; list missing historical files and the affected contract/expiry coverage. For selected analysis date D, the D-date MII file is mandatory; never use a previous-session file, current contract master or another source as a fallback. A missing/invalid D-date file blocks standard contract/expiry-dependent analysis. Any future alternate source requires separate explicit owner approval and versioning.
 - Contract count by session.
 - CE count and PE count by session.
 - Full available strike range and number of distinct strikes.
@@ -116,7 +118,7 @@ Required fields:
 - Contract identifier reconciliation.
 - Coverage percentage and all warnings.
 
-Acceptance: expiry selection is reproducible from the date-matched official historical source; a weekday guess cannot be the sole basis for selection. Missing historical MII data must be disclosed with its impact on contract coverage; it must not be reconstructed or silently substituted. Any alternate source requires separate explicit owner approval and versioning.
+Acceptance: expiry selection is reproducible from the date-matched official historical source; a weekday guess cannot be the sole basis for selection. Missing historical MII data must be disclosed with its impact on contract coverage; it must not be reconstructed, silently substituted or replaced by a previous-session fallback. Missing/invalid D-date MII blocks standard contract/expiry-dependent analysis. Any future alternate source requires separate explicit owner approval and versioning.
 
 ## 6. RPT-04 — Normalized Data Quality and Reconciliation Report
 
