@@ -1,7 +1,7 @@
 # Analytical Engine Specification — FSF, PPF and NIFTY Zones
 
-**Version:** 2.2  
-**Status:** Owner approval recorded for P01-02 (writing-consistent inference only; no confirmed seller identity), P01-03 and P01-04 (10 analysis sessions plus one separate baseline), P01-05 (next valid NSE session as fixed-level target), P01-07 (normalized contract-field policy and source-data safeguards), P01-10 (FSF candidate components/weights), P01-11 (PPF candidate components/weights), P01-12 (60:40 FSF/PPF combined-score baseline candidate) and P01-13 (comparable-group normalization and strict missing-data policy); remaining Phase 1 methodology approval pending.  
+**Version:** 2.3  
+**Status:** Owner approval recorded for P01-02 (writing-consistent inference only; no confirmed seller identity), P01-03 and P01-04 (10 analysis sessions plus one separate baseline), P01-05 (next valid NSE session as fixed-level target), P01-07 (normalized contract-field policy and source-data safeguards), P01-10 (FSF candidate components/weights), P01-11 (PPF candidate components/weights), P01-12 (60:40 FSF/PPF combined-score baseline candidate), P01-13 (comparable-group normalization and strict missing-data policy) and P01-14 (European BSM repricing, RBI rate/NIFTY dividend-yield carry sources and residual computability rules); remaining Phase 1 methodology approval pending.  
 **Parent:** [Master Roadmap](MASTER_ROADMAP.md)  
 **Companion:** [NSE Data Catalogue](NSE_DATA_CATALOG.md)
 
@@ -145,39 +145,108 @@ Rules:
 
 ### 4.4 Option premium repricing residual
 
-A raw close-to-close premium change is not sufficient. It must be adjusted for spot and time-to-expiry effects.
+A raw close-to-close premium change is not sufficient. It must be adjusted for the NIFTY spot movement, time-to-expiry and the approved rate/carry assumptions.
 
-For a valid option:
-1. Estimate the previous EOD implied volatility from the previous option close and previous underlying/contract inputs using the approved option-pricing model.
-2. Reprice the option at the current EOD underlying and current remaining time-to-expiry while holding previous-session implied volatility constant.
-3. Compare the theoretical repriced value with the current observed EOD option close.
-4. Retain the residual, implied-volatility movement and all model inputs separately.
+**Owner-approved P01-14 baseline (30 November 2026):** Use the European Black–Scholes–Merton (BSM) model for NIFTY 50 index options. NSE's NIFTY 50 option contract specification identifies these as European-style options. See the official [NSE NIFTY 50 F&O specification](https://betanseapi.nseindia.com/static/products-services/equity-derivatives-nifty50).
 
-Conceptually:
+#### Model and price inputs
 
-[
-PR_{i,t}=P^{actual}_{i,t}-P^{repriced}_{i,t}
-]
+- Underlying spot (S): official NIFTY 50 EOD close from the date-matched historical index file.
+- Strike (K), option side and expiry: validated date-specific NSE contract metadata.
+- Observed option premium: UDiFF `ClsPric` (EOD closing premium) is primary.
+- `SttlmPric` is a separate diagnostic cross-check only; it must not replace a missing UDiFF close.
+- `LastPric` is a staleness/quality cross-check, not an automatic substitute for the official close.
+- Exercise style: European.
+- Use the same validated call/put side and contract terms in every previous/current calculation.
+
+The European BSM formulas, using continuously compounded annual rates, are:
+
+```
+d1 = [ln(S/K) + (r - q + 0.5 * sigma^2) * T] / (sigma * sqrt(T))
+d2 = d1 - sigma * sqrt(T)
+
+Call = S * exp(-q*T) * N(d1) - K * exp(-r*T) * N(d2)
+Put  = K * exp(-r*T) * N(-d2) - S * exp(-q*T) * N(-d1)
+```
+
+#### Previous-session IV and current-session counterfactual repricing
+
+For a valid consecutive pair of EOD sessions:
+
+1. Solve the previous-session IV from the previous UDiFF closing premium using previous NIFTY 50 spot close, previous remaining time-to-expiry, previous approved risk-free rate and previous dividend-yield input.
+2. Separately solve current-session IV from the current UDiFF closing premium and current-session inputs for diagnostic reporting.
+3. Reprice the option for the current session using current NIFTY 50 spot, current time-to-expiry and current approved rate/carry inputs, while holding the previous-session IV constant.
+4. Calculate and retain the residual:
+
+```
+Residual_t = ActualOptionClose_t
+             - BSM(CurrentSpot_t, Strike, CurrentTimeToExpiry_t,
+                   CurrentRiskFreeRate_t, CurrentDividendYield_t,
+                   PreviousSessionIV)
+```
+
+5. Retain previous IV, current IV, IV change, constant-previous-IV theoretical price, actual close, residual and every input/source/version separately.
 
 Interpretation:
-- Negative residual: current premium is lower than the constant-prior-IV repricing benchmark.
-- Positive residual: current premium is higher than that benchmark.
-- Near-zero residual: observed premium is broadly consistent with the repricing benchmark.
+- Negative residual: actual current premium is below the constant-previous-IV repricing benchmark.
+- Positive residual: actual current premium is above that benchmark.
+- Near-zero residual: actual current premium is broadly consistent with the benchmark.
 
-**Important:** A negative residual is not proof of seller aggression. It may reflect IV repricing or other market effects. It is one corroborating feature only.
+A negative residual is not proof of seller aggression or seller identity. It is one corroborating writing-consistent feature only; model error, liquidity, stale prices and other market effects can also contribute.
 
-The implementation must specify and version:
-- Pricing model and European exercise assumptions.
-- Risk-free rate/carry input and its source or approved fallback.
-- Dividend/yield assumption, if required.
-- Calendar/time-to-expiry convention.
-- Trading-day/calendar-day convention.
-- Implied-volatility solver, bounds, convergence and no-arbitrage checks.
-- Treatment of expiry day and near-expiry contracts.
-- Price field chosen as primary (EOD close) and any settlement/last-price cross-check.
-- Price staleness and liquidity filters.
+#### Risk-free rate (r): official RBI Treasury Bill auction results
 
-If a required pricing input is unavailable or the IV solver fails, mark the residual non-computable. Do not fill it with zero or infer a value from India VIX. India VIX is an index-level 30-calendar-day expected-volatility measure derived from NIFTY option prices; it is not the individual contract's implied volatility.
+- Use the official RBI `Treasury Bills: Full Auction Result` publications as the source.
+- Use the published weighted-average yield (WAY/YTM) for 91-day, 182-day and 364-day Treasury Bills as the baseline rate observations. Preserve the cut-off YTM as a diagnostic, not the primary selected rate.
+- For option remaining maturity below 91 calendar days, use the 91-day yield only as an explicitly flagged short-tenor proxy (`RATE_TENOR_PROXY`); it is not an exact maturity-matched yield.
+- For maturities between 91 and 182 days, or 182 and 364 days, linearly interpolate between the two bracketing published tenor yields using actual tenor days.
+- Do not extrapolate below the short-tenor proxy or beyond 364 days. If the option maturity is beyond the supported range, the residual is `NON_COMPUTABLE`.
+- Use only an auction result published on or before the valuation date; never use a future auction result in historical analysis or backtests.
+- Record the auction/publication date, tenor, selected WAY, rate age, interpolation/proxy flag and conversion rule.
+- Convert the published annualized YTM to the continuously compounded BSM rate using the documented/versioned quote-conversion convention. Do not silently treat a quoted annual yield as continuously compounded.
+- The maximum acceptable age of the most recent auction result is an unresolved validation parameter. Record the observed age; once the approved age threshold is defined, an older rate is stale and makes the residual `NON_COMPUTABLE`.
+
+#### Dividend yield/carry (q): official NIFTY 50 historical dividend yield
+
+- Use the official NSE Indices historical `P/E, P/B & Div.Yield values` report and select the NIFTY 50 `Div Yield %` series.
+- Convert the reported percentage into the annualized dividend-yield input using a documented/versioned conversion to the BSM continuous-yield convention.
+- Treat it as an index-level historical carry proxy, not an exact forecast of future constituent dividends.
+- Use the date-matched value known on or before the relevant valuation date. Do not use future values or forward-fill a missing date.
+- If the required date-matched dividend-yield value is missing or invalid, the residual is `NON_COMPUTABLE`.
+
+#### Time to expiry (T)
+
+- Resolve the contract's actual expiry from validated date-specific NSE contract metadata; do not infer expiry from weekday patterns.
+- Calculate calendar time from the EOD valuation timestamp to the official expiry timestamp, using the applicable exchange-local time convention.
+- Annualize calendar time on a 365-day basis.
+- Do not count only trading sessions or silently replace calendar time with trading-day time.
+- The exact minimum remaining-time threshold for near-expiry solver stability is not yet selected. Contracts inside the subsequently approved threshold must be flagged `NEAR_EXPIRY` and the residual marked `NON_COMPUTABLE`.
+
+#### IV solver and mathematical validity
+
+- Use a bounded Brent solver with bisection fallback.
+- Version and record the IV lower/upper bounds, convergence tolerance and maximum iteration count before implementation.
+- Check European BSM no-arbitrage price bounds before solving; a price outside valid bounds is `NON_COMPUTABLE`.
+- If the solver does not converge, produces an invalid result or violates the configured bounds, the IV and residual are `NON_COMPUTABLE`.
+- Numeric solver bounds/tolerances and the near-expiry minimum-time threshold must be fixed through synthetic edge-case testing before implementation.
+
+#### Mandatory non-computable conditions
+
+Mark the premium residual `NON_COMPUTABLE` when any required condition fails, including:
+- Missing/invalid previous or current UDiFF closing premium.
+- Missing/invalid underlying NIFTY 50 close or contract metadata.
+- Missing/invalid previous-session IV or failed current/previous IV solver.
+- Missing, stale or unsupported risk-free-rate input.
+- Missing/invalid date-matched dividend-yield input.
+- Invalid or stale option price; zero-volume/stale-price quality failure.
+- European no-arbitrage bound violation.
+- Non-convergent solver or IV outside configured bounds.
+- Zero remaining time or a contract inside the subsequently approved near-expiry threshold.
+- Maturity outside the supported risk-free-rate tenor range.
+
+Do not fill a non-computable residual with zero, infer contract IV from India VIX, forward-fill missing carry/rate inputs or substitute settlement/last price for a missing UDiFF close. India VIX remains an index-level volatility-context measure, not individual contract IV.
+
+**Validation boundary:** P01-14 approves this baseline methodology and source policy, not proof that historical RBI/NSE source coverage is complete or that the model is calibrated. Historical field/source availability, maximum rate age, exact near-expiry cutoff, rate/yield quote conversions and numeric solver parameters must be audited, documented and versioned before implementation and tested against synthetic edge cases.
 
 ### 4.5 Volume/activity confirmation
 
