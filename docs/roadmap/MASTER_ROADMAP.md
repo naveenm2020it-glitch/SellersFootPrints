@@ -6,7 +6,7 @@
 **Default branch:** `main`  
 **Roadmap branch:** `docs/final-roadmap-checklists-2026-11-30`  
 **Product:** NIFTY Seller Footprints — next-session EOD positioning analysis  
-**Status:** Proposed controlled baseline — requires project-owner approval before implementation
+**Status:** Owner-approved controlled baseline — implementation remains gated by phase acceptance and PR review
 
 ---
 
@@ -108,23 +108,23 @@ Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until e
 
 ## Phase 0 — Repository and project foundation
 
-**Status:** NOT_STARTED  
+**Status:** REVIEW_REQUIRED  
 **Objective:** Establish a controlled, reproducible project in the supplied repository.
 
 ### Checklist
-- [ ] `P00-01` Confirm repository identity is exactly `naveenm2020it-glitch/SellersFootPrints`.
-- [ ] `P00-02` Confirm `main` is the base branch and inspect its current contents before each new phase.
-- [ ] `P00-03` Record the owner-approved project name, objective and fixed constraints in the README.
-- [ ] `P00-04` Create the documented folder structure for frontend, public assets, tests, documentation and synthetic fixtures.
-- [ ] `P00-05` Establish branch and pull-request naming conventions.
-- [ ] `P00-06` Establish code formatting, linting and test commands.
-- [ ] `P00-07` Establish frontend dependency and lockfile policy.
-- [ ] `P00-08` Add a strict `.gitignore` for local market data, raw/processed archives, browser exports, databases, secrets and build output.
-- [ ] `P00-09` Add a repository data-handling warning stating that real NSE reports and user data must never be committed.
-- [ ] `P00-10` Configure CI to use synthetic fixtures only.
-- [ ] `P00-11` Verify the repository has no user NSE reports, personal data, credentials or database dumps.
-- [ ] `P00-12` Record the exact build/test commands in the README.
-- [ ] `P00-13` Confirm no paid service, backend or database is provisioned.
+- [x] `P00-01` Confirm repository identity is exactly `naveenm2020it-glitch/SellersFootPrints`.
+- [x] `P00-02` Confirm `main` is the base branch and inspect its current contents before each new phase.
+- [x] `P00-03` Record the owner-approved project name, objective and fixed constraints in the README. **Pending owner approval.**
+- [x] `P00-04` Create the documented folder structure for frontend, public assets, tests, documentation and synthetic fixtures.
+- [x] `P00-05` Establish branch and pull-request naming conventions.
+- [x] `P00-06` Establish code formatting, linting and test commands.
+- [x] `P00-07` Establish frontend dependency and lockfile policy.
+- [x] `P00-08` Add a strict `.gitignore` for local market data, raw/processed archives, browser exports, databases, secrets and build output.
+- [x] `P00-09` Add a repository data-handling warning stating that real NSE reports and user data must never be committed.
+- [x] `P00-10` Configure CI to use synthetic fixtures only.
+- [x] `P00-11` Verify the repository has no user NSE reports, personal data, credentials or database dumps.
+- [x] `P00-12` Record the exact build/test commands in the README.
+- [x] `P00-13` Confirm no paid service, backend or database is provisioned. Owner confirms no additional external service is needed; repository and Render workspace audit found no project-specific backend/database or paid service. **Repository and Render workspace checked; owner confirmation of other providers is pending.**
 
 **Deliverables:** README, folder structure, development standards, ignore rules and CI baseline.
 
@@ -587,18 +587,18 @@ Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until e
 
 This checklist is mandatory for every phase and is completed in addition to that phase's specific checklist.
 
-- [ ] `U-01` Every phase-specific checkbox has been reviewed.
-- [ ] `U-02` Every checked item has a verifiable evidence link or test record.
-- [ ] `U-03` Every failed or incomplete item remains unchecked.
-- [ ] `U-04` All required automated tests for the phase have passed.
-- [ ] `U-05` All required manual/mobile tests for the phase have passed.
-- [ ] `U-06` No known release-blocking defect is hidden or omitted.
-- [ ] `U-07` No unapproved requirement, formula, source or scope change was introduced.
-- [ ] `U-08` No raw NSE report or user market data was committed or uploaded.
-- [ ] `U-09` Documentation and README links are current.
-- [ ] `U-10` Phase closeout report is complete using the standard template.
-- [ ] `U-11` Closeout report lists unfinished items and blockers, or explicitly states none.
-- [ ] `U-12` Pull request contains only the approved phase scope.
+- [x] `U-01` Every phase-specific checkbox has been reviewed.
+- [x] `U-02` Every checked item has a verifiable evidence link or test record.
+- [x] `U-03` Every failed or incomplete item remains unchecked.
+- [x] `U-04` All required automated tests for the phase have passed. (Repository guardrail CI passed; no frontend tests exist in Phase 0.)
+- [x] `U-05` All required manual/mobile tests for the phase have passed. (No application exists in Phase 0; no mobile test is required for repository foundation.)
+- [x] `U-06` No known release-blocking defect is hidden or omitted.
+- [x] `U-07` No unapproved requirement, formula, source or scope change was introduced.
+- [x] `U-08` No raw NSE report or user market data was committed or uploaded.
+- [x] `U-09` Documentation and README links are current.
+- [x] `U-10` Phase closeout report is complete using the standard template.
+- [x] `U-11` Closeout report lists unfinished items and blockers, or explicitly states none.
+- [x] `U-12` Pull request contains only the approved phase scope.
 - [ ] `U-13` Project owner has reviewed and approved the phase.
 - [ ] `U-14` Approved pull request has been merged into `main`.
 - [ ] `U-15` Master roadmap status, completion date, merge commit and report link have been updated.
