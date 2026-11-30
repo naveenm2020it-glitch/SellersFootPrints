@@ -8,7 +8,7 @@ while IFS= read -r file; do
   [[ -z "$file" ]] && continue
   case "$file" in
     .env|.env.*) [[ "$file" == ".env.example" ]] || violations+=("$file") ;;
-    *.pem|*.key|*.p12|*.pfx|*.db|*.sqlite|*.sqlite3|*.duckdb|*.parquet|*.bak|*.backup|*.dump|*.zip|*.gz)
+    *.pem|*.key|*.p12|*.pfx|*.db|*.sqlite|*.sqlite3|*.duckdb|*.parquet|*.xls|*.xlsx|*.bak|*.backup|*.dump|*.zip|*.gz)
       violations+=("$file")
       ;;
     data/raw/*|data/processed/*|market-data/*|nse-reports/*|exports/*|backups/*|local-data/*|user-data/*|secrets/*|credentials/*)
