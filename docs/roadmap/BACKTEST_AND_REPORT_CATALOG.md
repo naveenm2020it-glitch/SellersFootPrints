@@ -1,9 +1,11 @@
 # Backtesting, Engine Output and Report Catalogue
 
-**Version:** 1.4  
-**Status:** P01-17 next-session outcome definitions, P01-18 EOD-only operating limits and P01-19 model-evaluation protocol are owner-approved; the complete report catalogue remains subject to P01-20 owner approval.
+**Version:** 1.5  
+**Status:** Complete report catalogue RPT-01–RPT-14, shared report-design/privacy rules and the P01-20 RPT-02/RPT-03 missing-data safeguards are owner-approved on 30 November 2026. The catalogue defines requirements and acceptance expectations; it does not assert that reports are implemented or that actual NSE files have been validated.
 **Parent:** [Master Roadmap](MASTER_ROADMAP.md)  
 **Companions:** [Analytical Engine Specification](ANALYTICAL_ENGINE_SPEC.md), [NSE Data Catalogue](NSE_DATA_CATALOG.md)
+
+**Owner approval recorded — 30 November 2026 (P01-20):** The owner approved the complete application report inventory (RPT-01 through RPT-14), report-design principles, shared metadata/provenance/denominator requirements, local-only generation/export and market-data privacy boundaries, and the GitHub-only phase-closeout report restrictions. The approval includes the RPT-02 rule that missing/invalid mandatory inputs make affected standard calculations unavailable and no degraded mode or silent substitution is permitted, and the RPT-03 rule that missing date-matched historical MII data must be disclosed rather than replaced by a current contract master or other unapproved source. Any future degraded mode or alternate contract source requires separate explicit owner approval and versioning. This approval freezes catalogue requirements; it does not indicate implementation completion or real-source validation.
 
 ---
 
