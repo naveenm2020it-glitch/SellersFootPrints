@@ -157,12 +157,12 @@ export async function encryptBackupChunk(
   const ciphertext = await cryptoApi.subtle.encrypt(
     {
       name: "AES-GCM",
-      iv,
-      additionalData: makeAdditionalData(context.header.archiveId, chunkIndex),
+      iv: toArrayBuffer(iv),
+      additionalData: toArrayBuffer(makeAdditionalData(context.header.archiveId, chunkIndex)),
       tagLength: 128,
     },
     context.key,
-    plaintext,
+    toArrayBuffer(plaintext),
   );
   return new Uint8Array(ciphertext);
 }
@@ -182,7 +182,7 @@ export async function decryptBackupChunk(
       tagLength: 128,
     },
     context.key,
-    ciphertext,
+    toArrayBuffer(ciphertext),
   );
   return new Uint8Array(plaintext);
 }
