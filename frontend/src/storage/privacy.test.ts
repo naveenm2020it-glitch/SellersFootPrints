@@ -34,16 +34,20 @@ describe("local-data privacy boundaries", () => {
     const html = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
     const packageJson = JSON.parse(
       readFileSync(new URL("../../package.json", import.meta.url), "utf8"),
-    ) as { dependencies?: Record<string, string>; devDependencies?: Record<string, string> };
+    ) as {
+      dependencies?: Record<string, string>;
+      devDependencies?: Record<string, string>;
+    };
     const dependencies = {
       ...packageJson.dependencies,
       ...packageJson.devDependencies,
     };
-    const telemetryPackage = /analytics|telemetry|posthog|mixpanel|segment|sentry|datadog/i;
+    const telemetryPackage =
+      /analytics|telemetry|posthog|mixpanel|segment|sentry|datadog/i;
 
     expect(html).not.toMatch(/<script[^>]+src=["']https?:\/\//i);
-    expect(Object.keys(dependencies).filter((name) => telemetryPackage.test(name))).toEqual(
-      [],
-    );
+    expect(
+      Object.keys(dependencies).filter((name) => telemetryPackage.test(name)),
+    ).toEqual([]);
   });
 });
