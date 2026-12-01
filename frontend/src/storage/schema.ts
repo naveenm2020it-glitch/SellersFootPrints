@@ -9,6 +9,7 @@ export type OperationType =
   | "session-delete"
   | "clear-market-data"
   | "restore"
+  | "normalization-write"
   | "migration";
 
 export type OperationStatus = "active" | "completed" | "failed";
@@ -46,6 +47,7 @@ export interface NormalizedRecord {
   recordVersion: number;
   payload: Record<string, unknown>;
   restoreBatchId?: string;
+  writeBatchId?: string;
 }
 
 export interface AnalysisRunRecord {
@@ -136,6 +138,7 @@ export interface StorageDatabase extends DBSchema {
       "by-session-id": string;
       "by-source-id": string;
       "by-restore-batch": string;
+      "by-write-batch": string;
     };
   };
   normalizedOptionRows: {
@@ -145,6 +148,7 @@ export interface StorageDatabase extends DBSchema {
       "by-session-id": string;
       "by-source-id": string;
       "by-restore-batch": string;
+      "by-write-batch": string;
     };
   };
   analysisRuns: {
