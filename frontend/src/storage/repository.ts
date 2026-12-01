@@ -690,10 +690,20 @@ export async function resumePendingSessionDeletions(
   options: { force?: boolean } = {},
 ): Promise<void> {
   const db = await openStorageDatabase();
-  const [sessionOperations, clearOperations] = await Promise.all([
+  const [sessionOperations, clearOperations, activeOperations] = await Promise.all([
     db.getAllFromIndex("operationJournal", "by-operation-type", "session-delete"),
     db.getAllFromIndex("operationJournal", "by-operation-type", "clear-market-data"),
+    db.getAllFromIndex("operationJournal", "by-status", "active"),
   ]);
+  if (
+    !supportsCrossTabStorageLocks() &&
+    !options.force &&
+    activeOperations.some((operation) => !isStorageOperationStale(operation.updatedAt))
+  ) {
+    throw new StorageOperationBlockedError(
+      "A local storage operation may still be active in another tab. Close other tabs, then retry local recovery.",
+    );
+  }
   for (const operation of sessionOperations) {
     if (
       operation.status === "active" &&
