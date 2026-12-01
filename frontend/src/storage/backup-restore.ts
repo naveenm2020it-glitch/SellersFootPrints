@@ -118,6 +118,7 @@ function validateArchiveManifest(value: unknown): BackupArchiveManifest {
   if (
     manifest.format !== "SFP-LOCAL-WORKSPACE" ||
     manifest.version !== 1 ||
+    manifest.databaseSchemaVersion !== 1 ||
     !manifest.archiveId ||
     !Array.isArray(manifest.includedStores) ||
     !Array.isArray(manifest.sourceFiles) ||
@@ -127,7 +128,7 @@ function validateArchiveManifest(value: unknown): BackupArchiveManifest {
   }
   if (
     manifest.includedStores.some(
-      (store) => !BACKUP_STORE_NAMES.includes(store) || typeof store !== "string",
+      (store) => typeof store !== "string" || !BACKUP_STORE_NAMES.includes(store),
     )
   ) {
     throw new Error("The backup lists an unsupported data store.");
@@ -135,16 +136,52 @@ function validateArchiveManifest(value: unknown): BackupArchiveManifest {
   if (new Set(manifest.includedStores).size !== manifest.includedStores.length) {
     throw new Error("The backup lists a data store more than once.");
   }
+  const included = new Set(manifest.includedStores);
+  if (
+    (included.has("sourceFiles") && !included.has("sourceManifests")) ||
+    ((included.has("normalizedIndexRows") || included.has("normalizedOptionRows")) &&
+      !included.has("sourceManifests")) ||
+    ((included.has("analysisRuns") || included.has("backtestRuns")) &&
+      (!included.has("normalizedIndexRows") ||
+        !included.has("normalizedOptionRows") ||
+        !included.has("sourceManifests"))) ||
+    (included.has("reportSummaries") &&
+      (!included.has("analysisRuns") ||
+        !included.has("backtestRuns") ||
+        !included.has("sourceManifests")))
+  ) {
+    throw new Error("The backup is missing required data dependencies.");
+  }
+  for (const storeName of manifest.includedStores) {
+    const count = manifest.storeCounts[storeName];
+    if (!Number.isSafeInteger(count) || (count as number) < 0) {
+      throw new Error("The backup contains an invalid record count for " + storeName + ".");
+    }
+  }
+  if (
+    (manifest.storeCounts.sourceFiles ?? 0) !== manifest.sourceFiles.length ||
+    (!included.has("sourceFiles") && manifest.sourceFiles.length > 0)
+  ) {
+    throw new Error("The backup's source-file count does not match its manifest.");
+  }
+  const sourceIds = new Set<string>();
+  const paths = new Set<string>();
   for (const item of manifest.sourceFiles) {
+    const expectedPath =
+      "source-files/" + encodeURIComponent(item.sourceId) + ".blob";
     if (
       !item.sourceId ||
-      !item.path ||
+      item.path !== expectedPath ||
       !Number.isSafeInteger(item.byteSize) ||
       item.byteSize < 0 ||
-      !/^[0-9a-f]{64}$/i.test(item.sha256)
+      !/^[0-9a-f]{64}$/i.test(item.sha256) ||
+      sourceIds.has(item.sourceId) ||
+      paths.has(item.path)
     ) {
       throw new Error("The backup source-file manifest contains invalid metadata.");
     }
+    sourceIds.add(item.sourceId);
+    paths.add(item.path);
   }
   return manifest;
 }
