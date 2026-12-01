@@ -753,7 +753,13 @@ async function collectNormalizedSessionIds(
 export async function getStorageInventory(): Promise<StorageInventory> {
   const db = await openStorageDatabase();
   const tx = db.transaction(
-    ["sourceManifests", "analysisRuns", "backtestRuns", "deletionReceipts", "operationJournal"],
+    [
+      "sourceManifests",
+      "analysisRuns",
+      "backtestRuns",
+      "deletionReceipts",
+      "operationJournal",
+    ],
     "readonly",
   );
   const [sourceManifests, allAnalysisRuns, allBacktestRuns, deletionReceipts, operations] =
