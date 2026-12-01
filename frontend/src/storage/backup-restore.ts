@@ -13,11 +13,9 @@ import {
   type BackupStoreName,
 } from "./backup-archive";
 import { STORAGE_WRITE_BATCH_SIZE } from "./schema";
-import type { DeletionReceiptRecord, StorageDatabase } from "./schema";
 
 const BACKUP_MAGIC = new TextEncoder().encode("SFPBACKUP1\n");
 const RESTORE_ROLLBACK_STORES = BACKUP_STORE_NAMES;
-const MAX_ARCHIVE_HEADER_BYTES = 16 * 1024;
 const MAX_ZIP_ENTRY_COUNT = 10_000;
 const ZIP_INPUT_CHUNK_SIZE = 64 * 1024;
 
@@ -37,6 +35,12 @@ function copyBytes(bytes: Uint8Array): Uint8Array {
   const copy = new Uint8Array(bytes.byteLength);
   copy.set(bytes);
   return copy;
+}
+
+function toArrayBuffer(bytes: Uint8Array): ArrayBuffer {
+  const buffer = new ArrayBuffer(bytes.byteLength);
+  new Uint8Array(buffer).set(bytes);
+  return buffer;
 }
 
 function createOperationId(): string {
@@ -379,7 +383,7 @@ async function stageSourceFile(
   if (!manifest) {
     throw new Error("Restore validation failed: original file has no source manifest.");
   }
-  const blob = new Blob(entry.chunks, { type: manifest.contentType });
+  const blob = new Blob(entry.chunks.map(toArrayBuffer), { type: manifest.contentType });
   if (blob.size !== fileMeta.byteSize) {
     throw new Error("Restore validation failed: original file size does not match its manifest.");
   }
@@ -426,7 +430,7 @@ export async function restoreEncryptedBackup(
   const entries = await unzipArchive(zipBlob);
   const manifestEntry = entries.get("manifest.json");
   if (!manifestEntry) throw new Error("The backup does not contain its required manifest.");
-  const manifestBytes = new Blob(manifestEntry.chunks).text();
+  const manifestBytes = new Blob(manifestEntry.chunks.map(toArrayBuffer)).text();
   const archiveManifest = validateArchiveManifest(JSON.parse(await manifestBytes));
   if (archiveManifest.archiveId !== header.archiveId) {
     throw new Error("The backup manifest does not match its encryption header.");
@@ -464,7 +468,7 @@ export async function restoreEncryptedBackup(
       if (storeName === "sourceFiles") continue;
       const entry = entries.get("records/" + storeName + ".jsonl");
       if (!entry) throw new Error("The backup is missing records for " + storeName + ".");
-      const text = await new Blob(entry.chunks).text();
+      const text = await new Blob(entry.chunks.map(toArrayBuffer)).text();
       const lines = text.split("\n").filter((line) => line.length > 0);
       const parsedStore = parseStoreName("records/" + storeName + ".jsonl");
       if (!parsedStore) throw new Error("The backup includes an unsupported record store.");
