@@ -156,9 +156,9 @@ async function createEncryptedBackupBlob(
   }
 
   const outputParts: BlobPart[] = [
-    toArrayBuffer(BACKUP_MAGIC),
-    toArrayBuffer(makeLengthFrame(headerBytes.byteLength)),
-    toArrayBuffer(headerBytes),
+    BACKUP_MAGIC,
+    makeLengthFrame(headerBytes.byteLength),
+    headerBytes,
   ];
   let outputBytes = BACKUP_MAGIC.byteLength + 4 + headerBytes.byteLength;
   let zipBytesProduced = 0;
@@ -198,8 +198,8 @@ async function createEncryptedBackupBlob(
               );
             }
             outputParts.push(
-              toArrayBuffer(makeLengthFrame(encrypted.byteLength)),
-              toArrayBuffer(encrypted),
+              makeLengthFrame(encrypted.byteLength),
+              encrypted,
             );
             outputBytes += framedBytes;
             completedBytes += plaintext.byteLength;
