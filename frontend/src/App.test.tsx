@@ -16,10 +16,7 @@ describe("App layout", () => {
 
 describe("PWA manifest", () => {
   it("declares the app as installable", () => {
-    const manifestPath = new URL(
-      "../public/manifest.webmanifest",
-      import.meta.url,
-    );
+    const manifestPath = new URL("../public/manifest.webmanifest", import.meta.url);
     const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
 
     expect(manifest.name).toBe("NIFTY Seller Footprints");
@@ -30,10 +27,7 @@ describe("PWA manifest", () => {
   });
 
   it("declares standard and maskable Android icons", () => {
-    const manifestPath = new URL(
-      "../public/manifest.webmanifest",
-      import.meta.url,
-    );
+    const manifestPath = new URL("../public/manifest.webmanifest", import.meta.url);
     const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
     const iconPaths = manifest.icons.map((icon: { src: string }) => icon.src);
 
@@ -53,9 +47,7 @@ describe("PWA manifest", () => {
       const iconPath = new URL(file, import.meta.url);
       const icon = readFileSync(iconPath);
 
-      expect(icon.subarray(0, 8).toString("hex")).toBe(
-        "89504e470d0a1a0a",
-      );
+      expect(icon.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
     }
   });
 
