@@ -902,3 +902,18 @@ a {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+
+.storage-file-input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-muted);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.78rem;
+}
