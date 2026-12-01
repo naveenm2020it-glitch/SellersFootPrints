@@ -318,7 +318,7 @@ Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until e
 
 ## Phase 3 — Phone-local storage, privacy and deletion
 
-**Status:** NOT_STARTED  
+**Status:** IN_PROGRESS — owner-approved start on 1 December 2026; implementation not yet begun  
 **Objective:** Keep all market data and analytical state under the user's local browser storage.
 
 ### Checklist
