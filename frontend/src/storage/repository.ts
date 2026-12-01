@@ -1,5 +1,6 @@
 import type { IDBPObjectStore, StoreNames } from "idb";
 import { openStorageDatabase } from "./db";
+import { rollbackPendingRestoreBatches } from "./backup-restore";
 import { sha256Blob } from "./hash";
 import {
   StorageOperationBlockedError,
@@ -724,7 +725,6 @@ export async function resumePendingSessionDeletions(
       await resumeClearMarketData(operation.operationId);
     }
   }
-  const { rollbackPendingRestoreBatches } = await import("./backup-restore");
   await rollbackPendingRestoreBatches(options.force ?? false);
   await rollbackPendingNormalizationWrites(options.force ?? false);
   const backupExports = await db.getAllFromIndex(
