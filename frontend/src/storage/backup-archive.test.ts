@@ -137,7 +137,7 @@ describe("encrypted local backup export", () => {
     await db.put("sourceFiles", {
       ...stored,
       blob: new Blob(["modified synthetic report"]),
-      byteSize: 26,
+      byteSize: 25,
     });
 
     await expect(
