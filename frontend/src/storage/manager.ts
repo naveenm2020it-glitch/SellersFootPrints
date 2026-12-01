@@ -95,8 +95,7 @@ export const STORAGE_OPERATION_STALE_AFTER_MS = 5 * 60 * 1000;
 
 export function supportsCrossTabStorageLocks(): boolean {
   return (
-    typeof navigator !== "undefined" &&
-    typeof navigator.locks?.request === "function"
+    typeof navigator !== "undefined" && typeof navigator.locks?.request === "function"
   );
 }
 
