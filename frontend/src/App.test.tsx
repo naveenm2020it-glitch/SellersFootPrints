@@ -12,7 +12,9 @@ describe("App layout", () => {
     expect(markup).toContain("A clearer view of market positioning.");
     expect(markup).toContain("No analysis yet");
     expect(markup).toContain("No market data has been imported.");
-    expect(markup).toContain("No live prices, live OI or intraday seller detection.");
+    expect(markup).toContain(
+      "No live prices, live OI or intraday seller detection.",
+    );
   });
 });
 
@@ -66,7 +68,7 @@ describe("PWA manifest", () => {
     expect(icon192.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
     expect(icon512.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
     expect(maskableIcon.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
-    expect(icon).toContain('<svg');
+    expect(icon).toContain("<svg");
     expect(icon).toContain('fill="#2864dc"');
   });
 
