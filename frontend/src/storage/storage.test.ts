@@ -222,13 +222,11 @@ describe("phone-local IndexedDB foundation", () => {
     });
     const originalAdd = IDBObjectStore.prototype.add;
     let normalizedAdds = 0;
-    const addSpy = vi
-      .spyOn(IDBObjectStore.prototype, "add")
-      .mockImplementation(function (
-        this: IDBObjectStore,
-        value: unknown,
-        key?: IDBValidKey,
-      ) {
+    const addSpy = vi.spyOn(IDBObjectStore.prototype, "add").mockImplementation(function (
+      this: IDBObjectStore,
+      value: unknown,
+      key?: IDBValidKey,
+    ) {
         if (
           this.name === "normalizedIndexRows" &&
           ++normalizedAdds === STORAGE_WRITE_BATCH_SIZE + 1
