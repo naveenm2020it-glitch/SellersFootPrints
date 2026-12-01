@@ -622,14 +622,14 @@ async function clearMarketDataWithLock(): Promise<
   }
   await tx.done;
 
-  const counts = await resumeClearMarketData(operation.operationId);
-  return {
-    receiptId: createOperationId(),
-    operationType: "clear-market-data",
-    targetId: "ALL_MARKET_DATA",
-    deletedAt: new Date().toISOString(),
-    counts,
-  };
+  await resumeClearMarketData(operation.operationId);
+  const receipts = await db.getAllFromIndex("deletionReceipts", "by-deleted-at");
+  const receipt = receipts.find(
+    (item) =>
+      item.operationType === "clear-market-data" && item.targetId === "ALL_MARKET_DATA",
+  );
+  if (!receipt) throw new Error("Market-data clear did not produce a completion receipt.");
+  return receipt;
 }
 
 export async function resumeClearMarketData(
@@ -655,6 +655,13 @@ export async function resumeClearMarketData(
     }
 
     if (current.storeCursor >= CLEAR_MARKET_DATA_STORES.length) {
+      await tx.objectStore("deletionReceipts").add({
+        receiptId: createOperationId(),
+        operationType: "clear-market-data",
+        targetId: "ALL_MARKET_DATA",
+        deletedAt: new Date().toISOString(),
+        counts: current.counts,
+      });
       await journal.delete(operationId);
       await tx.done;
       return current.counts;
