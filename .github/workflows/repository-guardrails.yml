@@ -51,7 +51,7 @@ jobs:
       - name: Diagnose formatting output
         run: |
           npx prettier --write src/storage/backup-restore.ts src/storage/repository.ts src/storage/storage.test.ts
-          git diff -- frontend/src/storage/backup-restore.ts frontend/src/storage/repository.ts frontend/src/storage/storage.test.ts
+          git diff -- src/storage/backup-restore.ts src/storage/repository.ts src/storage/storage.test.ts
       - name: Check formatting
         run: npm run format:check
       - name: Lint
