@@ -27,7 +27,6 @@ const MAX_ENTRY_UNCOMPRESSED_BYTES = 64 * 1024 * 1024;
 const MAX_TOTAL_UNCOMPRESSED_BYTES = 256 * 1024 * 1024;
 const MAX_COMPRESSION_RATIO = 100;
 const MAX_MANIFEST_BYTES = 1024 * 1024;
-const ZIP_INPUT_CHUNK_SIZE = 64 * 1024;
 
 interface UnzippedEntry {
   blob: Blob | null;
