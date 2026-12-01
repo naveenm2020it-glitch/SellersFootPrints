@@ -1,5 +1,5 @@
 import "fake-indexeddb/auto";
-import { deleteDB } from "idb";
+import { deleteDB, openDB } from "idb";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { closeStorageDatabase, openStorageDatabase } from "./db";
 import { sha256Blob } from "./hash";
@@ -48,6 +48,36 @@ describe("phone-local IndexedDB foundation", () => {
     expect([...db.transaction("analysisRuns").store.indexNames]).toContain(
       "by-session-id",
     );
+  });
+
+  it("notifies when another open tab blocks a database upgrade", async () => {
+    const eventTarget = new EventTarget();
+    vi.stubGlobal("window", eventTarget);
+    const appDatabase = await openStorageDatabase();
+    const blockingDatabase = await openDB(STORAGE_DATABASE_NAME, 1);
+    const blockedEvent = new Promise<void>((resolve) => {
+      eventTarget.addEventListener("seller-footprints-db-blocked", () => resolve(), {
+        once: true,
+      });
+    });
+    const upgrade = openDB(STORAGE_DATABASE_NAME, 2, {
+      upgrade(database) {
+        database.createObjectStore("migrationProbe");
+      },
+    });
+
+    try {
+      await blockedEvent;
+      blockingDatabase.close();
+      const upgradedDatabase = await upgrade;
+      expect(upgradedDatabase.version).toBe(2);
+      upgradedDatabase.close();
+      expect(appDatabase.version).toBe(1);
+    } finally {
+      blockingDatabase.close();
+      closeStorageDatabase();
+      vi.unstubAllGlobals();
+    }
   });
 
   it("computes standard SHA-256 from bounded Blob slices", async () => {
