@@ -3,8 +3,8 @@
 **Audit date:** 1 December 2026  
 **Repository:** `naveenm2020it-glitch/SellersFootPrints`  
 **Working branch:** `phase/3-phone-local-storage-privacy-deletion`  
-**Audited commit:** `980ef96e710ae8a072cf07f9a19537053ee19b5d`  
-**CI run:** [Frontend Checks #481](https://github.com/naveenm2020it-glitch/SellersFootPrints/actions/runs/46646766090) — success on the audited commit  
+**Audited commit:** `d351845a2ac1c97b9bbad44d9ee8e00f44975199`  
+**CI run:** [Frontend Checks #521](https://github.com/naveenm2020it-glitch/SellersFootPrints/actions/runs/46650533515) — running against the audited commit at the time of this update  
 **Status:** IMPLEMENTED IN PART — NOT READY FOR PHASE CLOSEOUT
 
 This audit records what is present in the implementation and what remains to be fixed or verified. A green CI run is necessary, but it is not proof of mobile performance, browser recovery, privacy or full acceptance.
@@ -24,25 +24,27 @@ This audit records what is present in the implementation and what remains to be 
 | Backup encryption | `backup-crypto.ts` | Web Crypto AES-256-GCM, PBKDF2-HMAC-SHA-256 at 600,000 iterations, random salt and per-archive nonce prefix/counter |
 | Backup/restore | `backup-archive.ts`, `backup-restore.ts` | Versioned archive, authenticated chunks, additive restore, ID conflict checks and staged-record rollback exist |
 | Service-worker cache boundary | `frontend/public/sw.js`, `service-worker.test.ts` | Cache is limited to the app shell and built JS/CSS assets |
-| Automated checks | GitHub Actions run #481 | Repository guardrails, install, production dependency audit, typecheck, formatting, lint, tests and build passed |
+| Automated checks | GitHub Actions run #521 | Final verification pending; previous run #517 passed with the upgraded ESLint/Vite toolchain but before the Vitest 5.1.2 security update |
 
 ## 2. Blocking defects and required engineering work
 
-### P3-BLOCKER-01 — Backup export is not memory-bounded
+### P3-RISK-01 — Backup export is bounded, but device memory acceptance is pending
 
-The implementation reads source records with `getAll("sourceFiles")`, accumulates ZIP output in `zipParts`, creates a complete ZIP Blob, then accumulates all encrypted output chunks in `outputParts` before creating the final backup Blob. Record export also materializes complete source-store records while creating the archive.
+The export pipeline now feeds ZIP output directly into AES-GCM encryption, waits for the encryption queue between input batches, reads record keys and values in short IndexedDB transactions, and hashes/reads source Blobs in bounded slices. It no longer builds a second complete unencrypted ZIP Blob.
 
-**Risk:** large report collections can cause excessive memory pressure or tab termination on Android. Chunked reads alone do not make the overall operation streaming.
+The export and restore formats now share these hard limits: 128 MiB encrypted backup file, 64 MiB per entry, 256 MiB total uncompressed content, 100:1 maximum compression ratio and 10,000 ZIP entries. Export rejects data that would exceed those limits rather than creating a backup that the app cannot restore.
 
-**Required fix:** redesign the export pipeline so ZIP output feeds encryption incrementally with bounded queues/backpressure. Use a supported streaming destination when available. Where the browser requires a final Blob, impose a documented, conservative fallback size limit and fail before starting if the estimated output cannot safely be assembled. Never silently fall back to unbounded accumulation.
+**Remaining risk:** the final encrypted download is still assembled as a Blob in memory, and restore retains bounded entry Blobs before staging. The configured limits cap the worst case but do not prove acceptable peak memory on the target Android browser.
 
-### P3-BLOCKER-02 — Restore materializes the complete decrypted archive
+**Required verification:** measure export/restore peak memory and completion on the Pixel 7a using synthetic files near the supported limits. If the browser cannot handle the limits safely, lower the caps or implement a file-backed streaming destination before release.
 
-`decryptOuterArchive()` stores all decrypted ZIP chunks in `zipParts` and creates one full ZIP Blob. `unzipArchive()` then accumulates every decompressed archive entry in memory before record staging. There is an entry-count limit, but no aggregate decompressed-byte limit or compression-ratio guard.
+### P3-RISK-02 — Restore input is incremental and capped; per-entry staging is not yet streamed to IndexedDB
 
-**Risk:** a large or malicious archive can exhaust mobile memory; a highly compressed archive can expand far beyond its file size.
+Restore now decrypts authenticated chunks incrementally into fflate's ZIP parser. It enforces the shared archive limits above, checks entry paths/counts, and only stages records after the archive structure and manifest have been parsed. Staging still uses bounded JSONL batches and a rollback journal.
 
-**Required fix:** decrypt and feed ZIP input incrementally; process each entry as it arrives; stream JSONL records into bounded database batches; keep source-file content in bounded Blob parts or a verified temporary storage path; enforce maximum archive bytes, per-entry bytes, total decompressed bytes, entry count and compression-ratio limits before accepting data. Keep rollback journaled and resumable.
+**Remaining risk:** the parser retains each entry as a Blob until manifest validation completes. The 256 MiB total uncompressed cap bounds this memory use, but it is not equivalent to streaming records directly into IndexedDB.
+
+**Required verification:** test malformed/truncated archives, compression bombs, maximum-size valid backups, quota failures and interrupted restores with synthetic fixtures. Benchmark the maximum supported archive on the Pixel 7a.
 
 ### P3-BLOCKER-03 — Restore validation needs stronger adversarial coverage
 
@@ -50,35 +52,33 @@ Current tests cover encryption round-trip, wrong passphrase/tampering, additive 
 
 **Required fix:** add synthetic-only hostile archive fixtures and prove that every failed restore leaves the pre-existing workspace unchanged and removes or safely journals all staged records.
 
-### P3-BLOCKER-04 — Database upgrade-blocked handling is missing
+### P3-04 — Database upgrade-blocked handling implemented; migration verification remains
 
-`db.ts` closes the current connection in `blocking()`, but does not provide an explicit `blocked()` handler or a user-visible retry/recovery state. The current schema is version 1; no future migration path exists yet.
+`db.ts` now dispatches a blocked-upgrade event, closes the active connection when another tab requests a version change, and dispatches a ready event when the upgrade opens. `App.tsx` displays the blocked state and offers a safe page reload/retry.
 
-**Required fix:** expose blocked-upgrade state to the UI, explain that another open tab must be closed, and provide a safe retry path. Add forward-only migration scaffolding and synthetic legacy-version tests before any schema version increase. Never reset the database on upgrade failure.
+**Remaining verification:** add a controlled multi-connection upgrade test and a forward-only migration test before increasing the schema version. Never reset the database on upgrade failure.
 
-### P3-BLOCKER-05 — Startup recovery error can be hidden
+### P3-05 — Startup recovery error visibility fixed
 
-In `App.tsx`, the environment-notice container is rendered only when the app is offline or service workers are unsupported. The storage-recovery error is nested inside that condition, so a recovery failure can be invisible when the app is online and service workers are supported.
+`App.tsx` now renders storage recovery failures independently of online/service-worker status and provides an explicit retry action. The UI states that no completion receipt was recorded until recovery succeeds.
 
-**Required fix:** render storage recovery failures independently of online/service-worker status, with an explicit retry action and accurate message. Do not claim deletion is complete without a completion receipt.
+**Remaining verification:** add a UI test for the failure/retry state and verify interrupted recovery on the target phone.
 
-### P3-BLOCKER-06 — Privacy egress tests are incomplete
+### P3-06 — Static privacy boundary regression checks added; runtime egress review remains
 
-The service-worker tests verify the cache allowlist and that report/API paths are not intercepted. They do not yet prove that application data cannot leak through `fetch`, XHR, `sendBeacon`, WebSocket, EventSource, URLs, logs, crash reporting or third-party scripts.
+`privacy.test.ts` now checks that storage/application modules do not introduce direct network APIs, the HTML shell does not load third-party scripts, and the dependency manifest does not add known telemetry packages. Existing service-worker tests verify the static-asset cache allowlist.
 
-**Required fix:** add a production-build resource audit and controlled network-egress tests using synthetic values. Verify no market-data records, source Blobs, analysis results or backup passphrases are sent outside IndexedDB. Do not add analytics or telemetry.
+**Remaining verification:** perform a browser network-panel review during import, analysis, backup, restore and deletion using synthetic data. The static test is a regression guard, not proof against every possible egress path.
 
-### P3-BLOCKER-07 — Inventory reads all normalized rows
+### P3-07 — Storage inventory no longer materializes normalized payload stores
 
-`getStorageInventory()` currently calls `getAll()` for both normalized stores even though the UI primarily needs session identifiers and summaries.
+`getStorageInventory()` now scans normalized stores with cursors and retains only the set of visible session IDs, rather than calling `getAll()` and holding every normalized payload in memory. A regression test covers session discovery from normalized rows.
 
-**Risk:** opening Storage Settings can materialize a large local dataset in memory unnecessarily.
-
-**Required fix:** use indexes/cursors and bounded aggregation to derive session IDs and counts without loading every normalized payload into arrays. Keep large-result reads paginated/bounded.
+**Remaining verification:** benchmark Storage Settings with a large synthetic dataset on the target phone.
 
 ## 3. Important design/implementation reconciliation
 
-The design document currently says implementation has not started. That statement is stale and must be corrected after the implementation audit and remediation are complete.
+The design document's original implementation-not-started status is stale. The roadmap now records implementation as underway; this audit remains the evidence ledger until closeout.
 
 The approved architecture remains unchanged:
 - browser-local IndexedDB; no backend or cloud database;
@@ -104,7 +104,7 @@ No real NSE data is to be used in CI or synthetic acceptance fixtures.
 ## 5. Closeout rule
 
 Phase 3 remains open until:
-1. All blocking defects in Section 2 are fixed or explicitly resolved with evidence.
+1. All remaining risks and verification items in Section 2 are resolved with evidence.
 2. Automated tests cover success, failure, interruption, recovery and hostile-input paths.
 3. CI passes on the final Phase 3 branch head.
 4. Privacy/network-egress review passes.
@@ -112,4 +112,4 @@ Phase 3 remains open until:
 6. The phase closeout report evaluates each P03 checklist ID and each applicable U-01–U-15 item individually.
 7. The owner approves the closeout and merge; no merge to `main` is implied by this audit.
 
-**Current decision:** do not close Phase 3 yet. The implementation has a substantial foundation, but memory-bounded backup/restore and the privacy/recovery verification gaps are release-blocking.
+**Current decision:** do not close Phase 3 yet. Backup/restore now has explicit size and decompression bounds, and the main UI/privacy regressions are addressed. Hostile-input tests, final CI on the branch head, browser egress review and Pixel 7a acceptance remain open.
