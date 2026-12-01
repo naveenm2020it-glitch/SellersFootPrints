@@ -90,9 +90,7 @@ function getRecordKey(
 }
 
 function isObjectRecord(value: unknown): value is Record<string, unknown> {
-  return (
-    value !== null && typeof value === "object" && !Array.isArray(value)
-  );
+  return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
 function hasText(value: unknown): value is string {
@@ -110,11 +108,7 @@ function validateBackupRecord(
   const requiredText = (field: string) => {
     if (!hasText(record[field])) {
       throw new Error(
-        "The backup contains an invalid " +
-          storeName +
-          " record field: " +
-          field +
-          ".",
+        "The backup contains an invalid " + storeName + " record field: " + field + ".",
       );
     }
   };
@@ -180,10 +174,7 @@ function validateBackupRecord(
       requiredText("createdAt");
       requiredText("updatedAt");
       requiredObject("configuration");
-      if (
-        !Number.isSafeInteger(record.version) ||
-        (record.version as number) < 1
-      ) {
+      if (!Number.isSafeInteger(record.version) || (record.version as number) < 1) {
         throw new Error("The backup contains an invalid model-configuration version.");
       }
       break;
@@ -506,7 +497,11 @@ async function stageRecordBatch(
       if (existing) {
         if (existing.restoreBatchId === batchId) {
           throw new Error(
-            "The backup contains a duplicate record ID in " + storeName + ": " + key + ".",
+            "The backup contains a duplicate record ID in " +
+              storeName +
+              ": " +
+              key +
+              ".",
           );
         }
         if (canonicalJson(existing) === canonicalJson(incoming)) {
