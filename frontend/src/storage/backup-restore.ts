@@ -40,16 +40,10 @@ export interface BackupRestoreResult {
   skippedIdenticalRecords: number;
 }
 
-function copyBytes(bytes: Uint8Array): Uint8Array {
+function copyBytes(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
   const copy = new Uint8Array(bytes.byteLength);
   copy.set(bytes);
   return copy;
-}
-
-function toArrayBuffer(bytes: Uint8Array): ArrayBuffer {
-  const buffer = new ArrayBuffer(bytes.byteLength);
-  new Uint8Array(buffer).set(bytes);
-  return buffer;
 }
 
 function createOperationId(): string {
@@ -254,7 +248,7 @@ async function unzipEncryptedArchive(
       return;
     }
 
-    const chunks: Uint8Array[] = [];
+    const chunks: Uint8Array<ArrayBuffer>[] = [];
     const entry: UnzippedEntry = { blob: null, size: 0, final: false };
     entries.set(name, entry);
     stream.ondata = (error, data, final) => {
