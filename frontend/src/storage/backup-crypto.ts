@@ -87,7 +87,7 @@ async function deriveKey(
   return cryptoApi.subtle.deriveKey(
     {
       name: "PBKDF2",
-      salt,
+      salt: toArrayBuffer(salt),
       iterations,
       hash: "SHA-256",
     },
@@ -177,8 +177,8 @@ export async function decryptBackupChunk(
   const plaintext = await cryptoApi.subtle.decrypt(
     {
       name: "AES-GCM",
-      iv,
-      additionalData: makeAdditionalData(context.header.archiveId, chunkIndex),
+      iv: toArrayBuffer(iv),
+      additionalData: toArrayBuffer(makeAdditionalData(context.header.archiveId, chunkIndex)),
       tagLength: 128,
     },
     context.key,
