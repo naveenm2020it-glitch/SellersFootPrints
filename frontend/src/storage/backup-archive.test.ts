@@ -52,6 +52,38 @@ describe("encrypted local backup export", () => {
     expect(await db.count("operationJournal")).toBe(0);
   });
 
+  it("exports and restores records across multiple bounded key pages", async () => {
+    const db = await openStorageDatabase();
+    const now = new Date().toISOString();
+    const tx = db.transaction("modelConfigurations", "readwrite");
+    for (let index = 0; index < 300; index += 1) {
+      await tx.store.put({
+        configId: "paged-config-" + String(index).padStart(3, "0"),
+        version: 1,
+        name: "Paged configuration " + index,
+        configuration: { index },
+        createdAt: now,
+        updatedAt: now,
+      });
+    }
+    await tx.done;
+
+    const backup = await exportEncryptedBackup({
+      selectedStores: ["modelConfigurations"],
+      passphrase: "correct horse battery staple",
+    });
+    closeStorageDatabase();
+    await deleteDB(STORAGE_DATABASE_NAME);
+
+    const restored = await restoreEncryptedBackup(
+      backup.blob,
+      "correct horse battery staple",
+    );
+
+    expect(restored.restoredCounts.modelConfigurations).toBe(300);
+    expect(await (await openStorageDatabase()).count("modelConfigurations")).toBe(300);
+  });
+
   it("restores a highly compressible entry when later entries keep the total ratio safe", async () => {
     const db = await openStorageDatabase();
     const passphrase = "correct horse battery staple";
