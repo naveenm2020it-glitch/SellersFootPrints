@@ -45,6 +45,20 @@ describe("encrypted backup chunks", () => {
     await expect(decryptBackupChunk(context, 0, tampered)).rejects.toThrow();
   });
 
+  it("rejects a chunk decrypted with the wrong sequence number", async () => {
+    const context = await createBackupEncryptionContext(
+      "correct horse battery staple",
+      "archive-test-order",
+    );
+    const encrypted = await encryptBackupChunk(
+      context,
+      0,
+      new TextEncoder().encode("sequence-bound payload"),
+    );
+
+    await expect(decryptBackupChunk(context, 1, encrypted)).rejects.toThrow();
+  });
+
   it("uses a distinct nonce for each chunk number", async () => {
     const context = await createBackupEncryptionContext(
       "correct horse battery staple",
