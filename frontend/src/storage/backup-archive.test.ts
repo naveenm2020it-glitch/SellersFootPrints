@@ -124,6 +124,52 @@ describe("encrypted local backup export", () => {
     expect(await db.count("modelConfigurations")).toBe(1);
   });
 
+  it("refuses to back up a Blob that no longer matches its source manifest", async () => {
+    const db = await openStorageDatabase();
+    await saveSourceReport({
+      sourceId: "tampered-source",
+      sessionId: "tampered-session",
+      fileName: "synthetic.csv",
+      blob: new Blob(["original synthetic report"]),
+    });
+    const stored = await db.get("sourceFiles", "tampered-source");
+    if (!stored) throw new Error("Synthetic source record was not saved.");
+    await db.put("sourceFiles", {
+      ...stored,
+      blob: new Blob(["modified synthetic report"]),
+      byteSize: 26,
+    });
+
+    await expect(
+      exportEncryptedBackup({
+        selectedStores: ["sourceFiles"],
+        passphrase: "correct horse battery staple",
+      }),
+    ).rejects.toThrow("SHA-256 does not match");
+  });
+
+  it("blocks backup export while a normalized write is staged", async () => {
+    const db = await openStorageDatabase();
+    const now = new Date().toISOString();
+    await db.put("operationJournal", {
+      operationId: "active-write",
+      operationType: "normalization-write",
+      status: "active",
+      targetSessionId: "session-active",
+      storeCursor: 0,
+      counts: {},
+      startedAt: now,
+      updatedAt: now,
+    });
+
+    await expect(
+      exportEncryptedBackup({
+        selectedStores: ["normalizedIndexRows"],
+        passphrase: "correct horse battery staple",
+      }),
+    ).rejects.toThrow("Finish the current local storage");
+  });
+
   it("rejects an empty selection and a malformed backup signature", async () => {
     await expect(
       exportEncryptedBackup({
