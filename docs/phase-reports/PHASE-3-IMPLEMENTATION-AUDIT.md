@@ -26,7 +26,34 @@ This audit records what is present in the implementation and what remains to be 
 | Service-worker cache boundary | `frontend/public/sw.js`, `service-worker.test.ts` | Cache is limited to the app shell and built JS/CSS assets |
 | Automated checks | GitHub Actions run #521 | Final verification pending; previous run #517 passed with the upgraded ESLint/Vite toolchain but before the Vitest 5.1.2 security update |
 
-## 2. Blocking defects and required engineering work
+## 2. P03 checklist status
+
+This is an implementation assessment, not phase approval. Items marked partial or pending remain unchecked in the master roadmap.
+
+| Requirement | Current assessment | Evidence / remaining work |
+|---|---|---|
+| P03-01 IndexedDB versioning and migrations | Partial | Version-1 schema, metadata and blocked-upgrade handling exist; add a multi-connection upgrade/migration test before schema changes |
+| P03-02 Separate data stores | Implemented | All required stores and indexes are defined |
+| P03-03 Immutable source Blobs and SHA-256 | Implemented | Source Blob/provenance manifest separation and chunked SHA-256 |
+| P03-04 Persistent storage request | Implemented | User-initiated request and granted/denied/unsupported UI |
+| P03-05 Usage/quota estimates | Implemented | Storage estimate and persistence status UI |
+| P03-06 Quota-safe writes | Partial | Source-report quota failure is tested; normalized multi-batch quota rollback still needs a failure test |
+| P03-07 Bounded/chunked large-file handling | Partial | Chunked hashing, normalized batches and strict backup/restore caps exist; Pixel memory/performance acceptance remains |
+| P03-08 Selected encrypted backup | Implemented | Selected groups, AES-GCM/PBKDF2, passphrase confirmation, external-copy warning and matching export/restore limits |
+| P03-09 Individual source deletion | Implemented | Raw Blob deletion retains provenance tombstone |
+| P03-10 Session deletion cascade | Implemented | Journaled deletion covers source, normalized and dependent result records |
+| P03-11 Individual run deletion | Implemented | Run and report summaries deleted while source data remains |
+| P03-12 Confirmed clear-all | Implemented | Explicit confirmation and market-data-only clear |
+| P03-13 Dependency/index cleanup | Implemented | Cascading deletes use the session/parent indexes and preserve unrelated model data |
+| P03-14 Raw deletion preserves normalized history | Implemented | Covered by source deletion test |
+| P03-15 Deletion receipt | Partial | Counts/timestamps and downloadable receipts exist; add interrupted-clear/recovery receipt acceptance |
+| P03-16 Downloads-folder limitation | Implemented | UI explicitly says exported copies must be deleted separately |
+| P03-17 Network egress audit | Partial | Static network-boundary regression test exists; browser network-panel audit during operations remains |
+| P03-18 Service-worker cache scope | Implemented | Automated allowlist tests cover static app assets only |
+| P03-19 No telemetry/third-party data sharing | Implemented at source level | Static dependency/HTML guard exists; confirm in browser network review |
+| P03-20 Restart/offline/quota/migration tests | Pending | Pixel 7a acceptance after final code changes is still required |
+
+## 2. Remaining risks and required verification and required engineering work
 
 ### P3-RISK-01 — Backup export is bounded, but device memory acceptance is pending
 
