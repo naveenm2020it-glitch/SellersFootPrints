@@ -297,7 +297,7 @@ async function unzipEncryptedArchive(
 ): Promise<Map<string, UnzippedEntry>> {
   if (file.size > MAX_BACKUP_FILE_BYTES) {
     throw new Error(
-      "This backup exceeds the current mobile-safe 128 MB restore limit. Export smaller data groups.",
+      "This backup exceeds the configured 128 MiB restore limit. Export smaller data groups.",
     );
   }
 
@@ -367,7 +367,7 @@ async function unzipEncryptedArchive(
           totalUncompressedBytes > MAX_BACKUP_TOTAL_UNCOMPRESSED_BYTES
         ) {
           unzipError = new Error(
-            "The backup expands beyond the mobile-safe archive or compression-ratio limit.",
+            "The backup expands beyond the configured archive or compression-ratio limit.",
           );
           stream.terminate();
           return;
@@ -751,7 +751,7 @@ async function restoreEncryptedBackupWithLock(
 ): Promise<BackupRestoreResult> {
   if (file.size > MAX_BACKUP_FILE_BYTES) {
     throw new Error(
-      "This backup exceeds the current mobile-safe 128 MB restore limit. Export smaller data groups.",
+      "This backup exceeds the configured 128 MiB restore limit. Export smaller data groups.",
     );
   }
   const header = await verifyBackupArchiveHeader(file);
