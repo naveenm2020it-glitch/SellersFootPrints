@@ -269,14 +269,21 @@ export function StorageSettings() {
       setRestorePassphrase("");
       setMessage(
         "Backup restored. " +
-          Object.values(result.restoredCounts).reduce((total, count) => total + count, 0) +
+          Object.values(result.restoredCounts).reduce(
+            (total, count) => total + count,
+            0,
+          ) +
           " records added; " +
           result.skippedIdenticalRecords +
           " identical records skipped. Existing records were not overwritten.",
       );
       await refresh();
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "The backup could not be restored. Existing data was preserved.");
+      setError(
+        reason instanceof Error
+          ? reason.message
+          : "The backup could not be restored. Existing data was preserved.",
+      );
     } finally {
       setRestoring(false);
     }
@@ -501,7 +508,10 @@ export function StorageSettings() {
         </p>
       </section>
 
-      <section className="workspace-card storage-data-card" aria-labelledby="restore-title">
+      <section
+        className="workspace-card storage-data-card"
+        aria-labelledby="restore-title"
+      >
         <span className="card-label">RESTORE LOCAL BACKUP</span>
         <h2 id="restore-title">Restore a .sfpbackup file</h2>
         <p className="empty-state-copy">
@@ -534,14 +544,21 @@ export function StorageSettings() {
         <button
           className="storage-action-button"
           type="button"
-          disabled={restoring || exporting || busyAction !== "" || !restoreFile || restorePassphrase.length < 12}
+          disabled={
+            restoring ||
+            exporting ||
+            busyAction !== "" ||
+            !restoreFile ||
+            restorePassphrase.length < 12
+          }
           onClick={() => void handleRestoreBackup()}
         >
           {restoring ? "Validating and restoring…" : "Restore selected backup"}
         </button>
         <p className="card-footnote">
-          The archive is decrypted and validated in this browser. No backup file or restored
-          record is uploaded to a server. Keep the app open until the restore completes.
+          The archive is decrypted and validated in this browser. No backup file or
+          restored record is uploaded to a server. Keep the app open until the restore
+          completes.
         </p>
       </section>
 
