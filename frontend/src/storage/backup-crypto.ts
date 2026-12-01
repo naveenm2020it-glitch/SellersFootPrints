@@ -148,7 +148,7 @@ export async function encryptBackupChunk(
   context: BackupEncryptionContext,
   chunkIndex: number,
   plaintext: Uint8Array,
-): Promise<Uint8Array> {
+): Promise<Uint8Array<ArrayBuffer>> {
   if (plaintext.byteLength > context.header.chunkSize) {
     throw new RangeError("Backup plaintext chunk exceeds the configured chunk size.");
   }
@@ -173,7 +173,7 @@ export async function decryptBackupChunk(
   context: BackupEncryptionContext,
   chunkIndex: number,
   ciphertext: Uint8Array,
-): Promise<Uint8Array> {
+): Promise<Uint8Array<ArrayBuffer>> {
   const cryptoApi = requireWebCrypto();
   const iv = makeIv(hexToBytes(context.header.noncePrefix), chunkIndex);
   const plaintext = await cryptoApi.subtle.decrypt(
