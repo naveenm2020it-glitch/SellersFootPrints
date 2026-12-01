@@ -25,6 +25,15 @@ describe("PWA manifest", () => {
       new URL("../public/icons/app-icon.svg", import.meta.url),
       "utf8",
     );
+    const icon192 = readFileSync(
+      new URL("../public/icons/app-icon-192.png", import.meta.url),
+    );
+    const icon512 = readFileSync(
+      new URL("../public/icons/app-icon-512.png", import.meta.url),
+    );
+    const maskableIcon = readFileSync(
+      new URL("../public/icons/app-icon-maskable-512.png", import.meta.url),
+    );
 
     expect(manifest.name).toBe("NIFTY Seller Footprints");
     expect(manifest.short_name).toBe("Seller Footprints");
@@ -34,11 +43,26 @@ describe("PWA manifest", () => {
     expect(manifest.theme_color).toBe("#f5f8ff");
     expect(manifest.background_color).toBe("#f4f7fc");
     expect(manifest.icons).toContainEqual({
-      src: "/icons/app-icon.svg",
-      sizes: "any",
-      type: "image/svg+xml",
+      src: "/icons/app-icon-192.png",
+      sizes: "192x192",
+      type: "image/png",
       purpose: "any",
     });
+    expect(manifest.icons).toContainEqual({
+      src: "/icons/app-icon-512.png",
+      sizes: "512x512",
+      type: "image/png",
+      purpose: "any",
+    });
+    expect(manifest.icons).toContainEqual({
+      src: "/icons/app-icon-maskable-512.png",
+      sizes: "512x512",
+      type: "image/png",
+      purpose: "maskable",
+    });
+    expect(icon192.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
+    expect(icon512.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
+    expect(maskableIcon.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
     expect(icon).toContain('<svg');
     expect(icon).toContain('fill="#2864dc"');
   });
