@@ -52,8 +52,8 @@ See [docs/development/FOUNDATION.md](docs/development/FOUNDATION.md) for the doc
 
 - [Phase 0 closeout](docs/phase-reports/PHASE-0-CLOSEOUT.md)
 - [Phase 1 closeout](docs/phase-reports/PHASE-1-CLOSEOUT.md)
-- [Phase 2 closeout review](docs/phase-reports/PHASE-2-CLOSEOUT.md) — REVIEW_REQUIRED; owner approved, PR merge and final record are pending.
+- [Phase 2 closeout](docs/phase-reports/PHASE-2-CLOSEOUT.md) — COMPLETED; owner-approved and merged.
 
 ## Development status
 
-Phase 0 repository foundation is COMPLETED and merged into `main` (PR #2). Phase 1 requirements, data contract and methodology approval is COMPLETED and merged into `main` (PR #28). Phase 2 mobile PWA foundation checklist P02-01 through P02-16 is checked on `phase/2-mobile-pwa-foundation`; PR #29 is open and remains a draft. The Phase 2 closeout report is REVIEW_REQUIRED; the owner approved on 1-Dec-2026 and PR #29 merge/final record are pending. The current implementation is the React/Vite PWA interface shell and static hosting foundation only. NSE report import, phone-local market-data storage, analytical engines and backtesting are not yet implemented; see the later roadmap phases. The Unresolved Assumptions Register remains the canonical record for deferred technical decisions and must be reviewed at the start of every phase.
+Phase 0 repository foundation is COMPLETED and merged into `main` (PR #2). Phase 1 requirements, data contract and methodology approval is COMPLETED and merged into `main` (PR #28). Phase 2 mobile PWA foundation is COMPLETED: checklist P02-01 through P02-16 and universal closeout U-01 through U-15 are complete. Owner approved the Phase 2 closeout on 1-Dec-2026 and PR #29 was merged into `main` on 1-Dec-2026 (merge SHA `15d8e3e27a494d244f5e47a6f98d6e85a2c93bfb`). The current implementation is the React/Vite PWA interface shell and static hosting foundation only. NSE report import, phone-local market-data storage, analytical engines and backtesting are not yet implemented; see the later roadmap phases. The Unresolved Assumptions Register remains the canonical record for deferred technical decisions and must be reviewed at the start of every phase.
