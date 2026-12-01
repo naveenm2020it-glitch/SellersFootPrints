@@ -166,13 +166,12 @@ async function createEncryptedBackupBlob(
         return;
       }
       if (chunk.byteLength > 0) {
-        for (
-          let offset = 0;
-          offset < chunk.byteLength;
-          offset += BACKUP_CHUNK_SIZE
-        ) {
+        for (let offset = 0; offset < chunk.byteLength; offset += BACKUP_CHUNK_SIZE) {
           const plaintext = copyBytes(
-            chunk.subarray(offset, Math.min(offset + BACKUP_CHUNK_SIZE, chunk.byteLength)),
+            chunk.subarray(
+              offset,
+              Math.min(offset + BACKUP_CHUNK_SIZE, chunk.byteLength),
+            ),
           );
           const index = chunkIndex++;
           encryptionQueue = encryptionQueue.then(async () => {
@@ -195,7 +194,9 @@ async function createEncryptedBackupBlob(
               }),
             ),
           (reason) =>
-            reject(reason instanceof Error ? reason : new Error("Backup encryption failed.")),
+            reject(
+              reason instanceof Error ? reason : new Error("Backup encryption failed."),
+            ),
         );
       }
     });
@@ -216,10 +217,7 @@ async function createEncryptedBackupBlob(
           }
           if (storeName === "sourceFiles") continue;
 
-          const stream = new ZipDeflate(
-            "records/" + storeName + ".jsonl",
-            { level: 6 },
-          );
+          const stream = new ZipDeflate("records/" + storeName + ".jsonl", { level: 6 });
           zip.add(stream);
           const encoder = new TextEncoder();
           const recordKeys = await db.getAllKeys(storeName);
@@ -234,8 +232,7 @@ async function createEncryptedBackupBlob(
               unknown
             >;
             const record =
-              storeName === "sourceManifests" &&
-              !selectedStores.includes("sourceFiles")
+              storeName === "sourceManifests" && !selectedStores.includes("sourceFiles")
                 ? { ...cleanedRecord, blobState: "deleted" }
                 : cleanedRecord;
             stream.push(encoder.encode(JSON.stringify(record) + "\n"));
@@ -253,8 +250,7 @@ async function createEncryptedBackupBlob(
             }
             const source = await db.get("sourceFiles", sourceId);
             if (!source) continue;
-            const path =
-              "source-files/" + encodeURIComponent(source.sourceId) + ".blob";
+            const path = "source-files/" + encodeURIComponent(source.sourceId) + ".blob";
             const stream = new ZipPassThrough(path);
             zip.add(stream);
             for (
@@ -281,9 +277,7 @@ async function createEncryptedBackupBlob(
         zip.end();
       } catch (error) {
         rejectZip(
-          error instanceof Error
-            ? error
-            : new Error("Backup archive creation failed."),
+          error instanceof Error ? error : new Error("Backup archive creation failed."),
         );
       }
     })();
@@ -295,9 +289,7 @@ async function createEncryptedBackupBlob(
 export function exportEncryptedBackup(
   options: BackupExportOptions,
 ): Promise<EncryptedBackupExport> {
-  return withLocalStorageOperationLock(() =>
-    exportEncryptedBackupWithLock(options),
-  );
+  return withLocalStorageOperationLock(() => exportEncryptedBackupWithLock(options));
 }
 
 async function exportEncryptedBackupWithLock(
@@ -338,10 +330,9 @@ async function exportEncryptedBackupWithLock(
   try {
     const selectedStores = resolveStoreDependencies(options.selectedStores);
     const archiveId = createArchiveId();
-    const sourceManifests =
-      selectedStores.includes("sourceManifests")
-        ? await db.getAll("sourceManifests")
-        : [];
+    const sourceManifests = selectedStores.includes("sourceManifests")
+      ? await db.getAll("sourceManifests")
+      : [];
     const manifestById = new Map(sourceManifests.map((item) => [item.sourceId, item]));
     const fileEntries: BackupArchiveManifest["sourceFiles"] = [];
     let sourceFileCount = 0;
@@ -364,7 +355,9 @@ async function exportEncryptedBackupWithLock(
           source.byteSize !== source.blob.size ||
           sourceManifest.byteSize !== source.blob.size
         ) {
-          throw new Error("A source file's recorded size does not match its stored Blob.");
+          throw new Error(
+            "A source file's recorded size does not match its stored Blob.",
+          );
         }
         const sha256 = await sha256Blob(source.blob, { signal: options.signal });
         if (sha256 !== sourceManifest.sha256) {
@@ -385,9 +378,7 @@ async function exportEncryptedBackupWithLock(
     const storeCounts: Partial<Record<BackupStoreName, number>> = {};
     for (const storeName of selectedStores) {
       storeCounts[storeName] =
-        storeName === "sourceFiles"
-          ? sourceFileCount
-          : await db.count(storeName);
+        storeName === "sourceFiles" ? sourceFileCount : await db.count(storeName);
     }
 
     const archiveManifest: BackupArchiveManifest = {
@@ -402,10 +393,7 @@ async function exportEncryptedBackupWithLock(
     };
 
     options.onProgress?.(0, 0);
-    const encryption = await createBackupEncryptionContext(
-      options.passphrase,
-      archiveId,
-    );
+    const encryption = await createBackupEncryptionContext(options.passphrase, archiveId);
     const blob = await createEncryptedBackupBlob(
       archiveManifest,
       selectedStores,
