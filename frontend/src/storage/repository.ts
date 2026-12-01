@@ -432,6 +432,17 @@ async function deleteSessionDataWithLock(
   let operation = existing.find(
     (item) => item.operationType === "session-delete" && item.status === "active",
   );
+  if (
+    operation &&
+    !supportsCrossTabStorageLocks() &&
+    !isStorageOperationStale(operation.updatedAt)
+  ) {
+    tx.abort();
+    await tx.done.catch(() => undefined);
+    throw new StorageOperationBlockedError(
+      "A session deletion is already active in another tab. Wait for it to finish before retrying.",
+    );
+  }
 
   if (!operation) {
     const now = new Date().toISOString();
@@ -582,6 +593,17 @@ async function clearMarketDataWithLock(): Promise<
     );
   }
   let operation = active.find((item) => item.status === "active");
+  if (
+    operation &&
+    !supportsCrossTabStorageLocks() &&
+    !isStorageOperationStale(operation.updatedAt)
+  ) {
+    tx.abort();
+    await tx.done.catch(() => undefined);
+    throw new StorageOperationBlockedError(
+      "A full market-data clear is already active in another tab. Wait for it to finish before retrying.",
+    );
+  }
 
   if (!operation) {
     const now = new Date().toISOString();
@@ -660,10 +682,20 @@ export async function resumePendingSessionDeletions(): Promise<void> {
     db.getAllFromIndex("operationJournal", "by-operation-type", "clear-market-data"),
   ]);
   for (const operation of sessionOperations) {
-    if (operation.status === "active") await resumeSessionDeletion(operation.operationId);
+    if (
+      operation.status === "active" &&
+      (supportsCrossTabStorageLocks() || isStorageOperationStale(operation.updatedAt))
+    ) {
+      await resumeSessionDeletion(operation.operationId);
+    }
   }
   for (const operation of clearOperations) {
-    if (operation.status === "active") await resumeClearMarketData(operation.operationId);
+    if (
+      operation.status === "active" &&
+      (supportsCrossTabStorageLocks() || isStorageOperationStale(operation.updatedAt))
+    ) {
+      await resumeClearMarketData(operation.operationId);
+    }
   }
   const { rollbackPendingRestoreBatches } = await import("./backup-restore");
   await rollbackPendingRestoreBatches();
