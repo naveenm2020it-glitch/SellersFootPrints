@@ -46,9 +46,10 @@ async function assertStorageWritable<
   sessionIds: string[] = [],
   ignoreOperationId?: string,
 ) {
-  const [activeClearOperations, activeRestores] = await Promise.all([
+  const [activeClearOperations, activeRestores, activeBackupExports] = await Promise.all([
     journalStore.index("by-operation-type").getAll("clear-market-data"),
     journalStore.index("by-operation-type").getAll("restore"),
+    journalStore.index("by-operation-type").getAll("backup-export"),
   ]);
   if (activeClearOperations.some((item) => item.status === "active")) {
     throw new StorageOperationBlockedError(
@@ -58,6 +59,11 @@ async function assertStorageWritable<
   if (activeRestores.some((item) => item.status === "active")) {
     throw new StorageOperationBlockedError(
       "A backup restore is in progress. Try again after it finishes.",
+    );
+  }
+  if (activeBackupExports.some((item) => item.status === "active")) {
+    throw new StorageOperationBlockedError(
+      "A local backup is being created. Try again after it finishes.",
     );
   }
 
@@ -397,16 +403,17 @@ export async function deleteSessionData(
   const db = await openStorageDatabase();
   const tx = db.transaction("operationJournal", "readwrite");
   const journal = tx.objectStore("operationJournal");
-  const [clearOperations, restoreOperations, normalizationOperations] = await Promise.all(
-    [
+  const [clearOperations, restoreOperations, normalizationOperations, backupExports] =
+    await Promise.all([
       journal.index("by-operation-type").getAll("clear-market-data"),
       journal.index("by-operation-type").getAll("restore"),
       journal.index("by-target-session").getAll(sessionId),
-    ],
-  );
+      journal.index("by-operation-type").getAll("backup-export"),
+    ]);
   if (
     clearOperations.some((item) => item.status === "active") ||
     restoreOperations.some((item) => item.status === "active") ||
+    backupExports.some((item) => item.status === "active") ||
     normalizationOperations.some(
       (item) => item.operationType === "normalization-write" && item.status === "active",
     )
@@ -525,13 +532,21 @@ export async function clearMarketData(): Promise<
   const db = await openStorageDatabase();
   const tx = db.transaction("operationJournal", "readwrite");
   const journal = tx.objectStore("operationJournal");
-  const [active, sessionDeletes, restoreOperations, normalizationOperations] =
+  const [active, sessionDeletes, restoreOperations, normalizationOperations, backupExports] =
     await Promise.all([
       journal.index("by-operation-type").getAll("clear-market-data"),
       journal.index("by-operation-type").getAll("session-delete"),
       journal.index("by-operation-type").getAll("restore"),
       journal.index("by-operation-type").getAll("normalization-write"),
+      journal.index("by-operation-type").getAll("backup-export"),
     ]);
+  if (backupExports.some((item) => item.status === "active")) {
+    tx.abort();
+    await tx.done.catch(() => undefined);
+    throw new StorageOperationBlockedError(
+      "A local backup is being created. Finish it before clearing market data.",
+    );
+  }
   if (normalizationOperations.some((item) => item.status === "active")) {
     tx.abort();
     await tx.done.catch(() => undefined);
@@ -640,6 +655,19 @@ export async function resumePendingSessionDeletions(): Promise<void> {
   const { rollbackPendingRestoreBatches } = await import("./backup-restore");
   await rollbackPendingRestoreBatches();
   await rollbackPendingNormalizationWrites();
+  const backupExports = await db.getAllFromIndex(
+    "operationJournal",
+    "by-operation-type",
+    "backup-export",
+  );
+  for (const operation of backupExports) {
+    if (
+      operation.status === "active" &&
+      (supportsCrossTabStorageLocks() || isStorageOperationStale(operation.updatedAt))
+    ) {
+      await db.delete("operationJournal", operation.operationId);
+    }
+  }
 }
 
 export async function deleteAnalysisRun(runId: string): Promise<void> {
