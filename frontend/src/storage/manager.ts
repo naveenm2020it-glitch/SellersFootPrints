@@ -90,3 +90,31 @@ export class StorageOperationBlockedError extends Error {
     this.name = "StorageOperationBlockedError";
   }
 }
+
+export const STORAGE_OPERATION_STALE_AFTER_MS = 5 * 60 * 1000;
+
+export function supportsCrossTabStorageLocks(): boolean {
+  return (
+    typeof navigator !== "undefined" &&
+    typeof navigator.locks?.request === "function"
+  );
+}
+
+export function isStorageOperationStale(updatedAt: string): boolean {
+  const timestamp = Date.parse(updatedAt);
+  return (
+    Number.isFinite(timestamp) &&
+    Date.now() - timestamp >= STORAGE_OPERATION_STALE_AFTER_MS
+  );
+}
+
+export async function withLocalStorageOperationLock<T>(
+  operation: () => Promise<T>,
+): Promise<T> {
+  if (!supportsCrossTabStorageLocks()) return operation();
+  return navigator.locks.request(
+    "seller-footprints-local-storage-operation",
+    { mode: "exclusive" },
+    operation,
+  );
+}
