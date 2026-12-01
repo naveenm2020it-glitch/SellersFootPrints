@@ -34,6 +34,12 @@ function hexToBytes(value: string): Uint8Array {
   return bytes;
 }
 
+function toArrayBuffer(bytes: Uint8Array): ArrayBuffer {
+  const buffer = new ArrayBuffer(bytes.byteLength);
+  new Uint8Array(buffer).set(bytes);
+  return buffer;
+}
+
 function requireWebCrypto(): Crypto {
   if (
     typeof globalThis.crypto === "undefined" ||
@@ -73,7 +79,7 @@ async function deriveKey(
   const cryptoApi = requireWebCrypto();
   const material = await cryptoApi.subtle.importKey(
     "raw",
-    new TextEncoder().encode(passphrase),
+    toArrayBuffer(new TextEncoder().encode(passphrase)),
     "PBKDF2",
     false,
     ["deriveKey"],
