@@ -1,7 +1,11 @@
 import "fake-indexeddb/auto";
 import { deleteDB } from "idb";
 import { afterEach, describe, expect, it } from "vitest";
-import { exportEncryptedBackup, verifyBackupArchiveHeader } from "./backup-archive";
+import {
+  exportEncryptedBackup,
+  MAX_BACKUP_FILE_BYTES,
+  verifyBackupArchiveHeader,
+} from "./backup-archive";
 import { closeStorageDatabase, openStorageDatabase } from "./db";
 import { STORAGE_DATABASE_NAME } from "./schema";
 import { saveSourceReport, getSourceReport } from "./repository";
@@ -13,6 +17,16 @@ afterEach(async () => {
 });
 
 describe("encrypted local backup export", () => {
+  it("rejects oversized restore files before parsing their archive header", async () => {
+    const oversized = Object.defineProperty(new Blob(), "size", {
+      value: MAX_BACKUP_FILE_BYTES + 1,
+    }) as Blob;
+
+    await expect(
+      restoreEncryptedBackup(oversized, "correct horse battery staple"),
+    ).rejects.toThrow("mobile-safe 128 MB restore limit");
+  });
+
   it("adds required provenance and input stores for selected analysis data", async () => {
     const db = await openStorageDatabase();
     const result = await exportEncryptedBackup({
