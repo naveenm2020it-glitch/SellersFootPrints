@@ -60,3 +60,18 @@ describe("PWA manifest", () => {
     expect(html).toContain("prefers-color-scheme: dark");
   });
 });
+
+describe("Workspace navigation", () => {
+  it("renders all eight approved navigation destinations", () => {
+    const markup = renderToStaticMarkup(createElement(App));
+
+    expect(markup).toContain('aria-label="Primary navigation"');
+    expect(markup).toContain('href="/analysis-setup"');
+    expect(markup).toContain('href="/nse-data"');
+    expect(markup).toContain('href="/footprints"');
+    expect(markup).toContain('href="/sr-levels"');
+    expect(markup).toContain('href="/backtesting"');
+    expect(markup).toContain('href="/model-manager"');
+    expect(markup).toContain('href="/settings"');
+  });
+});
