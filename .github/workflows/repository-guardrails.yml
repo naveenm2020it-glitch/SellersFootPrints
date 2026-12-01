@@ -56,8 +56,6 @@ jobs:
         run: npm ci
       - name: Type check
         run: npm run typecheck
-      - name: Print Prettier output for navigation files
-        run: npx prettier src/App.tsx src/styles.css
       - name: Check formatting
         run: npm run format:check
       - name: Lint
