@@ -191,10 +191,7 @@ async function createEncryptedBackupBlob(
                 "This backup exceeds the mobile-safe 128 MB export limit. Export smaller data groups.",
               );
             }
-            outputParts.push(
-              makeLengthFrame(encrypted.byteLength),
-              encrypted,
-            );
+            outputParts.push(makeLengthFrame(encrypted.byteLength), encrypted);
             outputBytes += framedBytes;
             completedBytes += plaintext.byteLength;
             options.onProgress?.(completedBytes, 0);
