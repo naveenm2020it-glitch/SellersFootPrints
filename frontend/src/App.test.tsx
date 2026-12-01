@@ -12,6 +12,9 @@ describe("App layout", () => {
     expect(markup).toContain("Seller Footprints");
     expect(markup).toContain("No analysis yet");
     expect(markup).toContain("No market data has been imported.");
+    expect(markup).toContain("ANDROID · CHROME");
+    expect(markup).toContain("Install and create shortcut");
+    expect(markup).toContain("Install app");
   });
 });
 
