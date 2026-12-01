@@ -27,6 +27,31 @@ describe("encrypted local backup export", () => {
     ).rejects.toThrow("mobile-safe 128 MB restore limit");
   });
 
+  it("rejects a truncated encrypted archive without changing existing data", async () => {
+    const db = await openStorageDatabase();
+    await db.put("modelConfigurations", {
+      configId: "preserved-before-truncated-restore",
+      version: 1,
+      name: "Existing configuration",
+      configuration: { preserved: true },
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    });
+    const backup = await exportEncryptedBackup({
+      selectedStores: ["modelConfigurations"],
+      passphrase: "correct horse battery staple",
+    });
+    const truncated = backup.blob.slice(0, backup.blob.size - 5);
+
+    await expect(
+      restoreEncryptedBackup(truncated, "correct horse battery staple"),
+    ).rejects.toThrow();
+    expect(
+      await db.get("modelConfigurations", "preserved-before-truncated-restore"),
+    ).toBeDefined();
+    expect(await db.count("operationJournal")).toBe(0);
+  });
+
   it("adds required provenance and input stores for selected analysis data", async () => {
     const db = await openStorageDatabase();
     const result = await exportEncryptedBackup({
