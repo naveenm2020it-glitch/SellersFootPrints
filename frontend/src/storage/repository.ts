@@ -348,17 +348,101 @@ export async function resumeSessionDeletion(operationId: string): Promise<void> 
   await finalTx.done;
 }
 
+const CLEAR_MARKET_DATA_STORES = [
+  "sourceFiles",
+  "sourceManifests",
+  "normalizedIndexRows",
+  "normalizedOptionRows",
+  "analysisRuns",
+  "backtestRuns",
+  "reportSummaries",
+  "deletionReceipts",
+] as const;
+
+export async function clearMarketData(): Promise<
+  import("./schema").DeletionReceiptRecord
+> {
+  const db = await openStorageDatabase();
+  const tx = db.transaction("operationJournal", "readwrite");
+  const journal = tx.objectStore("operationJournal");
+  const active = await journal.index("by-operation-type").getAll("clear-market-data");
+  let operation = active.find((item) => item.status === "active");
+
+  if (!operation) {
+    const now = new Date().toISOString();
+    operation = {
+      operationId: createOperationId(),
+      operationType: "clear-market-data",
+      status: "active",
+      storeCursor: 0,
+      counts: {},
+      startedAt: now,
+      updatedAt: now,
+    };
+    await journal.add(operation);
+  }
+  await tx.done;
+
+  await resumeClearMarketData(operation.operationId);
+  return {
+    receiptId: createOperationId(),
+    operationType: "clear-market-data",
+    targetId: "ALL_MARKET_DATA",
+    deletedAt: new Date().toISOString(),
+    counts: operation.counts,
+  };
+}
+
+export async function resumeClearMarketData(operationId: string): Promise<void> {
+  const db = await openStorageDatabase();
+
+  while (true) {
+    const tx = db.transaction(
+      ["operationJournal", ...CLEAR_MARKET_DATA_STORES],
+      "readwrite",
+    );
+    const journal = tx.objectStore("operationJournal");
+    const current = await journal.get(operationId);
+
+    if (!current || current.operationType !== "clear-market-data" || current.status !== "active") {
+      await tx.done;
+      return;
+    }
+
+    if (current.storeCursor >= CLEAR_MARKET_DATA_STORES.length) {
+      await journal.delete(operationId);
+      await tx.done;
+      return;
+    }
+
+    const storeName = CLEAR_MARKET_DATA_STORES[current.storeCursor];
+    const store = tx.objectStore(storeName);
+    const keys = await store.getAllKeys(undefined, STORAGE_WRITE_BATCH_SIZE);
+
+    for (const key of keys) await store.delete(key);
+    if (keys.length > 0) {
+      current.counts[storeName] = (current.counts[storeName] ?? 0) + keys.length;
+    } else {
+      current.storeCursor += 1;
+    }
+
+    current.updatedAt = new Date().toISOString();
+    await journal.put(current);
+    await tx.done;
+  }
+}
+
 export async function resumePendingSessionDeletions(): Promise<void> {
   const db = await openStorageDatabase();
-  const operations = await db.getAllFromIndex(
-    "operationJournal",
-    "by-operation-type",
-    "session-delete",
-  );
-  for (const operation of operations) {
-    if (operation.status === "active") {
-      await resumeSessionDeletion(operation.operationId);
-    }
+  const [sessionOperations, clearOperations] = await Promise.all([
+    db.getAllFromIndex("operationJournal", "by-operation-type", "session-delete"),
+    db.getAllFromIndex("operationJournal", "by-operation-type", "clear-market-data"),
+  ]);
+  for (const operation of sessionOperations) {
+    if (operation.status === "active") await resumeSessionDeletion(operation.operationId);
+  }
+  for (const operation of clearOperations) {
+    if (operation.status === "active") await resumeClearMarketData(operation.operationId);
   }
 }
 
