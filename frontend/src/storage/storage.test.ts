@@ -9,6 +9,7 @@ import {
   deleteOriginalSourceBlob,
   deleteSessionData,
   getSourceReport,
+  getStorageInventory,
   saveNormalizedRows,
   saveSourceReport,
 } from "./repository";
@@ -121,6 +122,29 @@ describe("phone-local IndexedDB foundation", () => {
     expect(written).toBe(251);
     expect(saved).toHaveLength(251);
     expect(saved.every((row) => row.sessionId === "session-3")).toBe(true);
+  });
+
+  it("collects session IDs from normalized rows for the storage inventory", async () => {
+    await saveSourceReport({
+      sourceId: "inventory-source",
+      sessionId: "inventory-session",
+      fileName: "synthetic.csv",
+      blob: new Blob(["synthetic"]),
+    });
+    await saveNormalizedRows("normalizedIndexRows", [
+      {
+        rowId: "inventory-row",
+        sessionId: "inventory-session",
+        sourceId: "inventory-source",
+        recordVersion: 1,
+        payload: { synthetic: true },
+      },
+    ]);
+
+    const inventory = await getStorageInventory();
+
+    expect(inventory.sessionIds).toContain("inventory-session");
+    expect(inventory.sourceManifests).toHaveLength(1);
   });
 
   it("rolls back every staged normalized batch when a later batch conflicts", async () => {
