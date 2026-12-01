@@ -264,8 +264,14 @@ Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until e
 
 **P02-03 PWA install verification — 1 December 2026:** The web app manifest and Android icon assets are committed on `phase/2-mobile-pwa-foundation`. The 192×192, 512×512 and 512×512 maskable PNG files were inspected for PNG signature and declared dimensions. The temporary Render Static Site preview was redeployed from commit `7f0c2386558cacc777fe14ca52d6b995af68d268` and reached LIVE status at https://sellers-footprints-phase2-preview.onrender.com (deploy `dep-dc76ojtg1s2s73amc8pg`). The owner confirmed that Android Chrome successfully offers the app installation path and installation is working. This satisfies P02-03. Device model, Android version and Chrome version are not yet recorded and remain outstanding under P02-16. This does not close Phase 2 or authorize merging PR #29.
 
-- [ ] `P02-04` Add a service worker that caches application assets only.
-- [ ] `P02-05` Ensure the service worker never caches imported NSE reports, normalized market data or analysis results.
+- [x] `P02-04` Add a service worker that caches application assets only.
+- [x] `P02-05` Ensure the service worker never caches imported NSE reports, normalized market data or analysis results.
+
+
+**P02-04 service worker implementation — 1 December 2026:** Added `frontend/public/sw.js` and registered it from `frontend/src/main.tsx`. Installation precaches the root application document, web manifest, approved app icons and only the same-origin built JavaScript/CSS asset paths discovered in the built HTML. Runtime caching is restricted to the manifest, listed app icons and same-origin `/assets/*.js` or `/assets/*.css` resources. Navigation to the app root is network-first with the precached app document as offline fallback. Activation removes older caches belonging to this app-shell cache namespace. The worker does not cache arbitrary requests.
+
+**P02-05 cache-boundary verification — 1 December 2026:** Added executable service-worker tests in `frontend/src/service-worker.test.ts`. Tests verify that precaching excludes API scripts and data files, report-download requests and analysis-result API requests are not intercepted or cached, and JSON market-data paths under `/assets/` are not treated as application assets. The test suite also verifies that a same-origin built JavaScript asset is cached. GitHub Actions **Frontend Checks**, [PR run #294](https://github.com/naveenm2020it-glitch/SellersFootPrints/actions/runs/46593867296), completed successfully against commit `a6c0308f9e95b4f954091d6af0f8fb9a21ca3bfd`: repository data-boundary check, `npm ci`, TypeScript typecheck, Prettier, ESLint, Vitest tests and production build all passed. This closes P02-04 and P02-05. It does not by itself satisfy later offline device-reopen or full local-data privacy acceptance items.
+
 - [ ] `P02-06` Configure HTTPS hosting on a Render Static Site using the approved free tier.
 - [ ] `P02-07` Configure SPA route fallback for direct navigation and refresh.
 - [ ] `P02-08` Implement the approved navigation: Home, Analysis Setup, NSE Data, Footprints, S/R Levels, Backtesting, Model Manager and Settings.
