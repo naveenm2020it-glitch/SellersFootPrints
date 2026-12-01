@@ -427,10 +427,47 @@ describe("phone-local IndexedDB foundation", () => {
     expect(await db.count("sourceFiles")).toBe(0);
     expect(await db.count("sourceManifests")).toBe(0);
     expect(await db.count("normalizedIndexRows")).toBe(0);
-    expect(await db.count("deletionReceipts")).toBe(0);
+    expect(await db.count("deletionReceipts")).toBe(1);
+    expect(
+      (await db.getAll("deletionReceipts")).some(
+        (item) => item.receiptId === receipt.receiptId,
+      ),
+    ).toBe(true);
     expect(await db.count("modelConfigurations")).toBe(1);
     expect(await db.get("appMeta", "schemaVersion")).toBeTruthy();
     expect(await db.count("operationJournal")).toBe(0);
+  });
+
+  it("records a receipt when an interrupted market-data clear is recovered", async () => {
+    const db = await openStorageDatabase();
+    const now = new Date().toISOString();
+    await db.put("sourceFiles", {
+      sourceId: "recovered-clear-source",
+      sessionId: "recovered-clear-session",
+      blob: new Blob(["synthetic"]),
+      byteSize: 9,
+      contentType: "text/csv",
+      storedAt: now,
+    });
+    await db.put("operationJournal", {
+      operationId: "interrupted-market-clear",
+      operationType: "clear-market-data",
+      status: "active",
+      storeCursor: 0,
+      counts: {},
+      startedAt: now,
+      updatedAt: now,
+    });
+
+    await resumePendingSessionDeletions({ force: true });
+
+    expect(await db.count("sourceFiles")).toBe(0);
+    expect(await db.count("operationJournal")).toBe(0);
+    const receipts = await db.getAll("deletionReceipts");
+    expect(receipts).toHaveLength(1);
+    expect(receipts[0].operationType).toBe("clear-market-data");
+    expect(receipts[0].targetId).toBe("ALL_MARKET_DATA");
+    expect(receipts[0].counts.sourceFiles).toBe(1);
   });
 
   it("deletes one analysis run and its summaries without deleting source data", async () => {
