@@ -93,7 +93,7 @@ describe("Workspace feedback states", () => {
       );
 
       expect(markup).toContain(`role="${state.role}"`);
-      expect(markup).toContain(state.title);
+      expect(markup.replaceAll("&#x27;", "'")).toContain(state.title);
       expect(markup).toContain("feedback-state");
     });
   }
