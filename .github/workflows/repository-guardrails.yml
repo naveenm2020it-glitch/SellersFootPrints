@@ -39,8 +39,8 @@ jobs:
           node-version: 22
       - name: Install exact locked dependencies
         run: npm ci
-      - name: Audit production dependencies
-        run: npm audit --omit=dev --audit-level=moderate
+      - name: Audit all dependencies
+        run: npm audit --audit-level=moderate
       - name: Summarize dependency advisories
         continue-on-error: true
         run: |
