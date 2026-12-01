@@ -61,11 +61,6 @@ export interface BackupExportOptions {
   onProgress?: (completedBytes: number, totalBytes: number) => void;
 }
 
-function copyBytes(bytes: Uint8Array): Uint8Array {
-  const copy = new Uint8Array(bytes.byteLength);
-  copy.set(bytes);
-  return copy;
-}
 
 function toArrayBuffer(bytes: Uint8Array): ArrayBuffer {
   const buffer = new ArrayBuffer(bytes.byteLength);
