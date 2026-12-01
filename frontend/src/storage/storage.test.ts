@@ -160,14 +160,16 @@ describe("phone-local IndexedDB foundation", () => {
   it("does not leave a partial source report when storage quota is exceeded", async () => {
     const db = await openStorageDatabase();
     const originalAdd = IDBObjectStore.prototype.add;
-    const addSpy = vi
-      .spyOn(IDBObjectStore.prototype, "add")
-      .mockImplementation(function (this: IDBObjectStore, value: unknown, key?: IDBValidKey) {
-        if (this.name === "sourceManifests") {
-          throw new DOMException("Synthetic quota failure", "QuotaExceededError");
-        }
-        return originalAdd.call(this, value, key);
-      });
+    const addSpy = vi.spyOn(IDBObjectStore.prototype, "add").mockImplementation(function (
+      this: IDBObjectStore,
+      value: unknown,
+      key?: IDBValidKey,
+    ) {
+      if (this.name === "sourceManifests") {
+        throw new DOMException("Synthetic quota failure", "QuotaExceededError");
+      }
+      return originalAdd.call(this, value, key);
+    });
 
     try {
       await expect(
