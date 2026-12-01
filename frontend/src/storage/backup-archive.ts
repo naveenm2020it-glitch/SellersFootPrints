@@ -252,9 +252,7 @@ export async function exportEncryptedBackup(
     }
     const sha256 = await sha256Blob(source.blob, { signal: options.signal });
     if (sha256 !== sourceManifest.sha256) {
-      throw new Error(
-        "A source file's SHA-256 does not match its provenance manifest.",
-      );
+      throw new Error("A source file's SHA-256 does not match its provenance manifest.");
     }
     fileEntries.push({
       sourceId: source.sourceId,
