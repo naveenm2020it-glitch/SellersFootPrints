@@ -3,7 +3,14 @@ import { deleteDB } from "idb";
 import { afterEach, describe, expect, it } from "vitest";
 import { closeStorageDatabase, openStorageDatabase } from "./db";
 import { sha256Blob } from "./hash";
-import { deleteOriginalSourceBlob, getSourceReport, saveNormalizedRows, saveSourceReport } from "./repository";
+import {
+  deleteAnalysisRun,
+  deleteOriginalSourceBlob,
+  deleteSessionData,
+  getSourceReport,
+  saveNormalizedRows,
+  saveSourceReport,
+} from "./repository";
 import { STORAGE_DATABASE_NAME } from "./schema";
 
 afterEach(async () => {
@@ -31,8 +38,12 @@ describe("phone-local IndexedDB foundation", () => {
         "deletionReceipts",
       ]),
     );
-    expect([...db.transaction("sourceFiles").store.indexNames]).toContain("by-session-id");
-    expect([...db.transaction("analysisRuns").store.indexNames]).toContain("by-session-id");
+    expect([...db.transaction("sourceFiles").store.indexNames]).toContain(
+      "by-session-id",
+    );
+    expect([...db.transaction("analysisRuns").store.indexNames]).toContain(
+      "by-session-id",
+    );
   });
 
   it("computes standard SHA-256 from bounded Blob slices", async () => {
@@ -99,5 +110,126 @@ describe("phone-local IndexedDB foundation", () => {
     expect(written).toBe(251);
     expect(saved).toHaveLength(251);
     expect(saved.every((row) => row.sessionId === "session-3")).toBe(true);
+  });
+
+  it("deletes a session and all dependent records but preserves model configurations", async () => {
+    const db = await openStorageDatabase();
+    const now = new Date().toISOString();
+    await db.put("sourceFiles", {
+      sourceId: "source-4",
+      sessionId: "session-4",
+      blob: new Blob(["synthetic"]),
+      byteSize: 9,
+      contentType: "text/csv",
+      storedAt: now,
+    });
+    await db.put("sourceManifests", {
+      sourceId: "source-4",
+      sessionId: "session-4",
+      originalFileName: "synthetic.csv",
+      contentType: "text/csv",
+      byteSize: 9,
+      sha256: "synthetic-hash",
+      blobState: "present",
+      importedAt: now,
+      updatedAt: now,
+      schemaVersion: 1,
+    });
+    await db.put("normalizedIndexRows", {
+      rowId: "index-4",
+      sessionId: "session-4",
+      sourceId: "source-4",
+      recordVersion: 1,
+      payload: { synthetic: true },
+    });
+    await db.put("normalizedOptionRows", {
+      rowId: "option-4",
+      sessionId: "session-4",
+      sourceId: "source-4",
+      recordVersion: 1,
+      payload: { synthetic: true },
+    });
+    await db.put("analysisRuns", {
+      runId: "analysis-4",
+      sessionIds: ["session-4"],
+      sourceIds: ["source-4"],
+      status: "complete",
+      createdAt: now,
+      result: {},
+    });
+    await db.put("backtestRuns", {
+      runId: "backtest-4",
+      sessionIds: ["session-4"],
+      sourceIds: ["source-4"],
+      status: "complete",
+      createdAt: now,
+      result: {},
+    });
+    await db.put("reportSummaries", {
+      reportId: "report-4",
+      parentType: "analysis",
+      parentId: "analysis-4",
+      sessionIds: ["session-4"],
+      createdAt: now,
+      summary: {},
+    });
+    await db.put("modelConfigurations", {
+      configId: "model-1",
+      version: 1,
+      name: "Synthetic model",
+      configuration: {},
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    const receipt = await deleteSessionData("session-4");
+
+    expect(receipt.targetId).toBe("session-4");
+    expect(receipt.counts.sourceFiles).toBe(1);
+    expect(await db.count("sourceFiles")).toBe(0);
+    expect(await db.count("sourceManifests")).toBe(0);
+    expect(await db.count("normalizedIndexRows")).toBe(0);
+    expect(await db.count("normalizedOptionRows")).toBe(0);
+    expect(await db.count("analysisRuns")).toBe(0);
+    expect(await db.count("backtestRuns")).toBe(0);
+    expect(await db.count("reportSummaries")).toBe(0);
+    expect(await db.count("modelConfigurations")).toBe(1);
+    expect(await db.count("operationJournal")).toBe(0);
+    expect(await db.count("deletionReceipts")).toBe(1);
+  });
+
+  it("deletes one analysis run and its summaries without deleting source data", async () => {
+    const db = await openStorageDatabase();
+    const now = new Date().toISOString();
+    await db.put("analysisRuns", {
+      runId: "analysis-5",
+      sessionIds: ["session-5"],
+      sourceIds: ["source-5"],
+      status: "complete",
+      createdAt: now,
+      result: {},
+    });
+    await db.put("reportSummaries", {
+      reportId: "report-5",
+      parentType: "analysis",
+      parentId: "analysis-5",
+      sessionIds: ["session-5"],
+      createdAt: now,
+      summary: {},
+    });
+    await db.put("sourceFiles", {
+      sourceId: "source-5",
+      sessionId: "session-5",
+      blob: new Blob(["synthetic"]),
+      byteSize: 9,
+      contentType: "text/csv",
+      storedAt: now,
+    });
+
+    await deleteAnalysisRun("analysis-5");
+
+    expect(await db.count("analysisRuns")).toBe(0);
+    expect(await db.count("reportSummaries")).toBe(0);
+    expect(await db.count("sourceFiles")).toBe(1);
   });
 });
