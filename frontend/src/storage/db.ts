@@ -26,6 +26,7 @@ function createSchema(db: IDBPDatabase<StorageDatabase>) {
   normalizedIndexRows.createIndex("by-session-id", "sessionId");
   normalizedIndexRows.createIndex("by-source-id", "sourceId");
   normalizedIndexRows.createIndex("by-restore-batch", "restoreBatchId");
+  normalizedIndexRows.createIndex("by-write-batch", "writeBatchId");
 
   const normalizedOptionRows = db.createObjectStore("normalizedOptionRows", {
     keyPath: "rowId",
@@ -33,6 +34,7 @@ function createSchema(db: IDBPDatabase<StorageDatabase>) {
   normalizedOptionRows.createIndex("by-session-id", "sessionId");
   normalizedOptionRows.createIndex("by-source-id", "sourceId");
   normalizedOptionRows.createIndex("by-restore-batch", "restoreBatchId");
+  normalizedOptionRows.createIndex("by-write-batch", "writeBatchId");
 
   const analysisRuns = db.createObjectStore("analysisRuns", { keyPath: "runId" });
   analysisRuns.createIndex("by-session-id", "sessionIds", { multiEntry: true });
