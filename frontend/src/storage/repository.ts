@@ -716,7 +716,9 @@ export async function resumePendingSessionDeletions(
   for (const operation of backupExports) {
     if (
       operation.status === "active" &&
-      (supportsCrossTabStorageLocks() || options.force || isStorageOperationStale(operation.updatedAt))
+      (supportsCrossTabStorageLocks() ||
+        options.force ||
+        isStorageOperationStale(operation.updatedAt))
     ) {
       await db.delete("operationJournal", operation.operationId);
     }
