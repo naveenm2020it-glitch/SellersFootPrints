@@ -17,6 +17,7 @@ import {
 
 type JournalStore = IDBPObjectStore<
   StorageDatabase,
+  Array<"sourceFiles" | "sourceManifests" | "operationJournal">,
   "operationJournal",
   "readwrite"
 >;
