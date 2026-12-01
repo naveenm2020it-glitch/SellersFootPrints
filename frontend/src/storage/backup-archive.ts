@@ -61,6 +61,19 @@ export interface BackupExportOptions {
   onProgress?: (completedBytes: number, totalBytes: number) => void;
 }
 
+function cleanBackupRecord(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(cleanBackupRecord);
+  if (value && typeof value === "object") {
+    const object = value as Record<string, unknown>;
+    return Object.fromEntries(
+      Object.entries(object)
+        .filter(([key]) => key !== "restoreBatchId")
+        .map(([key, item]) => [key, cleanBackupRecord(item)]),
+    );
+  }
+  return value;
+}
+
 function toArrayBuffer(bytes: Uint8Array): ArrayBuffer {
   const buffer = new ArrayBuffer(bytes.byteLength);
   new Uint8Array(buffer).set(bytes);
@@ -157,10 +170,11 @@ async function createZipBlob(
           tx.abort();
           throw new DOMException("Backup export was cancelled.", "AbortError");
         }
+        const cleanedRecord = cleanBackupRecord(cursor.value) as Record<string, unknown>;
         const record =
           storeName === "sourceManifests" && !selectedStores.includes("sourceFiles")
-            ? { ...cursor.value, blobState: "deleted" }
-            : cursor.value;
+            ? { ...cleanedRecord, blobState: "deleted" }
+            : cleanedRecord;
         stream.push(encoder.encode(JSON.stringify(record) + "\n"));
         cursor = await cursor.continue();
       }
