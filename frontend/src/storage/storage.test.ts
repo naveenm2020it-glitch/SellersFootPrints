@@ -81,6 +81,14 @@ describe("phone-local IndexedDB foundation", () => {
       fileName: "synthetic-report.csv",
       blob: new Blob(["synthetic"]),
     });
+    const db = await openStorageDatabase();
+    await db.put("normalizedIndexRows", {
+      rowId: "source-2-row",
+      sessionId: "session-2",
+      sourceId: "source-2",
+      recordVersion: 1,
+      payload: { synthetic: true },
+    });
 
     await deleteOriginalSourceBlob("source-2");
     const stored = await getSourceReport("source-2");
@@ -88,6 +96,7 @@ describe("phone-local IndexedDB foundation", () => {
     expect(stored.file).toBeUndefined();
     expect(stored.manifest?.blobState).toBe("deleted");
     expect(stored.manifest?.sha256).toBeTruthy();
+    expect(await db.count("normalizedIndexRows")).toBe(1);
   });
 
   it("writes normalized rows in bounded batches and links the source manifest", async () => {
