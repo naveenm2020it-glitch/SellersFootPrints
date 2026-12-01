@@ -465,7 +465,9 @@ export async function rollbackPendingRestoreBatches(force = false): Promise<void
   for (const operation of operations) {
     if (
       operation.status === "active" &&
-      (supportsCrossTabStorageLocks() || force || isStorageOperationStale(operation.updatedAt))
+      (supportsCrossTabStorageLocks() ||
+        force ||
+        isStorageOperationStale(operation.updatedAt))
     ) {
       await rollbackRestoreBatch(operation.operationId);
     }
