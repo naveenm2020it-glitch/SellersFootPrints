@@ -4,6 +4,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { exportEncryptedBackup, verifyBackupArchiveHeader } from "./backup-archive";
 import { closeStorageDatabase, openStorageDatabase } from "./db";
 import { STORAGE_DATABASE_NAME } from "./schema";
+import { saveSourceReport, getSourceReport } from "./repository";
+import { restoreEncryptedBackup } from "./backup-restore";
 
 afterEach(async () => {
   closeStorageDatabase();
@@ -47,6 +49,79 @@ describe("encrypted local backup export", () => {
 
     expect(result.manifest.includedStores).toEqual(["modelConfigurations"]);
     expect(result.manifest.storeCounts.modelConfigurations).toBe(1);
+  });
+
+  it("restores a selected encrypted backup without overwriting existing data", async () => {
+    const db = await openStorageDatabase();
+    await saveSourceReport({
+      sourceId: "backup-source-1",
+      sessionId: "backup-session-1",
+      fileName: "synthetic.csv",
+      blob: new Blob(["synthetic backup report"], { type: "text/csv" }),
+      reportType: "SYNTHETIC_FIXTURE",
+      sessionDate: "2026-01-05",
+    });
+    await db.put("modelConfigurations", {
+      configId: "backup-model-1",
+      version: 1,
+      name: "Synthetic model",
+      configuration: { synthetic: true },
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    });
+
+    const backup = await exportEncryptedBackup({
+      selectedStores: ["sourceFiles", "modelConfigurations"],
+      passphrase: "correct horse battery staple",
+    });
+    closeStorageDatabase();
+    await deleteDB(STORAGE_DATABASE_NAME);
+
+    const restoredDb = await openStorageDatabase();
+    const result = await restoreEncryptedBackup(
+      backup.blob,
+      "correct horse battery staple",
+    );
+    const restoredSource = await getSourceReport("backup-source-1");
+
+    expect(result.restoredCounts.sourceFiles).toBe(1);
+    expect(result.restoredCounts.sourceManifests).toBe(1);
+    expect(await restoredDb.count("sourceFiles")).toBe(1);
+    expect(await restoredDb.count("modelConfigurations")).toBe(1);
+    expect(restoredSource.file?.blob.size).toBe(23);
+    expect(restoredSource.manifest?.blobState).toBe("present");
+    expect(await restoredDb.count("operationJournal")).toBe(0);
+  });
+
+  it("skips exact duplicates when the same backup is restored more than once", async () => {
+    const db = await openStorageDatabase();
+    const now = new Date().toISOString();
+    await db.put("modelConfigurations", {
+      configId: "existing-model",
+      version: 1,
+      name: "Existing",
+      configuration: { stable: true },
+      createdAt: now,
+      updatedAt: now,
+    });
+    const backup = await exportEncryptedBackup({
+      selectedStores: ["modelConfigurations"],
+      passphrase: "correct horse battery staple",
+    });
+
+    const first = await restoreEncryptedBackup(
+      backup.blob,
+      "correct horse battery staple",
+    );
+    const second = await restoreEncryptedBackup(
+      backup.blob,
+      "correct horse battery staple",
+    );
+
+    expect(first.restoredCounts.modelConfigurations).toBe(0);
+    expect(first.skippedIdenticalRecords).toBe(1);
+    expect(second.skippedIdenticalRecords).toBe(1);
+    expect(await db.count("modelConfigurations")).toBe(1);
   });
 
   it("rejects an empty selection and a malformed backup signature", async () => {
