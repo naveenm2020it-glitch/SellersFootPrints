@@ -56,7 +56,9 @@ export function StorageSettings() {
       if (result === "granted") {
         setMessage("The browser granted persistent storage for this app.");
       } else if (result === "not-granted") {
-        setMessage("The browser did not grant persistent storage. The app will continue using browser-managed storage.");
+        setMessage(
+          "The browser did not grant persistent storage. The app will continue using browser-managed storage.",
+        );
       } else if (result === "unsupported") {
         setMessage("This browser does not support requesting persistent storage.");
       } else {
@@ -83,12 +85,23 @@ export function StorageSettings() {
           browser has granted persistent storage.
         </p>
       </section>
-      <section className="workspace-card storage-settings-card" aria-labelledby="storage-title">
+      <section
+        className="workspace-card storage-settings-card"
+        aria-labelledby="storage-title"
+      >
         <div className="card-topline">
           <span className="card-label">PHONE-LOCAL STORAGE</span>
-          <span className={persistence === "granted" ? "status-pill" : "status-pill is-pending"}>
+          <span
+            className={
+              persistence === "granted" ? "status-pill" : "status-pill is-pending"
+            }
+          >
             <span className="status-dot" aria-hidden="true" />
-            {loading ? "CHECKING" : diagnostics?.supported ? "BROWSER STORAGE" : "UNAVAILABLE"}
+            {loading
+              ? "CHECKING"
+              : diagnostics?.supported
+                ? "BROWSER STORAGE"
+                : "UNAVAILABLE"}
           </span>
         </div>
         <h2 id="storage-title">Storage status</h2>
@@ -107,7 +120,14 @@ export function StorageSettings() {
               </div>
             </div>
             {usagePercent !== null && (
-              <div className="storage-progress" role="meter" aria-label="Estimated storage usage" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(usagePercent)}>
+              <div
+                className="storage-progress"
+                role="meter"
+                aria-label="Estimated storage usage"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.round(usagePercent)}
+              >
                 <span style={{ width: usagePercent + "%" }} />
               </div>
             )}
@@ -123,11 +143,18 @@ export function StorageSettings() {
               </button>
             )}
             {diagnostics?.persistence === "unsupported" && (
-              <p className="card-footnote">This browser does not expose the persistent-storage permission. The app can still use IndexedDB.</p>
+              <p className="card-footnote">
+                This browser does not expose the persistent-storage permission. The app
+                can still use IndexedDB.
+              </p>
             )}
           </>
         )}
-        {message && <p className="storage-message" role="status">{message}</p>}
+        {message && (
+          <p className="storage-message" role="status">
+            {message}
+          </p>
+        )}
         <div className="card-divider" />
         <h3 className="storage-warning-title">Important storage limitation</h3>
         <p className="empty-state-copy">
@@ -136,8 +163,8 @@ export function StorageSettings() {
           the app, or manually clearing browser data.
         </p>
         <p className="card-footnote">
-          Usage and quota are browser estimates, not a guaranteed amount of free space.
-          No market data is sent to a server to calculate these figures.
+          Usage and quota are browser estimates, not a guaranteed amount of free space. No
+          market data is sent to a server to calculate these figures.
         </p>
       </section>
     </main>

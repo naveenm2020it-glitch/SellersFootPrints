@@ -52,9 +52,7 @@ async function assertStorageWritable<
   }
 
   for (const sessionId of new Set(sessionIds.filter(Boolean))) {
-    const operations = await journalStore
-      .index("by-target-session")
-      .getAll(sessionId);
+    const operations = await journalStore.index("by-target-session").getAll(sessionId);
     if (
       operations.some(
         (item: OperationJournalRecord) =>
@@ -234,7 +232,6 @@ export async function saveNormalizedRows(
   return written;
 }
 
-
 const SESSION_DELETE_STORES = [
   "sourceFiles",
   "sourceManifests",
@@ -246,8 +243,10 @@ const SESSION_DELETE_STORES = [
 ] as const;
 
 function createOperationId(): string {
-  return globalThis.crypto?.randomUUID?.() ??
-    Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+  return (
+    globalThis.crypto?.randomUUID?.() ??
+    Date.now().toString(36) + "-" + Math.random().toString(36).slice(2)
+  );
 }
 
 export async function deleteSessionData(
@@ -280,12 +279,11 @@ export async function deleteSessionData(
   await tx.done;
 
   await resumeSessionDeletion(operation.operationId);
-  const receipts = await db.getAllFromIndex(
-    "deletionReceipts",
-    "by-deleted-at",
-  );
+  const receipts = await db.getAllFromIndex("deletionReceipts", "by-deleted-at");
   const receipt = receipts
-    .filter((item) => item.targetId === sessionId && item.operationType === "session-delete")
+    .filter(
+      (item) => item.targetId === sessionId && item.operationType === "session-delete",
+    )
     .sort((left, right) => right.deletedAt.localeCompare(left.deletedAt))[0];
 
   if (!receipt) throw new Error("Session deletion did not produce a completion receipt.");
@@ -331,10 +329,7 @@ export async function resumeSessionDeletion(operationId: string): Promise<void> 
     await tx.done;
   }
 
-  const finalTx = db.transaction(
-    ["operationJournal", "deletionReceipts"],
-    "readwrite",
-  );
+  const finalTx = db.transaction(["operationJournal", "deletionReceipts"], "readwrite");
   const finalJournal = finalTx.objectStore("operationJournal");
   const completed = await finalJournal.get(operationId);
   if (!completed || completed.status !== "active") {

@@ -172,7 +172,8 @@ function App() {
           {supportsServiceWorker === false && <FeedbackState kind="unsupported" />}
           {storageRecoveryError && (
             <p className="storage-message" role="alert">
-              A previous local-data deletion could not finish. Keep this app open and retry; no completion receipt was recorded.
+              A previous local-data deletion could not finish. Keep this app open and
+              retry; no completion receipt was recorded.
             </p>
           )}
         </div>

@@ -12,7 +12,9 @@ function createSchema(db: IDBPDatabase<StorageDatabase>) {
   const sourceFiles = db.createObjectStore("sourceFiles", { keyPath: "sourceId" });
   sourceFiles.createIndex("by-session-id", "sessionId");
 
-  const sourceManifests = db.createObjectStore("sourceManifests", { keyPath: "sourceId" });
+  const sourceManifests = db.createObjectStore("sourceManifests", {
+    keyPath: "sourceId",
+  });
   sourceManifests.createIndex("by-session-id", "sessionId");
   sourceManifests.createIndex("by-blob-state", "blobState");
 

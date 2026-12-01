@@ -1,8 +1,4 @@
-export type PersistenceStatus =
-  | "granted"
-  | "not-granted"
-  | "unsupported"
-  | "error";
+export type PersistenceStatus = "granted" | "not-granted" | "unsupported" | "error";
 
 export interface StorageDiagnostics {
   supported: boolean;

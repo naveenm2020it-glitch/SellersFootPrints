@@ -617,7 +617,6 @@ a {
   }
 }
 
-
 .storage-settings-layout {
   grid-template-columns: minmax(0, 1fr);
   width: min(100%, 820px);
