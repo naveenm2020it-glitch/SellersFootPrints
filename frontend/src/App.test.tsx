@@ -130,7 +130,9 @@ describe("Local storage recovery notice", () => {
       }),
     );
 
-    expect(markup).toContain("A database upgrade is waiting for another open Seller Footprints tab.");
+    expect(markup).toContain(
+      "A database upgrade is waiting for another open Seller Footprints tab.",
+    );
     expect(markup).toContain("Retry database connection");
   });
 });
