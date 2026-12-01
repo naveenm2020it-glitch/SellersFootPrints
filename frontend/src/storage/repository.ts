@@ -730,37 +730,40 @@ export interface StorageInventory {
   deletionReceipts: import("./schema").DeletionReceiptRecord[];
 }
 
+async function collectNormalizedSessionIds(
+  storeName: "normalizedIndexRows" | "normalizedOptionRows",
+  isVisible: (item: NormalizedRecord) => boolean,
+  deletingSessions: Set<string>,
+): Promise<Set<string>> {
+  const db = await openStorageDatabase();
+  const tx = db.transaction(storeName, "readonly");
+  const sessions = new Set<string>();
+  let cursor = await tx.store.openCursor();
+  while (cursor) {
+    const row = cursor.value;
+    if (isVisible(row) && !deletingSessions.has(row.sessionId)) {
+      sessions.add(row.sessionId);
+    }
+    cursor = await cursor.continue();
+  }
+  await tx.done;
+  return sessions;
+}
+
 export async function getStorageInventory(): Promise<StorageInventory> {
   const db = await openStorageDatabase();
   const tx = db.transaction(
-    [
-      "sourceManifests",
-      "normalizedIndexRows",
-      "normalizedOptionRows",
-      "analysisRuns",
-      "backtestRuns",
-      "deletionReceipts",
-      "operationJournal",
-    ],
+    ["sourceManifests", "analysisRuns", "backtestRuns", "deletionReceipts", "operationJournal"],
     "readonly",
   );
-  const [
-    sourceManifests,
-    indexRows,
-    optionRows,
-    allAnalysisRuns,
-    allBacktestRuns,
-    deletionReceipts,
-    operations,
-  ] = await Promise.all([
-    tx.objectStore("sourceManifests").getAll(),
-    tx.objectStore("normalizedIndexRows").getAll(),
-    tx.objectStore("normalizedOptionRows").getAll(),
-    tx.objectStore("analysisRuns").getAll(),
-    tx.objectStore("backtestRuns").getAll(),
-    tx.objectStore("deletionReceipts").getAll(),
-    tx.objectStore("operationJournal").getAll(),
-  ]);
+  const [sourceManifests, allAnalysisRuns, allBacktestRuns, deletionReceipts, operations] =
+    await Promise.all([
+      tx.objectStore("sourceManifests").getAll(),
+      tx.objectStore("analysisRuns").getAll(),
+      tx.objectStore("backtestRuns").getAll(),
+      tx.objectStore("deletionReceipts").getAll(),
+      tx.objectStore("operationJournal").getAll(),
+    ]);
   await tx.done;
 
   if (
@@ -816,12 +819,12 @@ export async function getStorageInventory(): Promise<StorageInventory> {
 
   const sessions = new Set<string>();
   for (const item of visibleManifests) if (item.sessionId) sessions.add(item.sessionId);
-  for (const item of indexRows)
-    if (isVisible(item) && !deletingSessions.has(item.sessionId))
-      sessions.add(item.sessionId);
-  for (const item of optionRows)
-    if (isVisible(item) && !deletingSessions.has(item.sessionId))
-      sessions.add(item.sessionId);
+  const [indexSessions, optionSessions] = await Promise.all([
+    collectNormalizedSessionIds("normalizedIndexRows", isVisible, deletingSessions),
+    collectNormalizedSessionIds("normalizedOptionRows", isVisible, deletingSessions),
+  ]);
+  for (const id of indexSessions) sessions.add(id);
+  for (const id of optionSessions) sessions.add(id);
   for (const item of analysisRuns) for (const id of item.sessionIds) sessions.add(id);
   for (const item of backtestRuns) for (const id of item.sessionIds) sessions.add(id);
 
