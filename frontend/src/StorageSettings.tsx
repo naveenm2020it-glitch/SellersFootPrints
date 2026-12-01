@@ -510,8 +510,10 @@ export function StorageSettings() {
           storage. The app cannot delete that copy.
         </p>
         <p className="card-footnote">
-          Mobile-safe backups are limited to 128 MiB compressed, 64 MiB per entry and 256
-          MiB uncompressed in total. Split larger workspaces into smaller data groups.
+          Configured backup limits are 128 MiB compressed, 64 MiB per entry and 256 MiB
+          uncompressed in total. Split larger workspaces into smaller data groups. These
+          limits do not guarantee successful operation on every phone; device performance
+          testing is still required.
         </p>
       </section>
 
