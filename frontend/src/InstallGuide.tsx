@@ -42,8 +42,8 @@ export function InstallGuide() {
         </li>
       </ol>
       <p className="install-guide-note">
-        Menu wording can vary by Chrome version. After installation, open Seller Footprints
-        from your Home screen or app list.
+        Menu wording can vary by Chrome version. After installation, open Seller
+        Footprints from your Home screen or app list.
       </p>
     </section>
   );
