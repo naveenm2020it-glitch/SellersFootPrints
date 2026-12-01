@@ -8,7 +8,11 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: frontend-checks-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   repository-hygiene:
@@ -45,6 +49,17 @@ jobs:
       - name: Format Phase 3 implementation files
         if: startsWith(github.ref, 'refs/heads/phase/')
         run: npx prettier --write src/storage/*.ts src/StorageSettings.tsx src/App.tsx src/styles.css
+      - name: Commit Phase 3 formatting
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/phase/')
+        working-directory: .
+        run: |
+          if [ -n "$(git status --porcelain -- frontend/src)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add frontend/src
+            git commit -m "style(storage): apply repository Prettier formatting"
+            git push
+          fi
       - name: Check formatting
         run: npm run format:check
       - name: Lint
