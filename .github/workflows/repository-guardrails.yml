@@ -42,8 +42,11 @@ jobs:
           if [ ! -f package-lock.json ]; then
             npm install --package-lock-only --ignore-scripts
           fi
-      - name: Refresh lockfile for reviewed dependency updates
-        run: npm install --package-lock-only --ignore-scripts
+      - name: Regenerate lockfile for reviewed toolchain update
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[refresh-toolchain-lock]')
+        run: |
+          rm -f package-lock.json
+          npm install --package-lock-only --ignore-scripts
       - name: Install exact locked dependencies
         run: npm ci
       - name: Audit production dependencies
