@@ -686,7 +686,7 @@ export async function resumePendingSessionDeletions(options: { force?: boolean }
   for (const operation of sessionOperations) {
     if (
       operation.status === "active" &&
-      (supportsCrossTabStorageLocks() || isStorageOperationStale(operation.updatedAt))
+      (supportsCrossTabStorageLocks() || options.force || isStorageOperationStale(operation.updatedAt))
     ) {
       await resumeSessionDeletion(operation.operationId);
     }
@@ -694,7 +694,7 @@ export async function resumePendingSessionDeletions(options: { force?: boolean }
   for (const operation of clearOperations) {
     if (
       operation.status === "active" &&
-      (supportsCrossTabStorageLocks() || isStorageOperationStale(operation.updatedAt))
+      (supportsCrossTabStorageLocks() || options.force || isStorageOperationStale(operation.updatedAt))
     ) {
       await resumeClearMarketData(operation.operationId);
     }
@@ -710,7 +710,7 @@ export async function resumePendingSessionDeletions(options: { force?: boolean }
   for (const operation of backupExports) {
     if (
       operation.status === "active" &&
-      (supportsCrossTabStorageLocks() || isStorageOperationStale(operation.updatedAt))
+      (supportsCrossTabStorageLocks() || options.force || isStorageOperationStale(operation.updatedAt))
     ) {
       await db.delete("operationJournal", operation.operationId);
     }
