@@ -115,11 +115,7 @@ function validateBackupRecord(
   const requiredObject = (field: string) => {
     if (!isObjectRecord(record[field])) {
       throw new Error(
-        "The backup contains an invalid " +
-          storeName +
-          " record field: " +
-          field +
-          ".",
+        "The backup contains an invalid " + storeName + " record field: " + field + ".",
       );
     }
   };
