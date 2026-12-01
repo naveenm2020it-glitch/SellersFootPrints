@@ -393,7 +393,13 @@ function createOperationId(): string {
   );
 }
 
-export async function deleteSessionData(
+export function deleteSessionData(
+  sessionId: string,
+): Promise<import("./schema").DeletionReceiptRecord> {
+  return withLocalStorageOperationLock(() => deleteSessionDataWithLock(sessionId));
+}
+
+async function deleteSessionDataWithLock(
   sessionId: string,
 ): Promise<import("./schema").DeletionReceiptRecord> {
   if (!sessionId.trim()) throw new TypeError("A session ID is required.");
@@ -524,7 +530,11 @@ const CLEAR_MARKET_DATA_STORES = [
   "deletionReceipts",
 ] as const;
 
-export async function clearMarketData(): Promise<
+export function clearMarketData(): Promise<import("./schema").DeletionReceiptRecord> {
+  return withLocalStorageOperationLock(clearMarketDataWithLock);
+}
+
+async function clearMarketDataWithLock(): Promise<
   import("./schema").DeletionReceiptRecord
 > {
   const db = await openStorageDatabase();
