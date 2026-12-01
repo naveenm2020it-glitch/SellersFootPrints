@@ -689,110 +689,113 @@ describe("encrypted local backup export", () => {
   it(
     "rejects records that do not match the declared store schema",
     async () => {
-    const db = await openStorageDatabase();
-    const archiveId = "invalid-record-schema-archive";
-    const invalidRecord = JSON.stringify({
-      configId: "invalid-model",
-      version: 1,
-      name: "",
-      configuration: [],
-      createdAt: "2026-12-01T00:00:00.000Z",
-      updatedAt: "2026-12-01T00:00:00.000Z",
-    });
-    const backup = await createEncryptedFixture(
-      {
-        "manifest.json": makeModelManifest(archiveId, 1),
-        "records/modelConfigurations.jsonl": invalidRecord + "\n",
-      },
-      archiveId,
-    );
+      const db = await openStorageDatabase();
+      const archiveId = "invalid-record-schema-archive";
+      const invalidRecord = JSON.stringify({
+        configId: "invalid-model",
+        version: 1,
+        name: "",
+        configuration: [],
+        createdAt: "2026-12-01T00:00:00.000Z",
+        updatedAt: "2026-12-01T00:00:00.000Z",
+      });
+      const backup = await createEncryptedFixture(
+        {
+          "manifest.json": makeModelManifest(archiveId, 1),
+          "records/modelConfigurations.jsonl": invalidRecord + "\n",
+        },
+        archiveId,
+      );
 
-    await expect(
-      restoreEncryptedBackup(backup, TEST_BACKUP_PASSPHRASE),
-    ).rejects.toThrow("invalid modelConfigurations record field");
-    expect(await db.count("modelConfigurations")).toBe(0);
-    expect(await db.count("operationJournal")).toBe(0);
-  });
+      await expect(
+        restoreEncryptedBackup(backup, TEST_BACKUP_PASSPHRASE),
+      ).rejects.toThrow("invalid modelConfigurations record field");
+      expect(await db.count("modelConfigurations")).toBe(0);
+      expect(await db.count("operationJournal")).toBe(0);
+    },
+  );
 
   it(
     "rejects normalized rows whose source manifest has no matching session",
     async () => {
-    const db = await openStorageDatabase();
-    const archiveId = "mismatched-session-reference-archive";
-    const now = "2026-12-01T00:00:00.000Z";
-    const sourceManifest = {
-      sourceId: "sessionless-source",
-      originalFileName: "synthetic.csv",
-      contentType: "text/csv",
-      byteSize: 5,
-      sha256: "0".repeat(64),
-      blobState: "deleted",
-      importedAt: now,
-      updatedAt: now,
-      schemaVersion: 1,
-    };
-    const normalizedRow = {
-      rowId: "orphaned-normalized-row",
-      sessionId: "unrelated-session",
-      sourceId: "sessionless-source",
-      recordVersion: 1,
-      payload: { synthetic: true },
-    };
-    const manifest = JSON.stringify({
-      format: "SFP-LOCAL-WORKSPACE",
-      version: 1,
-      archiveId,
-      createdAt: now,
-      databaseSchemaVersion: 1,
-      includedStores: ["sourceManifests", "normalizedIndexRows"],
-      storeCounts: { sourceManifests: 1, normalizedIndexRows: 1 },
-      sourceFiles: [],
-    });
-    const backup = await createEncryptedFixture(
-      {
-        "manifest.json": manifest,
-        "records/sourceManifests.jsonl": JSON.stringify(sourceManifest) + "\n",
-        "records/normalizedIndexRows.jsonl": JSON.stringify(normalizedRow) + "\n",
-      },
-      archiveId,
-    );
+      const db = await openStorageDatabase();
+      const archiveId = "mismatched-session-reference-archive";
+      const now = "2026-12-01T00:00:00.000Z";
+      const sourceManifest = {
+        sourceId: "sessionless-source",
+        originalFileName: "synthetic.csv",
+        contentType: "text/csv",
+        byteSize: 5,
+        sha256: "0".repeat(64),
+        blobState: "deleted",
+        importedAt: now,
+        updatedAt: now,
+        schemaVersion: 1,
+      };
+      const normalizedRow = {
+        rowId: "orphaned-normalized-row",
+        sessionId: "unrelated-session",
+        sourceId: "sessionless-source",
+        recordVersion: 1,
+        payload: { synthetic: true },
+      };
+      const manifest = JSON.stringify({
+        format: "SFP-LOCAL-WORKSPACE",
+        version: 1,
+        archiveId,
+        createdAt: now,
+        databaseSchemaVersion: 1,
+        includedStores: ["sourceManifests", "normalizedIndexRows"],
+        storeCounts: { sourceManifests: 1, normalizedIndexRows: 1 },
+        sourceFiles: [],
+      });
+      const backup = await createEncryptedFixture(
+        {
+          "manifest.json": manifest,
+          "records/sourceManifests.jsonl": JSON.stringify(sourceManifest) + "\n",
+          "records/normalizedIndexRows.jsonl": JSON.stringify(normalizedRow) + "\n",
+        },
+        archiveId,
+      );
 
-    await expect(
-      restoreEncryptedBackup(backup, TEST_BACKUP_PASSPHRASE),
-    ).rejects.toThrow("conflicting session association");
-    expect(await db.count("sourceManifests")).toBe(0);
-    expect(await db.count("normalizedIndexRows")).toBe(0);
-    expect(await db.count("operationJournal")).toBe(0);
-  });
+      await expect(
+        restoreEncryptedBackup(backup, TEST_BACKUP_PASSPHRASE),
+      ).rejects.toThrow("conflicting session association");
+      expect(await db.count("sourceManifests")).toBe(0);
+      expect(await db.count("normalizedIndexRows")).toBe(0);
+      expect(await db.count("operationJournal")).toBe(0);
+    },
+  );
 
   it(
     "rejects duplicate record IDs inside one backup without changing the workspace",
     async () => {
-    const db = await openStorageDatabase();
-    const archiveId = "duplicate-record-id-archive";
-    const now = "2026-12-01T00:00:00.000Z";
-    const record = JSON.stringify({
-      configId: "duplicate-config",
-      version: 1,
-      name: "Synthetic duplicate",
-      configuration: { value: 1 },
-      createdAt: now,
-      updatedAt: now,
-    });
-    const backup = await createEncryptedFixture(
-      {
-        "manifest.json": makeModelManifest(archiveId, 2),
-        "records/modelConfigurations.jsonl": record + "\n" + record + "\n",
-      },
-      archiveId,
-    );
+      const db = await openStorageDatabase();
+      const archiveId = "duplicate-record-id-archive";
+      const now = "2026-12-01T00:00:00.000Z";
+      const record = JSON.stringify({
+        configId: "duplicate-config",
+        version: 1,
+        name: "Synthetic duplicate",
+        configuration: { value: 1 },
+        createdAt: now,
+        updatedAt: now,
+      });
+      const backup = await createEncryptedFixture(
+        {
+          "manifest.json": makeModelManifest(archiveId, 2),
+          "records/modelConfigurations.jsonl": record + "\n" + record + "\n",
+        },
+        archiveId,
+      );
 
-    await expect(
-      restoreEncryptedBackup(backup, TEST_BACKUP_PASSPHRASE),
-    ).rejects.toThrow("duplicate record ID");
-    expect(await db.count("modelConfigurations")).toBe(0);
-    expect(await db.count("operationJournal")).toBe(0);
-  });
+      await expect(
+        restoreEncryptedBackup(backup, TEST_BACKUP_PASSPHRASE),
+      ).rejects.toThrow("duplicate record ID");
+      expect(await db.count("modelConfigurations")).toBe(0);
+      expect(await db.count("operationJournal")).toBe(0);
+    },
+  );
 
   it("rejects an empty selection and a malformed backup signature", async () => {
     await expect(
