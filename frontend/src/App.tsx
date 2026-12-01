@@ -54,14 +54,20 @@ function getCurrentPath() {
 
 function NavigationIcon({ name }: { name: NavigationItem["icon"] }) {
   const paths = {
-    home: <path d="m3.5 10.5 8.5-7 8.5 7v9a1.5 1.5 0 0 1-1.5 1.5h-14A1.5 1.5 0 0 1 3.5 19.5zM9 21v-6h6v6" />,
+    home: (
+      <path d="m3.5 10.5 8.5-7 8.5 7v9a1.5 1.5 0 0 1-1.5 1.5h-14A1.5 1.5 0 0 1 3.5 19.5zM9 21v-6h6v6" />
+    ),
     sliders: <path d="M4 6h8m4 0h4M4 12h3m4 0h9M4 18h10m4 0h2M12 3v6m-5 0v6m7 0v6" />,
-    file: <path d="M6 3.5h8l4 4V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1ZM14 4v4h4M8 12h8M8 16h8" />,
+    file: (
+      <path d="M6 3.5h8l4 4V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1ZM14 4v4h4M8 12h8M8 16h8" />
+    ),
     chart: <path d="M4 20V11m5 9V5m5 15v-7m5 7V8M2.5 21h19" />,
     levels: <path d="M3 6h18M3 12h18M3 18h18M7 4v4m10 2v4m-6 2v4" />,
     history: <path d="M4 8V3m0 5h5M4.5 8a8 8 0 1 1-1 7M12 7v5l3 2" />,
     layers: <path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5" />,
-    settings: <path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm0-6v2m0 15v2m9-9h-2M5 12H3m15.36-6.36-1.42 1.42M7.06 16.94l-1.42 1.42m12.72 0-1.42-1.42M7.06 7.06 5.64 5.64" />,
+    settings: (
+      <path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm0-6v2m0 15v2m9-9h-2M5 12H3m15.36-6.36-1.42 1.42M7.06 16.94l-1.42 1.42m12.72 0-1.42-1.42M7.06 7.06 5.64 5.64" />
+    ),
   };
 
   return (
@@ -204,7 +210,9 @@ function App() {
                 {activePage ? "PLANNED" : "NOT FOUND"}
               </span>
             </div>
-            <h2>{activePage ? "This section is not available yet" : "No matching section"}</h2>
+            <h2>
+              {activePage ? "This section is not available yet" : "No matching section"}
+            </h2>
             <p className="empty-state-copy">
               {activePage
                 ? "The navigation is ready. This section will be implemented in its planned project step. No market data has been imported."
