@@ -88,6 +88,9 @@ export function StorageSettings() {
       ]);
       setDiagnostics(nextDiagnostics);
       setInventory(nextInventory);
+      if (nextInventory.deletionReceipts.length > 0) {
+        setLastReceipt((current) => current ?? nextInventory.deletionReceipts[0]);
+      }
     } catch {
       setError(
         "Local storage could not be opened. Existing data has not been intentionally cleared.",
