@@ -1,4 +1,5 @@
 import { useEffect, useState, type MouseEvent } from "react";
+import { FeedbackState } from "./FeedbackState";
 
 const NAVIGATION = [
   { label: "Home", path: "/", icon: "home", description: "Your EOD workspace overview." },
@@ -79,13 +80,25 @@ function NavigationIcon({ name }: { name: NavigationItem["icon"] }) {
 
 function App() {
   const [currentPath, setCurrentPath] = useState(getCurrentPath);
+  const [isOnline, setIsOnline] = useState(() => typeof navigator === "undefined" || navigator.onLine);
+  const [supportsServiceWorker, setSupportsServiceWorker] = useState<boolean | null>(null);
   const activePage = NAVIGATION.find((item) => item.path === currentPath);
 
   useEffect(() => {
     const handlePopState = () => setCurrentPath(window.location.pathname);
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+    setIsOnline(navigator.onLine);
+    setSupportsServiceWorker("serviceWorker" in navigator);
     window.addEventListener("popstate", handlePopState);
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
 
-    return () => window.removeEventListener("popstate", handlePopState);
+    return () => {
+      window.removeEventListener("popstate", handlePopState);
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
+    };
   }, []);
 
   function navigate(event: MouseEvent<HTMLAnchorElement>, path: string) {
@@ -140,6 +153,13 @@ function App() {
         ))}
       </nav>
 
+      {(!isOnline || supportsServiceWorker === false) && (
+        <div className="environment-notices" role="region" aria-label="Application status">
+          {!isOnline && <FeedbackState kind="offline" />}
+          {supportsServiceWorker === false && <FeedbackState kind="unsupported" />}
+        </div>
+      )}
+
       {currentPath === "/" ? (
         <main className="home-layout">
           <section className="intro" aria-labelledby="page-title">
@@ -158,9 +178,9 @@ function App() {
           <section className="workspace-card" aria-labelledby="workspace-title">
             <div className="card-topline">
               <span className="card-label">YOUR WORKSPACE</span>
-              <span className="status-pill">
+              <span className={isOnline && supportsServiceWorker !== false ? "status-pill" : "status-pill is-pending"}>
                 <span className="status-dot" aria-hidden="true" />
-                READY
+                {!isOnline ? "OFFLINE" : supportsServiceWorker === false ? "LIMITED" : "READY"}
               </span>
             </div>
             <div className="empty-state-icon" aria-hidden="true">
@@ -180,11 +200,9 @@ function App() {
                 />
               </svg>
             </div>
-            <h2 id="workspace-title">No analysis yet</h2>
-            <p className="empty-state-copy">
-              No market data has been imported. Your workspace is ready for the setup and
-              report-import steps.
-            </p>
+            <div id="workspace-title">
+              <FeedbackState kind="empty" />
+            </div>
             <div className="card-divider" />
             <p className="card-footnote">
               Analysis will use verified reports for the selected completed trading
