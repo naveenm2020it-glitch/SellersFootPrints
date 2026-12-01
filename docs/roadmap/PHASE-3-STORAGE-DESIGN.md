@@ -1,6 +1,6 @@
 # Phase 3 — Phone-local Storage, Privacy and Deletion Design
 
-**Document status:** DRAFT — pending owner review; not an implementation authorization  
+**Document status:** DECISION BASELINE — technical choices selected by the advisor at the owner's direction; implementation is not yet recorded as started  
 **Date:** 1 December 2026  
 **Repository:** `naveenm2020it-glitch/SellersFootPrints`  
 **Working branch:** `phase/3-phone-local-storage-privacy-deletion`  
@@ -31,7 +31,7 @@ The Phase 3 design therefore adds a browser-local persistence layer without intr
 
 **Proposed database name:** `seller-footprints-local`  
 **Initial database version:** `1`  
-**Storage technology:** Native IndexedDB, same-origin to the deployed HTTPS PWA.
+**Storage technology:** Native IndexedDB through the small TypeScript-friendly idb wrapper (pin idb@8.0.4), same-origin to the deployed HTTPS PWA. Use @noble/hashes@2.4.0 for incremental SHA-256 and fflate@0.8.3 for streaming ZIP archive operations. Pin exact versions in package.json and package-lock.json; review licenses and dependency changes in the phase PR. These libraries run locally and do not add a server or data service.
 
 Create the following required object stores:
 
@@ -51,25 +51,25 @@ Add these internal stores to support safe operation:
 | Internal store | Purpose |
 |---|---|
 | `appMeta` | Database metadata, schema version and readiness state |
-| `operationJournal` | Durable migration/deletion operation state and checkpoints |
+| `operationJournal` | Durable migration, deletion and restore operation state/checkpoints; active restore batches remain hidden until committed |
 | `deletionReceipts` | Local receipts for completed deletions, with timestamp and per-store counts |
 
 ### Record-shape guardrails
 
-- Every source manifest records a stable `sourceId`, original filename, MIME type, byte size, SHA-256, optional report/session metadata when validated, schema/parser version when applicable, and whether the original Blob is still present.
+- Every source manifest records a stable `sourceId`, original filename, MIME type, byte size, SHA-256, optional `sessionId`/report metadata only after validation, schema/parser version when applicable, and whether the original Blob is still present.
 - Keep Blob bytes in `sourceFiles`; do not duplicate the full Blob in the manifest.
-- Normalized rows carry a stable row ID, source-manifest reference, session date, record-schema version and a payload object. The actual payload fields and contract-matching keys must follow the later official NSE schema audit; Phase 3 must not guess them.
-- Analysis and backtest records list every input session date and source-manifest reference they used. This supports reliable dependency deletion.
-- Report summaries identify their parent analysis/backtest run.
+- Normalized rows carry a stable row ID, source-manifest reference, opaque `sessionId`, optional display/session date, record-schema version and a payload object. The actual payload fields and contract-matching keys must follow the later official NSE schema audit; Phase 3 must not guess them.
+- Analysis and backtest records list every input `sessionId` and source-manifest reference they used, including baseline, training, validation and evaluation inputs. This supports reliable dependency deletion.
+- Report summaries identify their parent analysis/backtest run. Records written by an in-progress restore also carry a `restoreBatchId`; queries must hide those records while the corresponding restore journal entry remains active.
 - Keep source provenance when the original Blob is removed. This prevents retained normalized rows from becoming untraceable.
 - Do not impose a unique SHA-256 rule or duplicate-report policy until the importer requirements and official source handling are reviewed in Phase 4.
 
 ## 4. Database versioning and migration strategy
 
-1. Use the IndexedDB integer database version as the schema version. A new installation creates schema version 1 and all required stores/indexes.
-2. Perform only structural changes (create/delete stores and indexes) in the IndexedDB `versionchange` upgrade transaction.
+1. Use the IndexedDB integer database version as the schema version. A new installation creates schema version 1 and all required stores/indexes. Use idb@8.0.4 as a thin Promise/TypeScript wrapper; IndexedDB remains the actual storage engine.
+2. Perform only structural changes (create/delete stores and indexes) in the IndexedDB `versionchange` upgrade transaction. Do not run network requests, hashing, compression, encryption or long asynchronous work inside an IndexedDB transaction; transactions can auto-close when control leaves the active request/microtask sequence.
 3. Keep forward-only, sequential migration functions in source control, for example `1 → 2`, `2 → 3`. Do not silently downgrade or delete user data to recover from an unsupported version.
-4. For migrations that transform many records, use bounded batches and persist checkpoints in `operationJournal`. Each batch must be idempotent so it can safely resume after browser closure or interruption.
+4. For migrations that transform many records, use bounded batches (target 1 MiB file chunks and bounded row batches) and persist checkpoints in `operationJournal`. Each batch must be idempotent so it can safely resume after browser closure or interruption. Run hashing/serialization/compression outside the database transaction, then open a short transaction to commit the batch.
 5. Mark storage as ready only after all required migrations finish. If migration fails, block storage-dependent operations, retain the existing records, and show a recoverable error; never reset the database automatically.
 6. Handle multi-tab upgrades: close an open database connection on its `versionchange` event, notify the user if another tab blocks the upgrade, and provide a retry path.
 7. Test upgrades using synthetic legacy database fixtures. Do not use real NSE data in CI.
@@ -78,24 +78,28 @@ Add these internal stores to support safe operation:
 
 - Store original reports as IndexedDB Blobs; do not convert every report to a base64 string.
 - Use bounded/chunked reads and writes for large records and row sets. Keep each transaction short and commit progress between batches.
-- Use a locally computed SHA-256 for each original file. Select and pin an audited incremental hashing implementation during implementation so a large file does not need to be loaded into one large in-memory buffer solely for hashing.
+- Use @noble/hashes@2.4.0 incremental SHA-256 (sha256.create().update(chunk).digest()) over bounded Blob slices; do not read an entire large file into one ArrayBuffer only to hash it. Verify the exact API and package integrity during implementation.
 - Catch `QuotaExceededError` and transaction aborts. Do not auto-delete older reports or user data to make room.
 - For multi-batch operations, keep incomplete/staged rows hidden from normal queries until finalization succeeds. On quota failure, preserve all previously committed data and offer retry or explicit cleanup of the incomplete operation.
-- Use `navigator.storage.estimate()` where available and label usage/quota values as estimates, not exact capacity.
-- Check `navigator.storage.persisted()`; provide a clear user-initiated action to request persistent storage with `navigator.storage.persist()`. Show granted, not granted, and unsupported/error states.
+- Use `navigator.storage.estimate()` where available and label usage/quota values as estimates, not exact capacity. These figures are browser-provided estimates, not a promise of free bytes.
+- Check `navigator.storage.persisted()`; explain the eviction risk and provide a clear user-initiated action to request persistent storage with `navigator.storage.persist()`. Show granted, not granted, and unsupported/error states. Do not repeatedly prompt or imply that the request must be granted.
 - Persistent-storage approval is not a backup. Users must still be warned that browser data clearing, uninstall/device loss or other user actions can remove local data. Storage persistence is browser-controlled and is not guaranteed to be granted.
 
 ## 6. Export and restore design
 
-**Proposed format:** versioned `.sfpbackup` archive containing a manifest plus selected data records and source Blobs.
+**Selected design:** encrypted, versioned .sfpbackup archive; safe additive restore. The PWA must not export unencrypted market/analysis records as its standard backup.
 
-The manifest identifies the archive format version, source database schema version, export timestamp, selected record groups, source-file hashes and record counts. Restore must validate archive structure and hashes, stage incoming records, and publish them only after the whole selected restore set passes validation. A failed restore must not overwrite or corrupt the existing workspace.
-
-Before export, show a clear warning:
-
-> Export creates another copy outside this PWA's browser-managed storage. The saved backup may contain original NSE files and derived market data. Anyone with access to that file may be able to read it. The app cannot delete copies saved elsewhere.
-
-Encryption of exported backups is an owner decision recorded in Section 10; do not claim backups are encrypted unless that feature is implemented and tested.
+- Use fflate@0.8.3 streaming ZIP support for a fixed allowlisted archive layout. Do not extract archive member paths to the phone's filesystem. Reject unexpected paths, duplicate members, excessive entry counts, invalid lengths and malformed manifests.
+- Encrypt the ZIP stream in bounded 1 MiB chunks using the browser's Web Crypto API: AES-256-GCM with a 128-bit authentication tag. Use a per-backup random salt and PBKDF2-HMAC-SHA-256 with 600,000 iterations to derive the AES key from the user's passphrase. Record the KDF algorithm, iteration count, salt, cipher, archive format version and chunk metadata in the unencrypted header; keep session dates, file names, records and manifest encrypted.
+- Use a new random 96-bit IV for each encrypted chunk and bind the format version, archive ID and chunk sequence as authenticated additional data. Enforce IV uniqueness per key; do not implement a custom cipher or reuse an IV. The implementation must use Web Crypto primitives directly and must pass known-answer, wrong-passphrase and tamper tests.
+- Never store the passphrase or derived encryption key in IndexedDB, localStorage, app preferences, logs or telemetry. Keep them in memory only for the active export/restore operation.
+- Explain that a lost passphrase makes the backup unrecoverable. Require the user to confirm they have saved the passphrase separately.
+- Use the browser's streaming download path where supported. Where the browser requires a final Blob, build it from bounded output chunks, check available storage estimates first and show a clear size warning; do not claim all mobile browsers can stream directly to Downloads.
+- The archive manifest records format/schema versions, creation time, selected record groups, dependencies, record counts, per-source SHA-256 and sizes. Include dependency closure: if a selected run requires additional sessions, include those required inputs or clearly omit that run with an explanation. Model configurations are included only when selected or referenced by included runs.
+- Restore is additive; it never overwrites or deletes existing records. Verify the passphrase and every authenticated chunk, archive structure, schema version, source hash and reference before publishing anything.
+- Preflight primary-key collisions. An existing record with the same ID and identical content/hash is an idempotent duplicate and is skipped. The same ID with different content is a hard conflict; abort before modifying the active workspace and show a conflict report.
+- Write new records in bounded batches with a restoreBatchId and an operationJournal entry. Normal queries hide all records for that batch while the journal is active. After every record and reference validates and all batches commit, remove the journal entry in one final transaction; this makes the restored batch visible. If quota or validation fails, roll back only that batch in bounded, resumable cleanup steps. Existing workspace records remain unchanged.
+- Before export, show a clear warning that the user is creating a separate copy outside this PWA's browser-managed storage. The saved file can be copied, shared or synchronized by the phone/other apps. The application cannot control or delete those copies.
 
 ## 7. Deletion semantics and dependency rules
 
@@ -122,7 +126,7 @@ Delete all records belonging to the selected session and every derived result th
 
 Preserve model configurations because they are configuration definitions, not outputs derived from that particular session.
 
-Use a durable deletion operation in `operationJournal`: mark the target session as deleting so queries cannot expose it, remove dependent records in bounded batches, record counts, write a receipt, and then mark the operation complete. If the app closes mid-operation, resume it on the next open. Do not tell the user deletion is complete until all dependent records have been removed.
+Use a durable deletion operation in `operationJournal`: mark the target `sessionId` as deleting so queries cannot expose it, and require every write path in every tab to check that lock before inserting/updating data for that session. Remove dependent records in bounded batches; update the journal/checkpoint in the same transaction as each delete batch. Use IndexedDB transaction serialization plus a cross-tab notification for user feedback. Record counts and write a receipt only after all dependent records have been removed. If the app closes mid-operation, resume it on next open. Do not tell the user deletion is complete until all dependent records have been removed.
 
 ### C. Delete an individual analysis/backtest run (P03-11)
 
@@ -132,9 +136,9 @@ Use a durable deletion operation in `operationJournal`: mark the target session 
 
 ### D. Clear all application market data (P03-12 and P03-15)
 
-Proposed scope: remove all project-owned local workspace records, including source Blobs, manifests, normalized rows, analysis runs, backtest runs, model configurations, report summaries, operation records and stored deletion receipts. Keep the static app shell and static service-worker assets; they are not market data.
+Selected scope: remove source Blobs, source manifests, normalized rows, analysis runs, backtest runs, report summaries and stored deletion receipts. Preserve model configurations, app preferences, appMeta, the database schema and the static app shell because they are not market data. The UI must state explicitly that model configurations and preferences remain.
 
-Before clearing, display the exact store groups that will be removed and require a typed or otherwise unambiguous confirmation. Provide an option to export a deletion receipt first. The full clear removes the locally stored receipt too unless it was exported first. If a full database deletion is used, handle open tabs/blocked connections and recreate an empty current-version database only after deletion succeeds.
+Before clearing, display the exact store groups that will be removed and require a typed confirmation such as CLEAR MARKET DATA. Provide an option to export the deletion receipt first. The full clear removes locally stored deletion receipts too unless they were exported first. Do not delete/recreate the whole database; perform a journaled, resumable clear of market-data stores while preserving model configurations and app preferences. Keep the clear journal until the final transaction, then remove it and the local receipts as specified.
 
 Do not claim to remove the original report copies in the phone's Downloads folder. Explain that the user must delete those separately using the phone's file manager.
 
@@ -174,20 +178,40 @@ Acceptance tests must cover:
 
 Do not check a P03 item complete until its corresponding automated/manual evidence exists. No real NSE reports or user market data may be used in CI.
 
-## 10. Owner decisions required before implementation
+## 10. Selected architecture decisions
 
-The following are design choices, not new UA-03–UA-21 resolutions. Recommendations are shown for review.
+The project owner delegated technical analysis and selection to the advisor on 1 December 2026. The following decisions are selected as the Phase 3 design baseline; they do not change the fixed P03 checklist or any analytical assumption.
 
-| ID | Decision | Recommendation | Owner decision |
-|---|---|---|---|
-| D3-01 | Backup encryption | For v1, either implement passphrase-protected backup or explicitly label the archive unencrypted. Prefer passphrase protection if the owner expects exported files to receive privacy protection. | PENDING |
-| D3-02 | Scope of “Clear all application market data” | Include model configurations and all project-owned workspace records in the clear; list every affected store before confirmation. | PENDING |
-| D3-03 | Raw report deletion | Delete only the Blob while retaining provenance metadata and normalized rows; use session deletion to remove all dependent data. | PENDING |
-| D3-04 | Session deletion recovery | Use a durable, resumable deletion journal; hide the session from queries until deletion finishes. | PENDING |
-| D3-05 | Backup restore behaviour | Validate and stage the entire selected restore set before publishing; failed restore must leave the existing workspace unchanged. | PENDING |
+| ID | Selected decision | Reason / safety consequence |
+|---|---|---|
+| D3-01 | **Encrypted backups.** Use Web Crypto AES-256-GCM in bounded 1 MiB chunks; derive the key with PBKDF2-HMAC-SHA-256 at 600,000 iterations and a random per-backup salt. Do not persist passphrases/keys. | Protects exported copies outside the PWA. Lost passphrases cannot be recovered. Uses standard browser cryptography rather than a custom cipher. |
+| D3-02 | **Clear market data, preserve model configurations and preferences.** Clear source Blobs/manifests, normalized rows, analysis/backtest runs, report summaries and deletion receipts. Preserve model configurations, app preferences, schema and app metadata. | A model configuration is user-authored setup, not market data. A market-data clear must not unexpectedly erase the user's reusable configuration. |
+| D3-03 | **Raw-report deletion removes only the Blob.** Retain the minimal manifest/tombstone and normalized rows. | Frees original-file space while retaining traceability and the already-normalized history. The UI must explain that the original cannot be re-parsed unless restored from backup or re-imported later. |
+| D3-04 | **Resumable, locked session deletion.** Use operationJournal, per-session delete locks, bounded/idempotent transactions and startup recovery. Hide locked sessions and reject writes to them across tabs until deletion completes. | Prevents partial deletion from appearing complete and prevents another tab from recreating records during the cascade. |
+| D3-05 | **Safe additive restore.** Never overwrite existing data. Preflight IDs/references/hashes; skip exact identical duplicates; reject conflicting IDs before writes; stage new records under a hidden restore batch and publish only after full validation. Roll back an interrupted/failed batch without affecting existing data. | Preserves current workspace data and makes repeated restore safe. It may require resolving genuine conflicting records rather than silently choosing one. |
 
-**Approval gate:** Owner approval of this design (including D3-01 through D3-05) is required before Phase 3 implementation. Any change to the fixed P03 checklist requires separate owner approval and an updated traceability record.
+### Dependency choices
+
+- idb@8.0.4 — minimal promise-based TypeScript wrapper over the native IndexedDB API; no runtime dependencies.
+- @noble/hashes@2.4.0 — incremental SHA-256 so large report Blobs can be hashed by bounded slices rather than one full in-memory buffer.
+- fflate@0.8.3 — streaming ZIP archive generation and parsing for selected backup data.
+
+Pin exact versions and lockfile changes in the implementation PR. Do not use a CDN or runtime network import. No library may transmit user data.
+
+### Browser-storage guarantees and limitations
+
+IndexedDB and Cache API data are browser-managed and generally best-effort by default. Persistent storage can be requested, but the browser may deny the request. navigator.storage.estimate() reports estimates, not a guaranteed amount of free space. Even granted persistence is not a backup against device loss, user-initiated site-data deletion or hardware failure. The UI must communicate these limitations.
+
+### Technical references
+
+- MDN — [Storage quotas and eviction criteria](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria)
+- MDN — [StorageManager.persist()](https://developer.mozilla.org/en-US/docs/Web/API/StorageManager/persist)
+- MDN — [StorageManager.estimate()](https://developer.mozilla.org/en-US/docs/Web/API/StorageManager/estimate)
+- idb — [API and transaction lifetime guidance](https://github.com/jakearchibald/idb#api)
+- @noble/hashes — [incremental SHA-256 API](https://github.com/paulmillr/noble-hashes)
+- fflate — [streaming ZIP API](https://github.com/101arrowz/fflate)
+- OWASP — [Cryptographic Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html) and [Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)
 
 ---
 
-**Current status:** Design draft only. No application source, dependencies, IndexedDB database, storage manager, export flow or deletion UI has been implemented.
+**Current status:** Technical design decisions are selected and recorded. No application source, dependencies, IndexedDB database, storage manager, export flow or deletion UI has been implemented yet. Implementation must preserve this baseline and satisfy P03-01 through P03-20 with evidence.
