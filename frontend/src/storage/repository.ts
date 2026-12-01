@@ -42,12 +42,18 @@ async function assertStorageWritable<
   >,
   sessionIds: string[] = [],
 ) {
-  const activeClearOperations = await journalStore
-    .index("by-operation-type")
-    .getAll("clear-market-data");
+  const [activeClearOperations, activeRestores] = await Promise.all([
+    journalStore.index("by-operation-type").getAll("clear-market-data"),
+    journalStore.index("by-operation-type").getAll("restore"),
+  ]);
   if (activeClearOperations.some((item) => item.status === "active")) {
     throw new StorageOperationBlockedError(
       "Market-data storage is being cleared. Try again after it finishes.",
+    );
+  }
+  if (activeRestores.some((item) => item.status === "active")) {
+    throw new StorageOperationBlockedError(
+      "A backup restore is in progress. Try again after it finishes.",
     );
   }
 
@@ -268,13 +274,19 @@ export async function deleteSessionData(
   const db = await openStorageDatabase();
   const tx = db.transaction("operationJournal", "readwrite");
   const journal = tx.objectStore("operationJournal");
-  const clearOperations = await journal
-    .index("by-operation-type")
-    .getAll("clear-market-data");
-  if (clearOperations.some((item) => item.status === "active")) {
+  const [clearOperations, restoreOperations] = await Promise.all([
+    journal.index("by-operation-type").getAll("clear-market-data"),
+    journal.index("by-operation-type").getAll("restore"),
+  ]);
+  if (
+    clearOperations.some((item) => item.status === "active") ||
+    restoreOperations.some((item) => item.status === "active")
+  ) {
     tx.abort();
     await tx.done.catch(() => undefined);
-    throw new StorageOperationBlockedError("All market data is being cleared.");
+    throw new StorageOperationBlockedError(
+      "Another market-data operation is in progress. Try again after it finishes.",
+    );
   }
   const existing = await journal.index("by-target-session").getAll(sessionId);
   let operation = existing.find(
@@ -384,10 +396,18 @@ export async function clearMarketData(): Promise<
   const db = await openStorageDatabase();
   const tx = db.transaction("operationJournal", "readwrite");
   const journal = tx.objectStore("operationJournal");
-  const [active, sessionDeletes] = await Promise.all([
+  const [active, sessionDeletes, restoreOperations] = await Promise.all([
     journal.index("by-operation-type").getAll("clear-market-data"),
     journal.index("by-operation-type").getAll("session-delete"),
+    journal.index("by-operation-type").getAll("restore"),
   ]);
+  if (restoreOperations.some((item) => item.status === "active")) {
+    tx.abort();
+    await tx.done.catch(() => undefined);
+    throw new StorageOperationBlockedError(
+      "A backup restore is in progress. Finish it before clearing market data.",
+    );
+  }
   if (sessionDeletes.some((item) => item.status === "active")) {
     tx.abort();
     await tx.done.catch(() => undefined);
@@ -479,6 +499,8 @@ export async function resumePendingSessionDeletions(): Promise<void> {
   for (const operation of clearOperations) {
     if (operation.status === "active") await resumeClearMarketData(operation.operationId);
   }
+  const { rollbackPendingRestoreBatches } = await import("./backup-restore");
+  await rollbackPendingRestoreBatches();
 }
 
 export async function deleteAnalysisRun(runId: string): Promise<void> {
@@ -584,6 +606,13 @@ export async function getStorageInventory(): Promise<StorageInventory> {
     };
   }
 
+  const activeRestoreBatches = new Set(
+    operations
+      .filter((item) => item.operationType === "restore" && item.status === "active")
+      .map((item) => item.operationId),
+  );
+  const isVisible = (item: { restoreBatchId?: string }) =>
+    !item.restoreBatchId || !activeRestoreBatches.has(item.restoreBatchId);
   const deletingSessions = new Set(
     operations
       .filter(
@@ -593,21 +622,23 @@ export async function getStorageInventory(): Promise<StorageInventory> {
       .filter((id): id is string => Boolean(id)),
   );
   const visibleManifests = sourceManifests.filter(
-    (item) => !item.sessionId || !deletingSessions.has(item.sessionId),
+    (item) => isVisible(item) && (!item.sessionId || !deletingSessions.has(item.sessionId)),
   );
   const analysisRuns = allAnalysisRuns.filter(
-    (item) => !item.sessionIds.some((id) => deletingSessions.has(id)),
+    (item) =>
+      isVisible(item) && !item.sessionIds.some((id) => deletingSessions.has(id)),
   );
   const backtestRuns = allBacktestRuns.filter(
-    (item) => !item.sessionIds.some((id) => deletingSessions.has(id)),
+    (item) =>
+      isVisible(item) && !item.sessionIds.some((id) => deletingSessions.has(id)),
   );
 
   const sessions = new Set<string>();
   for (const item of visibleManifests) if (item.sessionId) sessions.add(item.sessionId);
   for (const item of indexRows)
-    if (!deletingSessions.has(item.sessionId)) sessions.add(item.sessionId);
+    if (isVisible(item) && !deletingSessions.has(item.sessionId)) sessions.add(item.sessionId);
   for (const item of optionRows)
-    if (!deletingSessions.has(item.sessionId)) sessions.add(item.sessionId);
+    if (isVisible(item) && !deletingSessions.has(item.sessionId)) sessions.add(item.sessionId);
   for (const item of analysisRuns) for (const id of item.sessionIds) sessions.add(id);
   for (const item of backtestRuns) for (const id of item.sessionIds) sessions.add(id);
 
