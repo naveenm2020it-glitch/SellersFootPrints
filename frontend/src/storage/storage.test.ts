@@ -227,14 +227,14 @@ describe("phone-local IndexedDB foundation", () => {
       value: unknown,
       key?: IDBValidKey,
     ) {
-        if (
-          this.name === "normalizedIndexRows" &&
-          ++normalizedAdds === STORAGE_WRITE_BATCH_SIZE + 1
-        ) {
-          throw new DOMException("Synthetic quota failure", "QuotaExceededError");
-        }
-        return originalAdd.call(this, value, key);
-      });
+      if (
+        this.name === "normalizedIndexRows" &&
+        ++normalizedAdds === STORAGE_WRITE_BATCH_SIZE + 1
+      ) {
+        throw new DOMException("Synthetic quota failure", "QuotaExceededError");
+      }
+      return originalAdd.call(this, value, key);
+    });
     const rows = Array.from({ length: STORAGE_WRITE_BATCH_SIZE + 1 }, (_, index) => ({
       rowId: "quota-row-" + index,
       sessionId: "quota-normalized-session",
