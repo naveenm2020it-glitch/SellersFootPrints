@@ -50,6 +50,12 @@ jobs:
         run: npm run typecheck
       - name: Check formatting
         run: npm run format:check
+      - name: Show formatting diff when check fails
+        if: failure()
+        continue-on-error: true
+        run: |
+          npx prettier --write src/storage/backup-archive.test.ts src/storage/backup-restore.ts
+          git diff -- src/storage/backup-archive.test.ts src/storage/backup-restore.ts
       - name: Lint
         run: npm run lint
       - name: Run tests
