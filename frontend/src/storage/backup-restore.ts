@@ -632,23 +632,36 @@ async function restoreEncryptedBackupWithLock(
   }
 
   const db = await openStorageDatabase();
-  const activeOperations = await db.getAll("operationJournal");
-  if (activeOperations.some((operation) => operation.status === "active")) {
-    throw new Error(
-      "Finish the current local storage, deletion or restore operation before restoring a backup.",
-    );
-  }
   const batchId = createOperationId();
   const now = new Date().toISOString();
-  await db.add("operationJournal", {
-    operationId: batchId,
-    operationType: "restore",
-    status: "active",
-    storeCursor: 0,
-    counts: {},
-    startedAt: now,
-    updatedAt: now,
-  });
+  const startTx = db.transaction("operationJournal", "readwrite");
+  try {
+    const journal = startTx.objectStore("operationJournal");
+    const activeOperations = await journal.getAll();
+    if (activeOperations.some((operation) => operation.status === "active")) {
+      throw new Error(
+        "Finish the current local storage, deletion or restore operation before restoring a backup.",
+      );
+    }
+    await journal.add({
+      operationId: batchId,
+      operationType: "restore",
+      status: "active",
+      storeCursor: 0,
+      counts: {},
+      startedAt: now,
+      updatedAt: now,
+    });
+    await startTx.done;
+  } catch (error) {
+    try {
+      startTx.abort();
+    } catch {
+      // The transaction may already be aborted or complete.
+    }
+    await startTx.done.catch(() => undefined);
+    throw error;
+  }
 
   const restoredCounts: Record<string, number> = {};
   let skippedIdenticalRecords = 0;
