@@ -91,6 +91,7 @@ function App() {
     null,
   );
   const [storageRecoveryError, setStorageRecoveryError] = useState(false);
+  const [storageRecoveryRetrying, setStorageRecoveryRetrying] = useState(false);
   const activePage = NAVIGATION.find((item) => item.path === currentPath);
 
   useEffect(() => {
@@ -112,6 +113,18 @@ function App() {
       window.removeEventListener("offline", handleOffline);
     };
   }, []);
+
+  async function retryStorageRecovery() {
+    setStorageRecoveryRetrying(true);
+    try {
+      await withLocalStorageOperationLock(resumePendingSessionDeletions);
+      setStorageRecoveryError(false);
+    } catch {
+      setStorageRecoveryError(true);
+    } finally {
+      setStorageRecoveryRetrying(false);
+    }
+  }
 
   function navigate(event: MouseEvent<HTMLAnchorElement>, path: string) {
     if (
@@ -165,7 +178,7 @@ function App() {
         ))}
       </nav>
 
-      {(!isOnline || supportsServiceWorker === false) && (
+      {(!isOnline || supportsServiceWorker === false || storageRecoveryError) && (
         <div
           className="environment-notices"
           role="region"
@@ -174,10 +187,12 @@ function App() {
           {!isOnline && <FeedbackState kind="offline" />}
           {supportsServiceWorker === false && <FeedbackState kind="unsupported" />}
           {storageRecoveryError && (
-            <p className="storage-message" role="alert">
-              A previous local-data deletion could not finish. Keep this app open and
-              retry; no completion receipt was recorded.
-            </p>
+            <div className="storage-message" role="alert">
+              <p>A previous local-data operation could not finish. No completion receipt was recorded.</p>
+              <button className="storage-action-button" type="button" onClick={() => void retryStorageRecovery()} disabled={storageRecoveryRetrying}>
+                {storageRecoveryRetrying ? "Retrying…" : "Retry local recovery"}
+              </button>
+            </div>
           )}
         </div>
       )}
