@@ -686,7 +686,9 @@ describe("encrypted local backup export", () => {
     expect(await db.count("operationJournal")).toBe(0);
   });
 
-  it("rejects records that do not match the declared store schema", async () => {
+  it(
+    "rejects records that do not match the declared store schema",
+    async () => {
     const db = await openStorageDatabase();
     const archiveId = "invalid-record-schema-archive";
     const invalidRecord = JSON.stringify({
@@ -712,7 +714,9 @@ describe("encrypted local backup export", () => {
     expect(await db.count("operationJournal")).toBe(0);
   });
 
-  it("rejects normalized rows whose source manifest has no matching session", async () => {
+  it(
+    "rejects normalized rows whose source manifest has no matching session",
+    async () => {
     const db = await openStorageDatabase();
     const archiveId = "mismatched-session-reference-archive";
     const now = "2026-12-01T00:00:00.000Z";
@@ -761,7 +765,9 @@ describe("encrypted local backup export", () => {
     expect(await db.count("operationJournal")).toBe(0);
   });
 
-  it("rejects duplicate record IDs inside one backup without changing the workspace", async () => {
+  it(
+    "rejects duplicate record IDs inside one backup without changing the workspace",
+    async () => {
     const db = await openStorageDatabase();
     const archiveId = "duplicate-record-id-archive";
     const now = "2026-12-01T00:00:00.000Z";
