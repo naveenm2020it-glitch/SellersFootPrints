@@ -5,6 +5,9 @@ import {
   StorageOperationBlockedError,
   StorageQuotaExceededError,
   isQuotaExceededError,
+  isStorageOperationStale,
+  supportsCrossTabStorageLocks,
+  withLocalStorageOperationLock,
 } from "./manager";
 import {
   STORAGE_WRITE_BATCH_SIZE,
@@ -199,7 +202,16 @@ export async function deleteOriginalSourceBlob(
   }
 }
 
-export async function saveNormalizedRows(
+export function saveNormalizedRows(
+  storeName: "normalizedIndexRows" | "normalizedOptionRows",
+  rows: NormalizedRecord[],
+): Promise<number> {
+  return withLocalStorageOperationLock(() =>
+    saveNormalizedRowsWithLock(storeName, rows),
+  );
+}
+
+async function saveNormalizedRowsWithLock(
   storeName: "normalizedIndexRows" | "normalizedOptionRows",
   rows: NormalizedRecord[],
 ): Promise<number> {
@@ -351,7 +363,10 @@ export async function rollbackPendingNormalizationWrites(): Promise<void> {
     "normalization-write",
   );
   for (const operation of operations) {
-    if (operation.status === "active") {
+    if (
+      operation.status === "active" &&
+      (supportsCrossTabStorageLocks() || isStorageOperationStale(operation.updatedAt))
+    ) {
       await rollbackNormalizationWriteBatch(operation.operationId);
     }
   }
