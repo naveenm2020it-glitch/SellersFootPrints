@@ -101,7 +101,7 @@ export interface OperationJournalRecord {
 
 export interface DeletionReceiptRecord {
   receiptId: string;
-  operationType: "session-delete" | "clear-market-data" | "run-delete";
+  operationType: "session-delete" | "clear-market-data" | "run-delete" | "source-delete";
   targetId: string;
   deletedAt: string;
   counts: Record<string, number>;
