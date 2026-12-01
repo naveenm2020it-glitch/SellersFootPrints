@@ -19,7 +19,10 @@ describe("App layout", () => {
 describe("PWA manifest", () => {
   it("defines the installable app identity, display mode, colors and icon", () => {
     const manifest = JSON.parse(
-      readFileSync(new URL("../public/manifest.webmanifest", import.meta.url), "utf8"),
+      readFileSync(
+        new URL("../public/manifest.webmanifest", import.meta.url),
+        "utf8",
+      ),
     );
     const icon = readFileSync(
       new URL("../public/icons/app-icon.svg", import.meta.url),
