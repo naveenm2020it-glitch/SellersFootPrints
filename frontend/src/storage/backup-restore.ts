@@ -8,6 +8,12 @@ import {
 } from "./backup-crypto";
 import {
   BACKUP_STORE_NAMES,
+  MAX_BACKUP_COMPRESSION_RATIO,
+  MAX_BACKUP_ENTRY_BYTES,
+  MAX_BACKUP_FILE_BYTES,
+  MAX_BACKUP_MANIFEST_BYTES,
+  MAX_BACKUP_TOTAL_UNCOMPRESSED_BYTES,
+  MAX_BACKUP_ZIP_ENTRY_COUNT,
   verifyBackupArchiveHeader,
   type BackupArchiveManifest,
   type BackupStoreName,
@@ -21,12 +27,6 @@ import {
 
 const BACKUP_MAGIC = new TextEncoder().encode("SFPBACKUP1\n");
 const RESTORE_ROLLBACK_STORES = BACKUP_STORE_NAMES;
-const MAX_ZIP_ENTRY_COUNT = 10_000;
-const MAX_BACKUP_FILE_BYTES = 128 * 1024 * 1024;
-const MAX_ENTRY_UNCOMPRESSED_BYTES = 64 * 1024 * 1024;
-const MAX_TOTAL_UNCOMPRESSED_BYTES = 256 * 1024 * 1024;
-const MAX_COMPRESSION_RATIO = 100;
-const MAX_MANIFEST_BYTES = 1024 * 1024;
 
 interface UnzippedEntry {
   blob: Blob | null;
@@ -184,6 +184,7 @@ function validateArchiveManifest(value: unknown): BackupArchiveManifest {
       item.path !== expectedPath ||
       !Number.isSafeInteger(item.byteSize) ||
       item.byteSize < 0 ||
+      item.byteSize > MAX_BACKUP_ENTRY_BYTES ||
       !/^[0-9a-f]{64}$/i.test(item.sha256) ||
       sourceIds.has(item.sourceId) ||
       paths.has(item.path)
@@ -245,7 +246,7 @@ async function unzipEncryptedArchive(
       stream.terminate();
       return;
     }
-    if (entries.has(name) || entries.size >= MAX_ZIP_ENTRY_COUNT) {
+    if (entries.has(name) || entries.size >= MAX_BACKUP_ZIP_ENTRY_COUNT) {
       unzipError = new Error(
         "The backup contains duplicate or excessive archive entries.",
       );
@@ -267,11 +268,11 @@ async function unzipEncryptedArchive(
         if (
           entry.size >
             (name === "manifest.json"
-              ? MAX_MANIFEST_BYTES
-              : MAX_ENTRY_UNCOMPRESSED_BYTES) ||
-          totalUncompressedBytes > MAX_TOTAL_UNCOMPRESSED_BYTES ||
+              ? MAX_BACKUP_MANIFEST_BYTES
+              : MAX_BACKUP_ENTRY_BYTES) ||
+          totalUncompressedBytes > MAX_BACKUP_TOTAL_UNCOMPRESSED_BYTES ||
           totalUncompressedBytes >
-            Math.max(8 * 1024 * 1024, zipBytesReceived * MAX_COMPRESSION_RATIO)
+            Math.max(8 * 1024 * 1024, zipBytesReceived * MAX_BACKUP_COMPRESSION_RATIO)
         ) {
           unzipError = new Error(
             "The backup expands beyond the mobile-safe archive or compression-ratio limit.",
@@ -627,6 +628,11 @@ async function restoreEncryptedBackupWithLock(
   file: Blob,
   passphrase: string,
 ): Promise<BackupRestoreResult> {
+  if (file.size > MAX_BACKUP_FILE_BYTES) {
+    throw new Error(
+      "This backup exceeds the current mobile-safe 128 MB restore limit. Export smaller data groups.",
+    );
+  }
   const header = await verifyBackupArchiveHeader(file);
   const entries = await unzipEncryptedArchive(file, passphrase);
   const manifestEntry = entries.get("manifest.json");
