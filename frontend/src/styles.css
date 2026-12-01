@@ -395,7 +395,10 @@ a {
   font-size: 0.78rem;
   font-weight: 620;
   white-space: nowrap;
-  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+  transition:
+    background 140ms ease,
+    color 140ms ease,
+    border-color 140ms ease;
 }
 
 .nav-link svg {
