@@ -52,6 +52,44 @@ describe("encrypted local backup export", () => {
     expect(await db.count("operationJournal")).toBe(0);
   });
 
+  it("restores a highly compressible entry when later entries keep the total ratio safe", async () => {
+    const db = await openStorageDatabase();
+    const passphrase = "correct horse battery staple";
+    const now = new Date().toISOString();
+    await db.put("modelConfigurations", {
+      configId: "compression-ratio-config",
+      version: 1,
+      name: "Compression ratio fixture",
+      configuration: { payload: "A".repeat(9 * 1024 * 1024) },
+      createdAt: now,
+      updatedAt: now,
+    });
+    const sourceBytes = new Uint8Array(9 * 1024 * 1024);
+    let seed = 123456789;
+    for (let index = 0; index < sourceBytes.length; index += 1) {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      sourceBytes[index] = seed >>> 24;
+    }
+    await saveSourceReport({
+      sourceId: "compression-ratio-source",
+      sessionId: "compression-ratio-session",
+      fileName: "synthetic-random.bin",
+      blob: new Blob([sourceBytes]),
+    });
+
+    const backup = await exportEncryptedBackup({
+      selectedStores: ["modelConfigurations", "sourceFiles"],
+      passphrase,
+    });
+    closeStorageDatabase();
+    await deleteDB(STORAGE_DATABASE_NAME);
+
+    const restored = await restoreEncryptedBackup(backup.blob, passphrase);
+
+    expect(restored.restoredCounts.modelConfigurations).toBe(1);
+    expect(restored.restoredCounts.sourceFiles).toBe(1);
+  });
+
   it("adds required provenance and input stores for selected analysis data", async () => {
     const db = await openStorageDatabase();
     const result = await exportEncryptedBackup({
