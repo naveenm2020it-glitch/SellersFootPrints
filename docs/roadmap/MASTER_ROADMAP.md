@@ -290,7 +290,9 @@ Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until e
 - [x] `P02-11` Verify installed standalone mode and browser mode.
 
 **P02-11 owner-device verification — 1 December 2026:** The owner confirmed that the installed Seller Footprints PWA opens in an app-like standalone presentation (without the normal Chrome address bar), and that the same preview URL also opens in Chrome browser mode with the browser address bar visible. The owner further confirmed that the Home screen and navigation work in both modes. P02-11 is checked on the basis of this owner confirmation. Exact phone model, Android version and Chrome version were not supplied and remain outstanding under P02-16. Offline reopening after cached assets remains a separate test under P02-12.
-- [ ] `P02-12` Verify the PWA reopens after its application assets have been cached.
+- [x] `P02-12` Verify the PWA reopens after its application assets have been cached.
+
+**P02-12 owner-device offline reopen verification — 1 December 2026:** The owner confirmed that after the application had been opened and its assets cached, the installed Seller Footprints app successfully reopened with the network disabled. This satisfies the app-shell offline-reopen check for the installed PWA. This does not claim that report import, market-data operations, analysis or other network-dependent features work offline; those workflows are not implemented in this phase and must remain explicit about their requirements. P02-12 is checked on the basis of owner confirmation.
 - [ ] `P02-13` Verify no login, API server or database is required.
 - [ ] `P02-14` Verify the UI contains no live-price claims, broker links or order-execution controls.
 - [ ] `P02-15` Verify initial screen works with no market data imported.
