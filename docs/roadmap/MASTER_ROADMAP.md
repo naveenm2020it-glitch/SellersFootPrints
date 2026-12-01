@@ -318,7 +318,8 @@ Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until e
 
 ## Phase 3 — Phone-local storage, privacy and deletion
 
-**Status:** IN_PROGRESS — owner-approved start on 1 December 2026; implementation not yet begun  
+**Status:** IN_PROGRESS — implementation underway; engineering remediation and verification in progress as of 1 December 2026  
+**Implementation audit:** [Phase 3 implementation audit](../phase-reports/PHASE-3-IMPLEMENTATION-AUDIT.md) — blockers, evidence and remaining acceptance work.
 **Objective:** Keep all market data and analytical state under the user's local browser storage.
 
 ### Checklist
