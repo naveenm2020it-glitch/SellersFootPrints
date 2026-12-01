@@ -264,9 +264,7 @@ async function unzipEncryptedArchive(
             (name === "manifest.json"
               ? MAX_BACKUP_MANIFEST_BYTES
               : MAX_BACKUP_ENTRY_BYTES) ||
-          totalUncompressedBytes > MAX_BACKUP_TOTAL_UNCOMPRESSED_BYTES ||
-          totalUncompressedBytes >
-            Math.max(8 * 1024 * 1024, zipBytesReceived * MAX_BACKUP_COMPRESSION_RATIO)
+          totalUncompressedBytes > MAX_BACKUP_TOTAL_UNCOMPRESSED_BYTES
         ) {
           unzipError = new Error(
             "The backup expands beyond the mobile-safe archive or compression-ratio limit.",
@@ -318,6 +316,12 @@ async function unzipEncryptedArchive(
     throw new Error("The encrypted backup contains no archive data.");
   }
   if (unzipError) throw unzipError;
+  if (
+    totalUncompressedBytes >
+    Math.max(8 * 1024 * 1024, zipBytesReceived * MAX_BACKUP_COMPRESSION_RATIO)
+  ) {
+    throw new Error("The backup exceeds the supported compression-ratio limit.");
+  }
   for (const [name, entry] of entries) {
     if (!entry.final) {
       throw new Error("The archive entry did not finish: " + name);
