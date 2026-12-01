@@ -628,7 +628,9 @@ async function clearMarketDataWithLock(): Promise<
     (item) =>
       item.operationType === "clear-market-data" && item.targetId === "ALL_MARKET_DATA",
   );
-  if (!receipt) throw new Error("Market-data clear did not produce a completion receipt.");
+  if (!receipt) {
+    throw new Error("Market-data clear did not produce a completion receipt.");
+  }
   return receipt;
 }
 
