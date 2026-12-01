@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { closeStorageDatabase, openStorageDatabase } from "./db";
 import { sha256Blob } from "./hash";
 import {
+  clearMarketData,
   deleteAnalysisRun,
   deleteOriginalSourceBlob,
   deleteSessionData,
@@ -196,6 +197,66 @@ describe("phone-local IndexedDB foundation", () => {
     expect(await db.count("modelConfigurations")).toBe(1);
     expect(await db.count("operationJournal")).toBe(0);
     expect(await db.count("deletionReceipts")).toBe(1);
+  });
+
+  it("clears market data while preserving model configurations and app metadata", async () => {
+    const db = await openStorageDatabase();
+    const now = new Date().toISOString();
+    await db.put("sourceFiles", {
+      sourceId: "clear-source",
+      sessionId: "clear-session",
+      blob: new Blob(["synthetic"]),
+      byteSize: 9,
+      contentType: "text/csv",
+      storedAt: now,
+    });
+    await db.put("sourceManifests", {
+      sourceId: "clear-source",
+      sessionId: "clear-session",
+      originalFileName: "synthetic.csv",
+      contentType: "text/csv",
+      byteSize: 9,
+      sha256: "synthetic-hash",
+      blobState: "present",
+      importedAt: now,
+      updatedAt: now,
+      schemaVersion: 1,
+    });
+    await db.put("normalizedIndexRows", {
+      rowId: "clear-row",
+      sessionId: "clear-session",
+      sourceId: "clear-source",
+      recordVersion: 1,
+      payload: { synthetic: true },
+    });
+    await db.put("modelConfigurations", {
+      configId: "preserved-model",
+      version: 1,
+      name: "Preserved model",
+      configuration: { synthetic: true },
+      createdAt: now,
+      updatedAt: now,
+    });
+    await db.put("deletionReceipts", {
+      receiptId: "old-receipt",
+      operationType: "run-delete",
+      targetId: "old-run",
+      deletedAt: now,
+      counts: {},
+    });
+
+    const receipt = await clearMarketData();
+
+    expect(receipt.targetId).toBe("ALL_MARKET_DATA");
+    expect(receipt.counts.sourceFiles).toBe(1);
+    expect(receipt.counts.normalizedIndexRows).toBe(1);
+    expect(await db.count("sourceFiles")).toBe(0);
+    expect(await db.count("sourceManifests")).toBe(0);
+    expect(await db.count("normalizedIndexRows")).toBe(0);
+    expect(await db.count("deletionReceipts")).toBe(0);
+    expect(await db.count("modelConfigurations")).toBe(1);
+    expect(await db.get("appMeta", "schemaVersion")).toBeTruthy();
+    expect(await db.count("operationJournal")).toBe(0);
   });
 
   it("deletes one analysis run and its summaries without deleting source data", async () => {
