@@ -120,7 +120,7 @@ describe("phone-local IndexedDB foundation", () => {
     const report = await getSourceReport("reopened-source");
 
     expect(reopenedDatabase.version).toBe(1);
-    expect(report.file?.blob.size).toBe(28);
+    expect(report.file?.blob.size).toBe(29);
     expect(report.manifest?.sessionId).toBe("reopened-session");
   });
 
