@@ -270,9 +270,9 @@ describe("encrypted local backup export", () => {
     });
     const backup = await createEncryptedFixture({ "manifest.json": manifest }, archiveId);
 
-    await expect(
-      restoreEncryptedBackup(backup, TEST_BACKUP_PASSPHRASE),
-    ).rejects.toThrow("incomplete or unsupported");
+    await expect(restoreEncryptedBackup(backup, TEST_BACKUP_PASSPHRASE)).rejects.toThrow(
+      "incomplete or unsupported",
+    );
   });
 
   it("rejects duplicate source-file paths in the archive manifest", async () => {
@@ -295,9 +295,9 @@ describe("encrypted local backup export", () => {
     });
     const backup = await createEncryptedFixture({ "manifest.json": manifest }, archiveId);
 
-    await expect(
-      restoreEncryptedBackup(backup, TEST_BACKUP_PASSPHRASE),
-    ).rejects.toThrow("invalid metadata");
+    await expect(restoreEncryptedBackup(backup, TEST_BACKUP_PASSPHRASE)).rejects.toThrow(
+      "invalid metadata",
+    );
   });
 
   it("rejects source Blobs whose SHA-256 differs from the manifest", async () => {
@@ -335,15 +335,18 @@ describe("encrypted local backup export", () => {
         },
       ],
     });
-    const backup = await createEncryptedFixture({
-      "manifest.json": manifest,
-      "records/sourceManifests.jsonl": JSON.stringify(sourceManifest) + "\n",
-      ["source-files/" + encodeURIComponent(sourceId) + ".blob"]: "wrong",
-    }, archiveId);
+    const backup = await createEncryptedFixture(
+      {
+        "manifest.json": manifest,
+        "records/sourceManifests.jsonl": JSON.stringify(sourceManifest) + "\n",
+        ["source-files/" + encodeURIComponent(sourceId) + ".blob"]: "wrong",
+      },
+      archiveId,
+    );
 
-    await expect(
-      restoreEncryptedBackup(backup, TEST_BACKUP_PASSPHRASE),
-    ).rejects.toThrow("SHA-256 does not match");
+    await expect(restoreEncryptedBackup(backup, TEST_BACKUP_PASSPHRASE)).rejects.toThrow(
+      "SHA-256 does not match",
+    );
     expect(await db.count("sourceFiles")).toBe(0);
     expect(await db.count("sourceManifests")).toBe(0);
     expect(await db.count("operationJournal")).toBe(0);
@@ -351,10 +354,13 @@ describe("encrypted local backup export", () => {
 
   it("rejects oversized encryption headers before reading their contents", async () => {
     const archiveId = "oversized-header-archive";
-    const backup = await createEncryptedFixture({
-      "manifest.json": makeModelManifest(archiveId),
-      "records/modelConfigurations.jsonl": "",
-    }, archiveId);
+    const backup = await createEncryptedFixture(
+      {
+        "manifest.json": makeModelManifest(archiveId),
+        "records/modelConfigurations.jsonl": "",
+      },
+      archiveId,
+    );
     const magic = new TextEncoder().encode("SFPBACKUP1\n");
     const oversizedHeader = new Blob([
       magic,
