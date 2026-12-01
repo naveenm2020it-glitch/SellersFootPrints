@@ -17,7 +17,7 @@ import {
 
 type JournalStore = IDBPObjectStore<
   StorageDatabase,
-  Array<"sourceFiles" | "sourceManifests" | "operationJournal">,
+  Array<keyof StorageDatabase>,
   "operationJournal",
   "readwrite"
 >;
@@ -232,4 +232,182 @@ export async function saveNormalizedRows(
     }
   }
   return written;
+}
+
+
+const SESSION_DELETE_STORES = [
+  "sourceFiles",
+  "sourceManifests",
+  "normalizedIndexRows",
+  "normalizedOptionRows",
+  "analysisRuns",
+  "backtestRuns",
+  "reportSummaries",
+] as const;
+
+function createOperationId(): string {
+  return globalThis.crypto?.randomUUID?.() ??
+    Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+}
+
+export async function deleteSessionData(
+  sessionId: string,
+): Promise<import("./schema").DeletionReceiptRecord> {
+  if (!sessionId.trim()) throw new TypeError("A session ID is required.");
+
+  const db = await openStorageDatabase();
+  const tx = db.transaction("operationJournal", "readwrite");
+  const journal = tx.objectStore("operationJournal");
+  const existing = await journal.index("by-target-session").getAll(sessionId);
+  let operation = existing.find(
+    (item) => item.operationType === "session-delete" && item.status === "active",
+  );
+
+  if (!operation) {
+    const now = new Date().toISOString();
+    operation = {
+      operationId: createOperationId(),
+      operationType: "session-delete",
+      status: "active",
+      targetSessionId: sessionId,
+      storeCursor: 0,
+      counts: {},
+      startedAt: now,
+      updatedAt: now,
+    };
+    await journal.add(operation);
+  }
+  await tx.done;
+
+  await resumeSessionDeletion(operation.operationId);
+  const receipts = await db.getAllFromIndex(
+    "deletionReceipts",
+    "by-deleted-at",
+  );
+  const receipt = receipts
+    .filter((item) => item.targetId === sessionId && item.operationType === "session-delete")
+    .sort((left, right) => right.deletedAt.localeCompare(left.deletedAt))[0];
+
+  if (!receipt) throw new Error("Session deletion did not produce a completion receipt.");
+  return receipt;
+}
+
+export async function resumeSessionDeletion(operationId: string): Promise<void> {
+  const db = await openStorageDatabase();
+  let operation = await db.get("operationJournal", operationId);
+  if (!operation || operation.operationType !== "session-delete") return;
+  if (!operation.targetSessionId) throw new Error("The deletion journal is missing its session ID.");
+
+  while (operation.storeCursor < SESSION_DELETE_STORES.length) {
+    const storeName = SESSION_DELETE_STORES[operation.storeCursor];
+    const tx = db.transaction([storeName, "operationJournal"], "readwrite");
+    const journalStore = tx.objectStore("operationJournal");
+    const current = await journalStore.get(operationId);
+
+    if (!current || current.status !== "active") {
+      await tx.done;
+      return;
+    }
+
+    const keys = await tx
+      .objectStore(storeName)
+      .index("by-session-id")
+      .getAllKeys(operation.targetSessionId, STORAGE_WRITE_BATCH_SIZE);
+
+    if (keys.length > 0) {
+      const store = tx.objectStore(storeName);
+      for (const key of keys) await store.delete(key);
+      current.counts[storeName] = (current.counts[storeName] ?? 0) + keys.length;
+    } else {
+      current.storeCursor += 1;
+    }
+
+    current.updatedAt = new Date().toISOString();
+    await journalStore.put(current);
+    await tx.done;
+    operation = current;
+  }
+
+  const finalTx = db.transaction(
+    ["operationJournal", "deletionReceipts"],
+    "readwrite",
+  );
+  const finalJournal = finalTx.objectStore("operationJournal");
+  const completed = await finalJournal.get(operationId);
+  if (!completed || completed.status !== "active") {
+    await finalTx.done;
+    return;
+  }
+
+  await finalTx.objectStore("deletionReceipts").add({
+    receiptId: createOperationId(),
+    operationType: "session-delete",
+    targetId: operation.targetSessionId,
+    deletedAt: new Date().toISOString(),
+    counts: completed.counts,
+  });
+  await finalJournal.delete(operationId);
+  await finalTx.done;
+}
+
+export async function resumePendingSessionDeletions(): Promise<void> {
+  const db = await openStorageDatabase();
+  const operations = await db.getAllFromIndex(
+    "operationJournal",
+    "by-operation-type",
+    "session-delete",
+  );
+  for (const operation of operations) {
+    if (operation.status === "active") {
+      await resumeSessionDeletion(operation.operationId);
+    }
+  }
+}
+
+export async function deleteAnalysisRun(runId: string): Promise<void> {
+  await deleteRunAndReports("analysisRuns", runId);
+}
+
+export async function deleteBacktestRun(runId: string): Promise<void> {
+  await deleteRunAndReports("backtestRuns", runId);
+}
+
+async function deleteRunAndReports(
+  storeName: "analysisRuns" | "backtestRuns",
+  runId: string,
+): Promise<void> {
+  const db = await openStorageDatabase();
+  const tx = db.transaction(
+    [storeName, "reportSummaries", "operationJournal", "deletionReceipts"],
+    "readwrite",
+  );
+  try {
+    const run = await tx.objectStore(storeName).get(runId);
+    if (!run) throw new Error("The selected run was not found.");
+    await assertStorageWritable(tx.objectStore("operationJournal"), run.sessionIds);
+
+    const reports = tx.objectStore("reportSummaries");
+    const reportKeys = await reports.index("by-parent-id").getAllKeys(runId);
+    for (const key of reportKeys) await reports.delete(key);
+    await tx.objectStore(storeName).delete(runId);
+    await tx.objectStore("deletionReceipts").add({
+      receiptId: createOperationId(),
+      operationType: "run-delete",
+      targetId: runId,
+      deletedAt: new Date().toISOString(),
+      counts: {
+        [storeName]: 1,
+        reportSummaries: reportKeys.length,
+      },
+    });
+    await tx.done;
+  } catch (error) {
+    try {
+      tx.abort();
+    } catch {
+      // The transaction may already be aborted or complete.
+    }
+    await tx.done.catch(() => undefined);
+    toQuotaError(error);
+  }
 }
