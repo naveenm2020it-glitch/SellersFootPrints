@@ -509,3 +509,60 @@ async function deleteRunAndReports(
     toQuotaError(error);
   }
 }
+
+export interface StorageInventory {
+  sourceManifests: SourceManifestRecord[];
+  analysisRuns: import("./schema").AnalysisRunRecord[];
+  backtestRuns: import("./schema").BacktestRunRecord[];
+  sessionIds: string[];
+  deletionReceipts: import("./schema").DeletionReceiptRecord[];
+}
+
+export async function getStorageInventory(): Promise<StorageInventory> {
+  const db = await openStorageDatabase();
+  const tx = db.transaction(
+    [
+      "sourceManifests",
+      "normalizedIndexRows",
+      "normalizedOptionRows",
+      "analysisRuns",
+      "backtestRuns",
+      "deletionReceipts",
+    ],
+    "readonly",
+  );
+  const [
+    sourceManifests,
+    indexRows,
+    optionRows,
+    analysisRuns,
+    backtestRuns,
+    deletionReceipts,
+  ] = await Promise.all([
+    tx.objectStore("sourceManifests").getAll(),
+    tx.objectStore("normalizedIndexRows").getAll(),
+    tx.objectStore("normalizedOptionRows").getAll(),
+    tx.objectStore("analysisRuns").getAll(),
+    tx.objectStore("backtestRuns").getAll(),
+    tx.objectStore("deletionReceipts").getAll(),
+  ]);
+  await tx.done;
+
+  const sessions = new Set<string>();
+  for (const item of sourceManifests) if (item.sessionId) sessions.add(item.sessionId);
+  for (const item of indexRows) sessions.add(item.sessionId);
+  for (const item of optionRows) sessions.add(item.sessionId);
+  for (const item of analysisRuns) for (const id of item.sessionIds) sessions.add(id);
+  for (const item of backtestRuns) for (const id of item.sessionIds) sessions.add(id);
+
+  return {
+    sourceManifests,
+    analysisRuns,
+    backtestRuns,
+    sessionIds: [...sessions].sort(),
+    deletionReceipts: deletionReceipts.sort((a, b) =>
+      b.deletedAt.localeCompare(a.deletedAt),
+    ),
+  };
+}
+
