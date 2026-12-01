@@ -244,41 +244,47 @@ export async function saveNormalizedRows(
         [storeName, "sourceManifests", "operationJournal"],
         "readwrite",
       );
-      const journal = tx.objectStore("operationJournal");
-      const operation = await journal.get(operationId);
-      if (!operation || operation.status !== "active") {
-        tx.abort();
-        await tx.done.catch(() => undefined);
-        throw new StorageOperationBlockedError(
-          "The normalized write was interrupted before it could finish.",
-        );
-      }
-      await assertStorageWritable(journal, sessionIds, operationId);
-      const manifests = tx.objectStore("sourceManifests");
-      const sourceIds = [...new Set(batch.map((row) => row.sourceId))];
-      for (const sourceId of sourceIds) {
-        const manifest = await manifests.get(sourceId);
-        if (!manifest) {
-          throw new Error("A normalized row references a missing source manifest.");
-        }
-        if (!manifest.sessionId) {
-          throw new Error(
-            "A source report must have a validated trading-session association before normalization.",
+      try {
+        const journal = tx.objectStore("operationJournal");
+        const operation = await journal.get(operationId);
+        if (!operation || operation.status !== "active") {
+          throw new StorageOperationBlockedError(
+            "The normalized write was interrupted before it could finish.",
           );
         }
-        if (manifest.sessionId !== sessionId) {
-          throw new Error("A normalized row references a source from another session.");
+        await assertStorageWritable(journal, sessionIds, operationId);
+        const manifests = tx.objectStore("sourceManifests");
+        const sourceIds = [...new Set(batch.map((row) => row.sourceId))];
+        for (const sourceId of sourceIds) {
+          const manifest = await manifests.get(sourceId);
+          if (!manifest) {
+            throw new Error("A normalized row references a missing source manifest.");
+          }
+          if (!manifest.sessionId) {
+            throw new Error(
+              "A source report must have a validated trading-session association before normalization.",
+            );
+          }
+          if (manifest.sessionId !== sessionId) {
+            throw new Error("A normalized row references a source from another session.");
+          }
         }
+        const store = tx.objectStore(storeName);
+        for (const row of batch) await store.add({ ...row, writeBatchId: operationId });
+        operation.counts[storeName] = (operation.counts[storeName] ?? 0) + batch.length;
+        operation.updatedAt = new Date().toISOString();
+        await journal.put(operation);
+        await tx.done;
+        written += batch.length;
+      } catch (error) {
+        try {
+          tx.abort();
+        } catch {
+          // The transaction may already be aborted or complete.
+        }
+        await tx.done.catch(() => undefined);
+        throw error;
       }
-      const store = tx.objectStore(storeName);
-      for (const row of batch) {
-        await store.add({ ...row, writeBatchId: operationId });
-      }
-      operation.counts[storeName] = (operation.counts[storeName] ?? 0) + batch.length;
-      operation.updatedAt = new Date().toISOString();
-      await journal.put(operation);
-      await tx.done;
-      written += batch.length;
     }
 
     const finalTx = db.transaction("operationJournal", "readwrite");
