@@ -384,6 +384,7 @@ async function exportEncryptedBackupWithLock(
     const manifestById = new Map(sourceManifests.map((item) => [item.sourceId, item]));
     const fileEntries: BackupArchiveManifest["sourceFiles"] = [];
     let sourceFileCount = 0;
+    let sourceFileBytes = 0;
 
     if (selectedStores.includes("sourceFiles")) {
       const sourceIds = await db.getAllKeys("sourceFiles");
@@ -407,6 +408,15 @@ async function exportEncryptedBackupWithLock(
             "A source file's recorded size does not match its stored Blob.",
           );
         }
+        if (
+          source.byteSize > MAX_BACKUP_ENTRY_BYTES ||
+          sourceFileBytes + source.byteSize > MAX_BACKUP_TOTAL_UNCOMPRESSED_BYTES
+        ) {
+          throw new Error(
+            "The backup exceeds the mobile-safe source-file or total data limit.",
+          );
+        }
+        sourceFileBytes += source.byteSize;
         const sha256 = await sha256Blob(source.blob, { signal: options.signal });
         if (sha256 !== sourceManifest.sha256) {
           throw new Error(
@@ -421,6 +431,10 @@ async function exportEncryptedBackupWithLock(
         });
         sourceFileCount += 1;
       }
+    }
+
+    if (selectedStores.length + sourceFileCount > MAX_BACKUP_ZIP_ENTRY_COUNT) {
+      throw new Error("The backup contains too many archive entries.");
     }
 
     const storeCounts: Partial<Record<BackupStoreName, number>> = {};
