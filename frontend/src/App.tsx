@@ -2,6 +2,7 @@ import { useEffect, useState, type MouseEvent } from "react";
 import { FeedbackState } from "./FeedbackState";
 import { InstallGuide } from "./InstallGuide";
 import { StorageSettings } from "./StorageSettings";
+import { resumePendingSessionDeletions } from "./storage/repository";
 
 const NAVIGATION = [
   { label: "Home", path: "/", icon: "home", description: "Your EOD workspace overview." },
@@ -88,6 +89,7 @@ function App() {
   const [supportsServiceWorker, setSupportsServiceWorker] = useState<boolean | null>(
     null,
   );
+  const [storageRecoveryError, setStorageRecoveryError] = useState(false);
   const activePage = NAVIGATION.find((item) => item.path === currentPath);
 
   useEffect(() => {
@@ -96,6 +98,7 @@ function App() {
     const handleOffline = () => setIsOnline(false);
     setIsOnline(navigator.onLine);
     setSupportsServiceWorker("serviceWorker" in navigator);
+    void resumePendingSessionDeletions().catch(() => setStorageRecoveryError(true));
     window.addEventListener("popstate", handlePopState);
     window.addEventListener("online", handleOnline);
     window.addEventListener("offline", handleOffline);
@@ -167,6 +170,11 @@ function App() {
         >
           {!isOnline && <FeedbackState kind="offline" />}
           {supportsServiceWorker === false && <FeedbackState kind="unsupported" />}
+          {storageRecoveryError && (
+            <p className="storage-message" role="alert">
+              A previous local-data deletion could not finish. Keep this app open and retry; no completion receipt was recorded.
+            </p>
+          )}
         </div>
       )}
 
