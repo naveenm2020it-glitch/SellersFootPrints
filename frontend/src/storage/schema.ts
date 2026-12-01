@@ -20,6 +20,7 @@ export interface SourceFileRecord {
   byteSize: number;
   contentType: string;
   storedAt: string;
+  restoreBatchId?: string;
 }
 
 export interface SourceManifestRecord {
@@ -35,6 +36,7 @@ export interface SourceManifestRecord {
   reportType?: string;
   sessionDate?: string;
   schemaVersion: number;
+  restoreBatchId?: string;
 }
 
 export interface NormalizedRecord {
@@ -43,6 +45,7 @@ export interface NormalizedRecord {
   sourceId: string;
   recordVersion: number;
   payload: Record<string, unknown>;
+  restoreBatchId?: string;
 }
 
 export interface AnalysisRunRecord {
@@ -52,6 +55,7 @@ export interface AnalysisRunRecord {
   status: "complete" | "incomplete" | "invalid";
   createdAt: string;
   result: Record<string, unknown>;
+  restoreBatchId?: string;
 }
 
 export interface BacktestRunRecord {
@@ -61,6 +65,7 @@ export interface BacktestRunRecord {
   status: "complete" | "incomplete" | "invalid";
   createdAt: string;
   result: Record<string, unknown>;
+  restoreBatchId?: string;
 }
 
 export interface ModelConfigurationRecord {
@@ -70,6 +75,7 @@ export interface ModelConfigurationRecord {
   configuration: Record<string, unknown>;
   createdAt: string;
   updatedAt: string;
+  restoreBatchId?: string;
 }
 
 export interface ReportSummaryRecord {
@@ -79,6 +85,7 @@ export interface ReportSummaryRecord {
   sessionIds: string[];
   createdAt: string;
   summary: Record<string, unknown>;
+  restoreBatchId?: string;
 }
 
 export interface AppMetaRecord {
@@ -119,7 +126,8 @@ export interface StorageDatabase extends DBSchema {
     indexes: {
       "by-session-id": string;
       "by-blob-state": "present" | "deleted";
-    };
+      "by-restore-batch": string;
+    },;
   };
   normalizedIndexRows: {
     key: string;
@@ -127,7 +135,8 @@ export interface StorageDatabase extends DBSchema {
     indexes: {
       "by-session-id": string;
       "by-source-id": string;
-    };
+      "by-restore-batch": string;
+    },;
   };
   normalizedOptionRows: {
     key: string;
@@ -135,7 +144,8 @@ export interface StorageDatabase extends DBSchema {
     indexes: {
       "by-session-id": string;
       "by-source-id": string;
-    };
+      "by-restore-batch": string;
+    },;
   };
   analysisRuns: {
     key: string;
@@ -158,7 +168,8 @@ export interface StorageDatabase extends DBSchema {
     indexes: {
       "by-session-id": string;
       "by-parent-id": string;
-    };
+      "by-restore-batch": string;
+    },;
   };
   appMeta: {
     key: string;
