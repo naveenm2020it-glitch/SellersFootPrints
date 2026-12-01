@@ -563,6 +563,12 @@ export async function restoreEncryptedBackup(
   }
 
   const db = await openStorageDatabase();
+  const activeOperations = await db.getAll("operationJournal");
+  if (activeOperations.some((operation) => operation.status === "active")) {
+    throw new Error(
+      "Finish the current local storage, deletion or restore operation before restoring a backup.",
+    );
+  }
   const batchId = createOperationId();
   const now = new Date().toISOString();
   await db.add("operationJournal", {
@@ -582,24 +588,31 @@ export async function restoreEncryptedBackup(
       if (storeName === "sourceFiles") continue;
       const entry = entries.get("records/" + storeName + ".jsonl");
       if (!entry) throw new Error("The backup is missing records for " + storeName + ".");
-      const text = await new Blob(entry.chunks.map(toArrayBuffer)).text();
-      const lines = text.split("\n").filter((line) => line.length > 0);
       const parsedStore = parseStoreName("records/" + storeName + ".jsonl");
       if (!parsedStore)
         throw new Error("The backup includes an unsupported record store.");
-      for (let offset = 0; offset < lines.length; offset += STORAGE_WRITE_BATCH_SIZE) {
-        const batch = lines
-          .slice(offset, offset + STORAGE_WRITE_BATCH_SIZE)
-          .map((line) => {
-            const value = JSON.parse(line);
-            if (!value || typeof value !== "object" || Array.isArray(value)) {
-              throw new Error("The backup contains an invalid record.");
-            }
-            return value as Record<string, unknown>;
-          });
+      const batch: Record<string, unknown>[] = [];
+      let parsedCount = 0;
+      if (!entry.blob) throw new Error("The backup record entry is empty.");
+      for await (const record of readJsonLines(entry.blob)) {
+        batch.push(record);
+        parsedCount += 1;
+        if (batch.length >= STORAGE_WRITE_BATCH_SIZE) {
+          const result = await stageRecordBatch(parsedStore, batch, batchId);
+          restoredCounts[storeName] = (restoredCounts[storeName] ?? 0) + result.inserted;
+          skippedIdenticalRecords += result.skipped;
+          batch.length = 0;
+        }
+      }
+      if (batch.length > 0) {
         const result = await stageRecordBatch(parsedStore, batch, batchId);
         restoredCounts[storeName] = (restoredCounts[storeName] ?? 0) + result.inserted;
         skippedIdenticalRecords += result.skipped;
+      }
+      if (parsedCount !== archiveManifest.storeCounts[storeName]) {
+        throw new Error(
+          "The backup record count does not match the manifest for " + storeName + ".",
+        );
       }
     }
 
