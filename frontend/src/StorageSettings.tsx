@@ -74,6 +74,9 @@ export function StorageSettings() {
     completed: number;
     total: number;
   } | null>(null);
+  const [restoreFile, setRestoreFile] = useState<File | null>(null);
+  const [restorePassphrase, setRestorePassphrase] = useState("");
+  const [restoring, setRestoring] = useState(false);
 
   async function refresh() {
     setLoading(true);
