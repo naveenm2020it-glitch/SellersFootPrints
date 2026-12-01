@@ -1,5 +1,6 @@
 import { Zip, ZipDeflate, ZipPassThrough } from "fflate";
 import { openStorageDatabase } from "./db";
+import { sha256Blob } from "./hash";
 import {
   BACKUP_CHUNK_SIZE,
   createBackupEncryptionContext,
@@ -235,20 +236,33 @@ export async function exportEncryptedBackup(
     ? await db.getAll("sourceManifests")
     : [];
   const manifestById = new Map(sourceManifests.map((item) => [item.sourceId, item]));
-  const fileEntries = sourceFiles.map((source) => {
+  const fileEntries: BackupArchiveManifest["sourceFiles"] = [];
+  for (const source of sourceFiles) {
     const sourceManifest = manifestById.get(source.sourceId);
-    if (!sourceManifest) {
+    if (!sourceManifest || sourceManifest.blobState !== "present") {
       throw new Error(
-        "A source file is missing its provenance manifest. Backup was stopped.",
+        "A source file is missing its active provenance manifest. Backup was stopped.",
       );
     }
-    return {
+    if (
+      source.byteSize !== source.blob.size ||
+      sourceManifest.byteSize !== source.blob.size
+    ) {
+      throw new Error("A source file's recorded size does not match its stored Blob.");
+    }
+    const sha256 = await sha256Blob(source.blob, { signal: options.signal });
+    if (sha256 !== sourceManifest.sha256) {
+      throw new Error(
+        "A source file's SHA-256 does not match its provenance manifest.",
+      );
+    }
+    fileEntries.push({
       sourceId: source.sourceId,
       path: "source-files/" + encodeURIComponent(source.sourceId) + ".blob",
       byteSize: source.byteSize,
-      sha256: sourceManifest.sha256,
-    };
-  });
+      sha256,
+    });
+  }
   const storeCounts: Partial<Record<BackupStoreName, number>> = {};
   for (const storeName of selectedStores) {
     storeCounts[storeName] =
