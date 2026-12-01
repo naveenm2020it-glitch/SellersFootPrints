@@ -22,6 +22,11 @@ import {
 const BACKUP_MAGIC = new TextEncoder().encode("SFPBACKUP1\n");
 const RESTORE_ROLLBACK_STORES = BACKUP_STORE_NAMES;
 const MAX_ZIP_ENTRY_COUNT = 10_000;
+const MAX_BACKUP_FILE_BYTES = 128 * 1024 * 1024;
+const MAX_ENTRY_UNCOMPRESSED_BYTES = 64 * 1024 * 1024;
+const MAX_TOTAL_UNCOMPRESSED_BYTES = 256 * 1024 * 1024;
+const MAX_COMPRESSION_RATIO = 100;
+const MAX_MANIFEST_BYTES = 1024 * 1024;
 const ZIP_INPUT_CHUNK_SIZE = 64 * 1024;
 
 interface UnzippedEntry {
@@ -191,14 +196,24 @@ function validateArchiveManifest(value: unknown): BackupArchiveManifest {
   return manifest;
 }
 
-async function decryptOuterArchive(file: Blob, passphrase: string): Promise<Blob> {
+async function unzipEncryptedArchive(
+  file: Blob,
+  passphrase: string,
+): Promise<Map<string, UnzippedEntry>> {
+  if (file.size > MAX_BACKUP_FILE_BYTES) {
+    throw new Error(
+      "This backup exceeds the current mobile-safe 128 MB restore limit. Export smaller data groups.",
+    );
+  }
+
   const header = await verifyBackupArchiveHeader(file);
   const prefixLength = BACKUP_MAGIC.byteLength + 4;
   const prefix = new Uint8Array(await file.slice(0, prefixLength).arrayBuffer());
-  const headerLength = new DataView(prefix.buffer, BACKUP_MAGIC.byteLength, 4).getUint32(
-    0,
-    false,
-  );
+  const headerLength = new DataView(
+    prefix.buffer,
+    BACKUP_MAGIC.byteLength,
+    4,
+  ).getUint32(0, false);
   const headerBytes = new Uint8Array(
     await file.slice(prefixLength, prefixLength + headerLength).arrayBuffer(),
   );
@@ -207,48 +222,17 @@ async function decryptOuterArchive(file: Blob, passphrase: string): Promise<Blob
     throw new Error("The backup header could not be verified consistently.");
   }
   const context = await restoreBackupEncryptionContext(passphrase, header);
-  const zipParts: BlobPart[] = [];
-  let offset = prefixLength + headerLength;
-  let chunkIndex = 0;
-
-  while (offset < file.size) {
-    const lengthBytes = new Uint8Array(
-      await file.slice(offset, offset + 4).arrayBuffer(),
-    );
-    if (lengthBytes.byteLength !== 4)
-      throw new Error("The encrypted backup chunk is truncated.");
-    const chunkLength = new DataView(lengthBytes.buffer).getUint32(0, false);
-    if (chunkLength < 16 || chunkLength > BACKUP_CHUNK_SIZE + 16) {
-      throw new Error("The encrypted backup contains an invalid chunk length.");
-    }
-    offset += 4;
-    if (offset + chunkLength > file.size) {
-      throw new Error("The encrypted backup ends before its final chunk.");
-    }
-    const ciphertext = new Uint8Array(
-      await file.slice(offset, offset + chunkLength).arrayBuffer(),
-    );
-    const plaintext = await decryptBackupChunk(context, chunkIndex, ciphertext);
-    const owned = new ArrayBuffer(plaintext.byteLength);
-    new Uint8Array(owned).set(plaintext);
-    zipParts.push(owned);
-    offset += chunkLength;
-    chunkIndex += 1;
-  }
-
-  if (chunkIndex === 0) throw new Error("The encrypted backup contains no archive data.");
-  return new Blob(zipParts, { type: "application/zip" });
-}
-
-async function unzipArchive(file: Blob): Promise<Map<string, UnzippedEntry>> {
   const entries = new Map<string, UnzippedEntry>();
   let unzipError: Error | null = null;
+  let totalUncompressedBytes = 0;
+  let zipBytesReceived = 0;
+
   const unzipper = new Unzip((stream) => {
     const name = stream.name;
     if (
       !name ||
       name.startsWith("/") ||
-      name.includes("\\") ||
+      name.includes("\\\\") ||
       name.split("/").some((part) => part === ".." || part === ".") ||
       !(
         name === "manifest.json" ||
@@ -269,6 +253,7 @@ async function unzipArchive(file: Blob): Promise<Map<string, UnzippedEntry>> {
       stream.terminate();
       return;
     }
+
     const chunks: Uint8Array[] = [];
     const entry: UnzippedEntry = { blob: null, size: 0, final: false };
     entries.set(name, entry);
@@ -278,10 +263,26 @@ async function unzipArchive(file: Blob): Promise<Map<string, UnzippedEntry>> {
         return;
       }
       if (data.byteLength > 0) {
-        chunks.push(copyBytes(data));
         entry.size += data.byteLength;
+        totalUncompressedBytes += data.byteLength;
+        if (
+          entry.size >
+            (name === "manifest.json"
+              ? MAX_MANIFEST_BYTES
+              : MAX_ENTRY_UNCOMPRESSED_BYTES) ||
+          totalUncompressedBytes > MAX_TOTAL_UNCOMPRESSED_BYTES ||
+          totalUncompressedBytes >
+            Math.max(8 * 1024 * 1024, zipBytesReceived * MAX_COMPRESSION_RATIO)
+        ) {
+          unzipError = new Error(
+            "The backup expands beyond the mobile-safe archive or compression-ratio limit.",
+          );
+          stream.terminate();
+          return;
+        }
+        chunks.push(copyBytes(data));
       }
-      if (final) {
+      if (final && !unzipError) {
         entry.blob = new Blob(chunks.map(toArrayBuffer));
         chunks.length = 0;
         entry.final = true;
@@ -291,19 +292,42 @@ async function unzipArchive(file: Blob): Promise<Map<string, UnzippedEntry>> {
   });
   unzipper.register(UnzipInflate);
 
-  for (let offset = 0; offset < file.size; offset += ZIP_INPUT_CHUNK_SIZE) {
-    const data = new Uint8Array(
-      await file
-        .slice(offset, Math.min(offset + ZIP_INPUT_CHUNK_SIZE, file.size))
-        .arrayBuffer(),
+  let offset = prefixLength + headerLength;
+  let chunkIndex = 0;
+  while (offset < file.size) {
+    const lengthBytes = new Uint8Array(
+      await file.slice(offset, offset + 4).arrayBuffer(),
     );
-    unzipper.push(data, offset + data.byteLength >= file.size);
+    if (lengthBytes.byteLength !== 4) {
+      throw new Error("The encrypted backup chunk is truncated.");
+    }
+    const chunkLength = new DataView(lengthBytes.buffer).getUint32(0, false);
+    if (chunkLength < 16 || chunkLength > BACKUP_CHUNK_SIZE + 16) {
+      throw new Error("The encrypted backup contains an invalid chunk length.");
+    }
+    offset += 4;
+    if (offset + chunkLength > file.size) {
+      throw new Error("The encrypted backup ends before its final chunk.");
+    }
+    const ciphertext = new Uint8Array(
+      await file.slice(offset, offset + chunkLength).arrayBuffer(),
+    );
+    const plaintext = await decryptBackupChunk(context, chunkIndex, ciphertext);
+    zipBytesReceived += plaintext.byteLength;
+    unzipper.push(plaintext, offset + chunkLength >= file.size);
     if (unzipError) throw unzipError;
+    offset += chunkLength;
+    chunkIndex += 1;
   }
 
+  if (chunkIndex === 0) {
+    throw new Error("The encrypted backup contains no archive data.");
+  }
   if (unzipError) throw unzipError;
   for (const [name, entry] of entries) {
-    if (!entry.final) throw new Error("The archive entry did not finish: " + name);
+    if (!entry.final) {
+      throw new Error("The archive entry did not finish: " + name);
+    }
   }
   return entries;
 }
@@ -605,8 +629,7 @@ async function restoreEncryptedBackupWithLock(
   passphrase: string,
 ): Promise<BackupRestoreResult> {
   const header = await verifyBackupArchiveHeader(file);
-  const zipBlob = await decryptOuterArchive(file, passphrase);
-  const entries = await unzipArchive(zipBlob);
+  const entries = await unzipEncryptedArchive(file, passphrase);
   const manifestEntry = entries.get("manifest.json");
   if (!manifestEntry)
     throw new Error("The backup does not contain its required manifest.");
