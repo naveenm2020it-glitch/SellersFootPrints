@@ -359,8 +359,6 @@ async function exportEncryptedBackupWithLock(
       manifest: archiveManifest,
       encryptionHeader: encryption.header,
     };
-  }
-  
   } finally {
     try {
       await db.delete("operationJournal", operationId);
