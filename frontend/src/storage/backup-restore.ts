@@ -20,7 +20,7 @@ const MAX_ZIP_ENTRY_COUNT = 10_000;
 const ZIP_INPUT_CHUNK_SIZE = 64 * 1024;
 
 interface UnzippedEntry {
-  chunks: Uint8Array[];
+  blob: Blob | null;
   size: number;
   final: boolean;
 }
@@ -227,7 +227,8 @@ async function unzipArchive(file: Blob): Promise<Map<string, UnzippedEntry>> {
       stream.terminate();
       return;
     }
-    const entry: UnzippedEntry = { chunks: [], size: 0, final: false };
+    const chunks: Uint8Array[] = [];
+    const entry: UnzippedEntry = { blob: null, size: 0, final: false };
     entries.set(name, entry);
     stream.ondata = (error, data, final) => {
       if (error) {
@@ -235,10 +236,14 @@ async function unzipArchive(file: Blob): Promise<Map<string, UnzippedEntry>> {
         return;
       }
       if (data.byteLength > 0) {
-        entry.chunks.push(copyBytes(data));
+        chunks.push(copyBytes(data));
         entry.size += data.byteLength;
       }
-      if (final) entry.final = true;
+      if (final) {
+        entry.blob = new Blob(chunks.map(toArrayBuffer));
+        chunks.length = 0;
+        entry.final = true;
+      }
     };
     stream.start();
   });
@@ -259,6 +264,41 @@ async function unzipArchive(file: Blob): Promise<Map<string, UnzippedEntry>> {
     if (!entry.final) throw new Error("The archive entry did not finish: " + name);
   }
   return entries;
+}
+
+async function* readJsonLines(blob: Blob): AsyncGenerator<Record<string, unknown>> {
+  const reader = blob.stream().getReader();
+  const decoder = new TextDecoder();
+  let pending = "";
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      pending += decoder.decode(value, { stream: !done });
+      let newline = pending.indexOf("\n");
+      while (newline >= 0) {
+        const line = pending.slice(0, newline).trim();
+        pending = pending.slice(newline + 1);
+        if (line) {
+          const record: unknown = JSON.parse(line);
+          if (!record || typeof record !== "object" || Array.isArray(record)) {
+            throw new Error("The backup contains an invalid record.");
+          }
+          yield record as Record<string, unknown>;
+        }
+        newline = pending.indexOf("\n");
+      }
+      if (done) break;
+    }
+    if (pending.trim()) {
+      const record: unknown = JSON.parse(pending);
+      if (!record || typeof record !== "object" || Array.isArray(record)) {
+        throw new Error("The backup contains an invalid record.");
+      }
+      yield record as Record<string, unknown>;
+    }
+  } finally {
+    reader.releaseLock();
+  }
 }
 
 async function stageRecordBatch(
@@ -411,7 +451,8 @@ async function stageSourceFile(
   if (!manifest) {
     throw new Error("Restore validation failed: original file has no source manifest.");
   }
-  const blob = new Blob(entry.chunks.map(toArrayBuffer), { type: manifest.contentType });
+  const blob = entry.blob;
+  if (!blob) throw new Error("The original source-file entry is empty.");
   if (blob.size !== fileMeta.byteSize) {
     throw new Error(
       "Restore validation failed: original file size does not match its manifest.",
@@ -463,7 +504,8 @@ export async function restoreEncryptedBackup(
   const manifestEntry = entries.get("manifest.json");
   if (!manifestEntry)
     throw new Error("The backup does not contain its required manifest.");
-  const manifestBytes = new Blob(manifestEntry.chunks.map(toArrayBuffer)).text();
+  const manifestBytes = manifestEntry.blob?.text();
+  if (!manifestBytes) throw new Error("The backup manifest entry is empty.");
   const archiveManifest = validateArchiveManifest(JSON.parse(await manifestBytes));
   if (archiveManifest.archiveId !== header.archiveId) {
     throw new Error("The backup manifest does not match its encryption header.");
