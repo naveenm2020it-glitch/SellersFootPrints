@@ -170,6 +170,40 @@ describe("encrypted local backup export", () => {
     ).rejects.toThrow("Finish the current local storage");
   });
 
+  it("rejects conflicting IDs without overwriting existing workspace records", async () => {
+    const db = await openStorageDatabase();
+    const now = new Date().toISOString();
+    await db.put("modelConfigurations", {
+      configId: "conflicting-model",
+      version: 1,
+      name: "Backup version",
+      configuration: { source: "backup" },
+      createdAt: now,
+      updatedAt: now,
+    });
+    const backup = await exportEncryptedBackup({
+      selectedStores: ["modelConfigurations"],
+      passphrase: "correct horse battery staple",
+    });
+    await db.put("modelConfigurations", {
+      configId: "conflicting-model",
+      version: 1,
+      name: "Local version",
+      configuration: { source: "local" },
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await expect(
+      restoreEncryptedBackup(backup.blob, "correct horse battery staple"),
+    ).rejects.toThrow("Restore conflict");
+
+    const existing = await db.get("modelConfigurations", "conflicting-model");
+    expect(existing?.name).toBe("Local version");
+    expect(existing?.configuration).toEqual({ source: "local" });
+    expect(await db.count("operationJournal")).toBe(0);
+  });
+
   it("rejects an empty selection and a malformed backup signature", async () => {
     await expect(
       exportEncryptedBackup({
