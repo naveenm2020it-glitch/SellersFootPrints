@@ -164,7 +164,9 @@ function validateArchiveManifest(value: unknown): BackupArchiveManifest {
   for (const storeName of manifest.includedStores) {
     const count = manifest.storeCounts[storeName];
     if (!Number.isSafeInteger(count) || (count as number) < 0) {
-      throw new Error("The backup contains an invalid record count for " + storeName + ".");
+      throw new Error(
+        "The backup contains an invalid record count for " + storeName + ".",
+      );
     }
   }
   if (
@@ -176,8 +178,7 @@ function validateArchiveManifest(value: unknown): BackupArchiveManifest {
   const sourceIds = new Set<string>();
   const paths = new Set<string>();
   for (const item of manifest.sourceFiles) {
-    const expectedPath =
-      "source-files/" + encodeURIComponent(item.sourceId) + ".blob";
+    const expectedPath = "source-files/" + encodeURIComponent(item.sourceId) + ".blob";
     if (
       !item.sourceId ||
       item.path !== expectedPath ||
@@ -208,11 +209,10 @@ async function unzipEncryptedArchive(
   const header = await verifyBackupArchiveHeader(file);
   const prefixLength = BACKUP_MAGIC.byteLength + 4;
   const prefix = new Uint8Array(await file.slice(0, prefixLength).arrayBuffer());
-  const headerLength = new DataView(
-    prefix.buffer,
-    BACKUP_MAGIC.byteLength,
-    4,
-  ).getUint32(0, false);
+  const headerLength = new DataView(prefix.buffer, BACKUP_MAGIC.byteLength, 4).getUint32(
+    0,
+    false,
+  );
   const headerBytes = new Uint8Array(
     await file.slice(prefixLength, prefixLength + headerLength).arrayBuffer(),
   );
