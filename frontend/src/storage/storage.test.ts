@@ -14,7 +14,10 @@ import {
   saveNormalizedRows,
   saveSourceReport,
 } from "./repository";
-import { StorageQuotaExceededError } from "./manager";
+import {
+  STORAGE_OPERATION_STALE_AFTER_MS,
+  StorageQuotaExceededError,
+} from "./manager";
 import { STORAGE_DATABASE_NAME, STORAGE_WRITE_BATCH_SIZE } from "./schema";
 
 afterEach(async () => {
@@ -273,7 +276,7 @@ describe("phone-local IndexedDB foundation", () => {
       storeCursor: 0,
       counts: { sourceFiles: 1 },
       startedAt: now,
-      updatedAt: now,
+      updatedAt: new Date(Date.now() - STORAGE_OPERATION_STALE_AFTER_MS - 1_000).toISOString(),
     });
 
     await resumePendingSessionDeletions();
