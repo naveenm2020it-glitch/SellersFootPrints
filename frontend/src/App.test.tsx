@@ -71,9 +71,14 @@ describe("PWA manifest", () => {
   });
 
   it("links the manifest and matches browser theme color to system appearance", () => {
-    const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+    const html = readFileSync(
+      new URL("../index.html", import.meta.url),
+      "utf8",
+    );
 
-    expect(html).toContain('<link rel="manifest" href="/manifest.webmanifest" />');
+    expect(html).toContain(
+      '<link rel="manifest" href="/manifest.webmanifest" />',
+    );
     expect(html).toContain('media="(prefers-color-scheme: light)"');
     expect(html).toContain('media="(prefers-color-scheme: dark)"');
   });
