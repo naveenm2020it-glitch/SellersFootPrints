@@ -257,6 +257,11 @@ export async function deleteSessionData(
   const db = await openStorageDatabase();
   const tx = db.transaction("operationJournal", "readwrite");
   const journal = tx.objectStore("operationJournal");
+  const clearOperations = await journal.index("by-operation-type").getAll("clear-market-data");
+  if (clearOperations.some((item) => item.status === "active")) {
+    tx.abort();
+    throw new StorageOperationBlockedError("All market data is being cleared.");
+  }
   const existing = await journal.index("by-target-session").getAll(sessionId);
   let operation = existing.find(
     (item) => item.operationType === "session-delete" && item.status === "active",
@@ -365,7 +370,16 @@ export async function clearMarketData(): Promise<
   const db = await openStorageDatabase();
   const tx = db.transaction("operationJournal", "readwrite");
   const journal = tx.objectStore("operationJournal");
-  const active = await journal.index("by-operation-type").getAll("clear-market-data");
+  const [active, sessionDeletes] = await Promise.all([
+    journal.index("by-operation-type").getAll("clear-market-data"),
+    journal.index("by-operation-type").getAll("session-delete"),
+  ]);
+  if (sessionDeletes.some((item) => item.status === "active")) {
+    tx.abort();
+    throw new StorageOperationBlockedError(
+      "A session deletion is already running. Finish it before clearing all market data.",
+    );
+  }
   let operation = active.find((item) => item.status === "active");
 
   if (!operation) {
