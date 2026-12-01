@@ -124,7 +124,9 @@ function App() {
   async function retryStorageRecovery() {
     setStorageRecoveryRetrying(true);
     try {
-      await withLocalStorageOperationLock(resumePendingSessionDeletions);
+      await withLocalStorageOperationLock(() =>
+        resumePendingSessionDeletions({ force: true }),
+      );
       setStorageRecoveryError(false);
     } catch {
       setStorageRecoveryError(true);
@@ -215,7 +217,7 @@ function App() {
             <div className="storage-message" role="alert">
               <p>
                 A previous local-data operation could not finish. No completion receipt
-                was recorded.
+                was recorded. Close other Seller Footprints tabs before retrying.
               </p>
               <button
                 className="storage-action-button"
