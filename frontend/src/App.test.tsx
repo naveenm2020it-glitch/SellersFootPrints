@@ -88,7 +88,9 @@ describe("Workspace feedback states", () => {
 
   for (const state of states) {
     it(`renders the ${state.kind} state accessibly`, () => {
-      const markup = renderToStaticMarkup(createElement(FeedbackState, { kind: state.kind }));
+      const markup = renderToStaticMarkup(
+        createElement(FeedbackState, { kind: state.kind }),
+      );
 
       expect(markup).toContain(`role="${state.role}"`);
       expect(markup).toContain(state.title);
