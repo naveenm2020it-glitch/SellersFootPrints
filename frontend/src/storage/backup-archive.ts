@@ -67,7 +67,7 @@ function cleanBackupRecord(value: unknown): unknown {
     const object = value as Record<string, unknown>;
     return Object.fromEntries(
       Object.entries(object)
-        .filter(([key]) => key !== "restoreBatchId")
+        .filter(([key]) => key !== "restoreBatchId" && key !== "writeBatchId")
         .map(([key, item]) => [key, cleanBackupRecord(item)]),
     );
   }
@@ -220,6 +220,12 @@ export async function exportEncryptedBackup(
   options: BackupExportOptions,
 ): Promise<EncryptedBackupExport> {
   const db = await openStorageDatabase();
+  const activeOperations = await db.getAll("operationJournal");
+  if (activeOperations.some((operation) => operation.status === "active")) {
+    throw new Error(
+      "Finish the current local storage, deletion or restore operation before creating a backup.",
+    );
+  }
   const selectedStores = resolveStoreDependencies(options.selectedStores);
   const archiveId = createArchiveId();
   const sourceFiles = selectedStores.includes("sourceFiles")
