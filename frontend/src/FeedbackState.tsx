@@ -27,7 +27,8 @@ const FEEDBACK_COPY: Record<FeedbackKind, { title: string; description: string }
   },
   offline: {
     title: "You're offline",
-    description: "Cached application screens may still open, but actions that require a network connection may be unavailable.",
+    description:
+      "Cached application screens may still open, but actions that require a network connection may be unavailable.",
   },
 };
 
