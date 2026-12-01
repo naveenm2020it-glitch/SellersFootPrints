@@ -311,10 +311,7 @@ export async function saveNormalizedRows(
 
 async function rollbackNormalizationWriteBatch(operationId: string): Promise<void> {
   const db = await openStorageDatabase();
-  for (const storeName of [
-    "normalizedIndexRows",
-    "normalizedOptionRows",
-  ] as const) {
+  for (const storeName of ["normalizedIndexRows", "normalizedOptionRows"] as const) {
     while (true) {
       const tx = db.transaction([storeName, "operationJournal"], "readwrite");
       const journal = tx.objectStore("operationJournal");
@@ -381,11 +378,13 @@ export async function deleteSessionData(
   const db = await openStorageDatabase();
   const tx = db.transaction("operationJournal", "readwrite");
   const journal = tx.objectStore("operationJournal");
-  const [clearOperations, restoreOperations, normalizationOperations] = await Promise.all([
-    journal.index("by-operation-type").getAll("clear-market-data"),
-    journal.index("by-operation-type").getAll("restore"),
-    journal.index("by-target-session").getAll(sessionId),
-  ]);
+  const [clearOperations, restoreOperations, normalizationOperations] = await Promise.all(
+    [
+      journal.index("by-operation-type").getAll("clear-market-data"),
+      journal.index("by-operation-type").getAll("restore"),
+      journal.index("by-target-session").getAll(sessionId),
+    ],
+  );
   if (
     clearOperations.some((item) => item.status === "active") ||
     restoreOperations.some((item) => item.status === "active") ||
@@ -507,12 +506,13 @@ export async function clearMarketData(): Promise<
   const db = await openStorageDatabase();
   const tx = db.transaction("operationJournal", "readwrite");
   const journal = tx.objectStore("operationJournal");
-  const [active, sessionDeletes, restoreOperations, normalizationOperations] = await Promise.all([
-    journal.index("by-operation-type").getAll("clear-market-data"),
-    journal.index("by-operation-type").getAll("session-delete"),
-    journal.index("by-operation-type").getAll("restore"),
-    journal.index("by-operation-type").getAll("normalization-write"),
-  ]);
+  const [active, sessionDeletes, restoreOperations, normalizationOperations] =
+    await Promise.all([
+      journal.index("by-operation-type").getAll("clear-market-data"),
+      journal.index("by-operation-type").getAll("session-delete"),
+      journal.index("by-operation-type").getAll("restore"),
+      journal.index("by-operation-type").getAll("normalization-write"),
+    ]);
   if (normalizationOperations.some((item) => item.status === "active")) {
     tx.abort();
     await tx.done.catch(() => undefined);
@@ -733,12 +733,17 @@ export async function getStorageInventory(): Promise<StorageInventory> {
   );
   const activeWriteBatches = new Set(
     operations
-      .filter((item) => item.operationType === "normalization-write" && item.status === "active")
+      .filter(
+        (item) =>
+          item.operationType === "normalization-write" && item.status === "active",
+      )
       .map((item) => item.operationId),
   );
   const isVisible = (item: { restoreBatchId?: string }) =>
     (!item.restoreBatchId || !activeRestoreBatches.has(item.restoreBatchId)) &&
-    (!("writeBatchId" in item) || !item.writeBatchId || !activeWriteBatches.has(item.writeBatchId as string));
+    (!("writeBatchId" in item) ||
+      !item.writeBatchId ||
+      !activeWriteBatches.has(item.writeBatchId as string));
   const deletingSessions = new Set(
     operations
       .filter(
