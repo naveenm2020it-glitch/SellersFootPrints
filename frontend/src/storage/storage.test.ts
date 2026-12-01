@@ -146,9 +146,9 @@ describe("phone-local IndexedDB foundation", () => {
       payload: { synthetic: true, index },
     }));
 
-    await expect(saveNormalizedRows("normalizedIndexRows", rows)).rejects.toThrow(
-      "ConstraintError",
-    );
+    await expect(saveNormalizedRows("normalizedIndexRows", rows)).rejects.toMatchObject({
+      name: "ConstraintError",
+    });
 
     const saved = await db.getAll("normalizedIndexRows");
     expect(saved).toHaveLength(1);
