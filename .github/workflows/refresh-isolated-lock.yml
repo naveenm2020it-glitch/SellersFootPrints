@@ -21,7 +21,7 @@ jobs:
         with:
           node-version: 22
       - name: Generate lockfile for exact manifest versions
-        run: npm install --package-lock-only --ignore-scripts --no-audit
+        run: rm -f package-lock.json && npm install --package-lock-only --ignore-scripts --no-audit
       - name: Commit refreshed lockfile to isolated branch
         working-directory: ${{ github.workspace }}
         run: |
