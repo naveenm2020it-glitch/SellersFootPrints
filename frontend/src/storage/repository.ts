@@ -698,7 +698,9 @@ export async function resumePendingSessionDeletions(
   for (const operation of clearOperations) {
     if (
       operation.status === "active" &&
-      (supportsCrossTabStorageLocks() || options.force || isStorageOperationStale(operation.updatedAt))
+      (supportsCrossTabStorageLocks() ||
+        options.force ||
+        isStorageOperationStale(operation.updatedAt))
     ) {
       await resumeClearMarketData(operation.operationId);
     }
