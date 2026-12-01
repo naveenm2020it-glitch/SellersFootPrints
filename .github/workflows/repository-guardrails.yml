@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: frontend-checks-${{ github.ref }}
@@ -37,17 +37,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Generate npm lockfile when missing
-        run: |
-          if [ ! -f package-lock.json ]; then
-            npm install --package-lock-only --ignore-scripts
-          fi
-      - name: Refresh lockfile when manifest differs
-        run: |
-          if ! node -e 'const p=require("./package.json"); const l=require("./package-lock.json").packages[""]; for (const key of ["dependencies","devDependencies"]) { const a=Object.keys(p[key]||{}).sort().map(k=>[k,p[key][k]]); const b=Object.keys(l[key]||{}).sort().map(k=>[k,l[key][k]]); if (JSON.stringify(a)!==JSON.stringify(b)) process.exit(1); }'; then
-            rm -f package-lock.json
-            npm install --package-lock-only --ignore-scripts
-          fi
       - name: Install exact locked dependencies
         run: npm ci
       - name: Audit production dependencies
@@ -59,20 +48,6 @@ jobs:
           node -e 'const a=require(process.env.RUNNER_TEMP+"/npm-audit.json"); for (const [name,v] of Object.entries(a.vulnerabilities||{})) console.log(name+" | "+v.severity+" | direct="+v.isDirect+" | fix="+JSON.stringify(v.fixAvailable));'
       - name: Type check
         run: npm run typecheck
-      - name: Format Phase 3 implementation files
-        if: startsWith(github.ref, 'refs/heads/phase/')
-        run: npx prettier --write src/storage/*.ts src/StorageSettings.tsx src/App.tsx src/styles.css
-      - name: Commit lockfile and formatting updates
-        if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/phase/')
-        working-directory: ${{ github.workspace }}
-        run: |
-          if [ -n "$(git status --porcelain -- frontend/src frontend/package-lock.json)" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add frontend/src frontend/package-lock.json
-            git commit -m "chore: refresh Phase 3 lockfile and formatting"
-            git push
-          fi
       - name: Check formatting
         run: npm run format:check
       - name: Lint
