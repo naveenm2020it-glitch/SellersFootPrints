@@ -271,6 +271,7 @@ export async function deleteSessionData(
   const clearOperations = await journal.index("by-operation-type").getAll("clear-market-data");
   if (clearOperations.some((item) => item.status === "active")) {
     tx.abort();
+    await tx.done.catch(() => undefined);
     throw new StorageOperationBlockedError("All market data is being cleared.");
   }
   const existing = await journal.index("by-target-session").getAll(sessionId);
@@ -387,6 +388,7 @@ export async function clearMarketData(): Promise<
   ]);
   if (sessionDeletes.some((item) => item.status === "active")) {
     tx.abort();
+    await tx.done.catch(() => undefined);
     throw new StorageOperationBlockedError(
       "A session deletion is already running. Finish it before clearing all market data.",
     );
@@ -539,6 +541,7 @@ export async function getStorageInventory(): Promise<StorageInventory> {
       "analysisRuns",
       "backtestRuns",
       "deletionReceipts",
+      "operationJournal",
     ],
     "readonly",
   );
@@ -546,9 +549,10 @@ export async function getStorageInventory(): Promise<StorageInventory> {
     sourceManifests,
     indexRows,
     optionRows,
-    analysisRuns,
-    backtestRuns,
+    allAnalysisRuns,
+    allBacktestRuns,
     deletionReceipts,
+    operations,
   ] = await Promise.all([
     tx.objectStore("sourceManifests").getAll(),
     tx.objectStore("normalizedIndexRows").getAll(),
@@ -556,18 +560,51 @@ export async function getStorageInventory(): Promise<StorageInventory> {
     tx.objectStore("analysisRuns").getAll(),
     tx.objectStore("backtestRuns").getAll(),
     tx.objectStore("deletionReceipts").getAll(),
+    tx.objectStore("operationJournal").getAll(),
   ]);
   await tx.done;
 
+  if (
+    operations.some(
+      (item) => item.operationType === "clear-market-data" && item.status === "active",
+    )
+  ) {
+    return {
+      sourceManifests: [],
+      analysisRuns: [],
+      backtestRuns: [],
+      sessionIds: [],
+      deletionReceipts: [],
+    };
+  }
+
+  const deletingSessions = new Set(
+    operations
+      .filter(
+        (item) => item.operationType === "session-delete" && item.status === "active",
+      )
+      .map((item) => item.targetSessionId)
+      .filter((id): id is string => Boolean(id)),
+  );
+  const visibleManifests = sourceManifests.filter(
+    (item) => !item.sessionId || !deletingSessions.has(item.sessionId),
+  );
+  const analysisRuns = allAnalysisRuns.filter(
+    (item) => !item.sessionIds.some((id) => deletingSessions.has(id)),
+  );
+  const backtestRuns = allBacktestRuns.filter(
+    (item) => !item.sessionIds.some((id) => deletingSessions.has(id)),
+  );
+
   const sessions = new Set<string>();
-  for (const item of sourceManifests) if (item.sessionId) sessions.add(item.sessionId);
-  for (const item of indexRows) sessions.add(item.sessionId);
-  for (const item of optionRows) sessions.add(item.sessionId);
+  for (const item of visibleManifests) if (item.sessionId) sessions.add(item.sessionId);
+  for (const item of indexRows) if (!deletingSessions.has(item.sessionId)) sessions.add(item.sessionId);
+  for (const item of optionRows) if (!deletingSessions.has(item.sessionId)) sessions.add(item.sessionId);
   for (const item of analysisRuns) for (const id of item.sessionIds) sessions.add(id);
   for (const item of backtestRuns) for (const id of item.sessionIds) sessions.add(id);
 
   return {
-    sourceManifests,
+    sourceManifests: visibleManifests,
     analysisRuns,
     backtestRuns,
     sessionIds: [...sessions].sort(),
