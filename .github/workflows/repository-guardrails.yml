@@ -56,6 +56,8 @@ jobs:
         run: npm ci
       - name: Type check
         run: npm run typecheck
+      - name: Print Prettier output for service worker test
+        run: npx prettier src/service-worker.test.ts
       - name: Check formatting
         run: npm run format:check
       - name: Lint
