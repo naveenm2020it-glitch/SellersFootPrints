@@ -14,12 +14,13 @@ import {
   saveNormalizedRows,
   saveSourceReport,
 } from "./repository";
-import { StorageQuotaExceededError } from "./manager";
+import { StorageOperationBlockedError, StorageQuotaExceededError } from "./manager";
 import { STORAGE_DATABASE_NAME, STORAGE_WRITE_BATCH_SIZE } from "./schema";
 
 afterEach(async () => {
   closeStorageDatabase();
   await deleteDB(STORAGE_DATABASE_NAME);
+  vi.unstubAllGlobals();
 });
 
 describe("phone-local IndexedDB foundation", () => {
@@ -315,6 +316,30 @@ describe("phone-local IndexedDB foundation", () => {
     expect(receipts).toHaveLength(1);
     expect(receipts[0].counts.sourceFiles).toBe(1);
     expect(receipts[0].counts.sourceManifests).toBe(1);
+  });
+
+  it("warns before retrying a recent operation when cross-tab locks are unavailable", async () => {
+    const db = await openStorageDatabase();
+    vi.stubGlobal("navigator", { locks: undefined });
+    const now = new Date().toISOString();
+    await db.put("operationJournal", {
+      operationId: "recent-normalization-operation",
+      operationType: "normalization-write",
+      status: "active",
+      targetSessionId: "recovery-session",
+      storeCursor: 0,
+      counts: {},
+      startedAt: now,
+      updatedAt: now,
+    });
+
+    await expect(resumePendingSessionDeletions()).rejects.toBeInstanceOf(
+      StorageOperationBlockedError,
+    );
+    expect(await db.count("operationJournal")).toBe(1);
+
+    await resumePendingSessionDeletions({ force: true });
+    expect(await db.count("operationJournal")).toBe(0);
   });
 
   it("retries interrupted restore and normalization rollback after explicit user action", async () => {
