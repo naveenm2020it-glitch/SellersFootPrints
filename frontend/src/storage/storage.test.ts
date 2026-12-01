@@ -51,17 +51,15 @@ describe("phone-local IndexedDB foundation", () => {
     );
   });
 
-  it("notifies when another open tab blocks a database upgrade", async () => {
-    const eventTarget = new EventTarget();
-    vi.stubGlobal("window", eventTarget);
+  it("closes this tab's connection when another tab requests a database upgrade", async () => {
     const appDatabase = await openStorageDatabase();
     const blockingDatabase = await openDB(STORAGE_DATABASE_NAME, 1);
+    let notifyBlocked!: () => void;
     const blockedEvent = new Promise<void>((resolve) => {
-      eventTarget.addEventListener("seller-footprints-db-blocked", () => resolve(), {
-        once: true,
-      });
+      notifyBlocked = resolve;
     });
     const upgrade = openDB(STORAGE_DATABASE_NAME, 2, {
+      blocked: notifyBlocked,
       upgrade(database) {
         database.createObjectStore("migrationProbe");
       },
@@ -69,15 +67,14 @@ describe("phone-local IndexedDB foundation", () => {
 
     try {
       await blockedEvent;
+      expect(() => appDatabase.transaction("appMeta")).toThrow();
       blockingDatabase.close();
       const upgradedDatabase = await upgrade;
       expect(upgradedDatabase.version).toBe(2);
       upgradedDatabase.close();
-      expect(appDatabase.version).toBe(1);
     } finally {
       blockingDatabase.close();
       closeStorageDatabase();
-      vi.unstubAllGlobals();
     }
   });
 
