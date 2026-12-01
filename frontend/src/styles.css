@@ -868,3 +868,38 @@ a {
     width: 100%;
   }
 }
+
+
+.storage-backup-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.storage-backup-options label,
+.storage-backup-confirm {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.storage-backup-options input,
+.storage-backup-confirm input {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  accent-color: var(--accent);
+}
+
+.storage-backup-confirm {
+  margin-top: 14px;
+}
+
+@media (max-width: 520px) {
+  .storage-backup-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
