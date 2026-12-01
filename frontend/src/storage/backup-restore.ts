@@ -346,17 +346,16 @@ async function stageRecordBatch(
   if (records.length === 0) return { inserted: 0, skipped: 0 };
   const db = await openStorageDatabase();
   const tx = db.transaction([storeName, "operationJournal"], "readwrite");
-  const journal = await tx.objectStore("operationJournal").get(batchId);
-  if (!journal || journal.operationType !== "restore" || journal.status !== "active") {
-    tx.abort();
-    await tx.done.catch(() => undefined);
-    throw new Error("The backup restore operation is no longer active.");
-  }
-
-  const store = tx.objectStore(storeName);
-  let inserted = 0;
-  let skipped = 0;
   try {
+    const journalStore = tx.objectStore("operationJournal");
+    const journal = await journalStore.get(batchId);
+    if (!journal || journal.operationType !== "restore" || journal.status !== "active") {
+      throw new Error("The backup restore operation is no longer active.");
+    }
+
+    const store = tx.objectStore(storeName);
+    let inserted = 0;
+    let skipped = 0;
     for (const record of records) {
       const key = getRecordKey(storeName, record);
       const existing = (await store.get(key)) as unknown as
@@ -379,6 +378,11 @@ async function stageRecordBatch(
       await store.add({ ...incoming, restoreBatchId: batchId } as never);
       inserted += 1;
     }
+    journal.counts[storeName] = (journal.counts[storeName] ?? 0) + inserted;
+    journal.counts.identicalRecordsSkipped =
+      (journal.counts.identicalRecordsSkipped ?? 0) + skipped;
+    journal.updatedAt = new Date().toISOString();
+    await journalStore.put(journal);
     await tx.done;
     return { inserted, skipped };
   } catch (error) {
@@ -441,9 +445,15 @@ async function validateRestoreReferences(batchId: string): Promise<void> {
   for (const storeName of ["normalizedIndexRows", "normalizedOptionRows"] as const) {
     const rows = await db.getAllFromIndex(storeName, "by-restore-batch", batchId);
     for (const row of rows) {
-      if (!(await db.get("sourceManifests", row.sourceId))) {
+      const manifest = await db.get("sourceManifests", row.sourceId);
+      if (!manifest) {
         throw new Error(
           "Restore validation failed: a normalized row has no source manifest.",
+        );
+      }
+      if (manifest.sessionId && manifest.sessionId !== row.sessionId) {
+        throw new Error(
+          "Restore validation failed: a normalized row has a conflicting session association.",
         );
       }
     }
@@ -459,6 +469,22 @@ async function validateRestoreReferences(batchId: string): Promise<void> {
           );
         }
       }
+    }
+  }
+
+  const manifests = await db.getAllFromIndex(
+    "sourceManifests",
+    "by-restore-batch",
+    batchId,
+  );
+  for (const manifest of manifests) {
+    if (
+      manifest.blobState === "present" &&
+      !(await db.get("sourceFiles", manifest.sourceId))
+    ) {
+      throw new Error(
+        "Restore validation failed: a source manifest marks an original Blob as present, but the Blob is missing.",
+      );
     }
   }
 
@@ -503,32 +529,58 @@ async function stageSourceFile(
   const existing = await db.get("sourceFiles", fileMeta.sourceId);
   if (existing) {
     const existingDigest = await sha256Blob(existing.blob);
-    if (existingDigest === digest) return { inserted: 0, skipped: 1 };
-    throw new Error(
-      "Restore conflict: source file " +
-        fileMeta.sourceId +
-        " already exists with different content.",
-    );
+    if (existingDigest !== digest) {
+      throw new Error(
+        "Restore conflict: source file " +
+          fileMeta.sourceId +
+          " already exists with different content.",
+      );
+    }
+    const skippedTx = db.transaction("operationJournal", "readwrite");
+    const operation = await skippedTx.store.get(batchId);
+    if (!operation || operation.status !== "active") {
+      skippedTx.abort();
+      await skippedTx.done.catch(() => undefined);
+      throw new Error("The backup restore operation is no longer active.");
+    }
+    operation.counts.identicalSourceFilesSkipped =
+      (operation.counts.identicalSourceFilesSkipped ?? 0) + 1;
+    operation.updatedAt = new Date().toISOString();
+    await skippedTx.store.put(operation);
+    await skippedTx.done;
+    return { inserted: 0, skipped: 1 };
   }
 
   const tx = db.transaction(["sourceFiles", "operationJournal"], "readwrite");
-  const operation = await tx.objectStore("operationJournal").get(batchId);
-  if (!operation || operation.status !== "active") {
-    tx.abort();
+  try {
+    const journal = tx.objectStore("operationJournal");
+    const operation = await journal.get(batchId);
+    if (!operation || operation.status !== "active") {
+      throw new Error("The backup restore operation is no longer active.");
+    }
+    await tx.objectStore("sourceFiles").add({
+      sourceId: fileMeta.sourceId,
+      sessionId: manifest.sessionId,
+      blob,
+      byteSize: blob.size,
+      contentType: manifest.contentType,
+      storedAt: new Date().toISOString(),
+      restoreBatchId: batchId,
+    });
+    operation.counts.sourceFiles = (operation.counts.sourceFiles ?? 0) + 1;
+    operation.updatedAt = new Date().toISOString();
+    await journal.put(operation);
+    await tx.done;
+    return { inserted: 1, skipped: 0 };
+  } catch (error) {
+    try {
+      tx.abort();
+    } catch {
+      // The transaction may already be aborted or complete.
+    }
     await tx.done.catch(() => undefined);
-    throw new Error("The backup restore operation is no longer active.");
+    throw error;
   }
-  await tx.objectStore("sourceFiles").add({
-    sourceId: fileMeta.sourceId,
-    sessionId: manifest.sessionId,
-    blob,
-    byteSize: blob.size,
-    contentType: manifest.contentType,
-    storedAt: new Date().toISOString(),
-    restoreBatchId: batchId,
-  });
-  await tx.done;
-  return { inserted: 1, skipped: 0 };
 }
 
 export async function restoreEncryptedBackup(
