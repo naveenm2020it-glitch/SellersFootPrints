@@ -118,14 +118,14 @@ function resolveStoreDependencies(selected: BackupStoreName[]): BackupStoreName[
     stores.add("sourceManifests");
   }
 
-  if (stores.has("analysisRuns") || stores.has("backtestRuns")) {
-    stores.add("normalizedIndexRows");
-    stores.add("normalizedOptionRows");
-  }
-
   if (stores.has("reportSummaries")) {
     stores.add("analysisRuns");
     stores.add("backtestRuns");
+  }
+
+  if (stores.has("analysisRuns") || stores.has("backtestRuns")) {
+    stores.add("normalizedIndexRows");
+    stores.add("normalizedOptionRows");
   }
 
   return BACKUP_STORE_NAMES.filter((name) => stores.has(name));
