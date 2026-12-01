@@ -92,12 +92,15 @@ function App() {
   );
   const [storageRecoveryError, setStorageRecoveryError] = useState(false);
   const [storageRecoveryRetrying, setStorageRecoveryRetrying] = useState(false);
+  const [databaseUpgradeBlocked, setDatabaseUpgradeBlocked] = useState(false);
   const activePage = NAVIGATION.find((item) => item.path === currentPath);
 
   useEffect(() => {
     const handlePopState = () => setCurrentPath(window.location.pathname);
     const handleOnline = () => setIsOnline(true);
     const handleOffline = () => setIsOnline(false);
+    const handleDatabaseBlocked = () => setDatabaseUpgradeBlocked(true);
+    const handleDatabaseReady = () => setDatabaseUpgradeBlocked(false);
     setIsOnline(navigator.onLine);
     setSupportsServiceWorker("serviceWorker" in navigator);
     void withLocalStorageOperationLock(resumePendingSessionDeletions).catch(() =>
@@ -106,11 +109,15 @@ function App() {
     window.addEventListener("popstate", handlePopState);
     window.addEventListener("online", handleOnline);
     window.addEventListener("offline", handleOffline);
+    window.addEventListener("seller-footprints-db-blocked", handleDatabaseBlocked);
+    window.addEventListener("seller-footprints-db-ready", handleDatabaseReady);
 
     return () => {
       window.removeEventListener("popstate", handlePopState);
       window.removeEventListener("online", handleOnline);
       window.removeEventListener("offline", handleOffline);
+      window.removeEventListener("seller-footprints-db-blocked", handleDatabaseBlocked);
+      window.removeEventListener("seller-footprints-db-ready", handleDatabaseReady);
     };
   }, []);
 
@@ -178,7 +185,7 @@ function App() {
         ))}
       </nav>
 
-      {(!isOnline || supportsServiceWorker === false || storageRecoveryError) && (
+      {(!isOnline || supportsServiceWorker === false || storageRecoveryError || databaseUpgradeBlocked) && (
         <div
           className="environment-notices"
           role="region"
@@ -186,6 +193,14 @@ function App() {
         >
           {!isOnline && <FeedbackState kind="offline" />}
           {supportsServiceWorker === false && <FeedbackState kind="unsupported" />}
+          {databaseUpgradeBlocked && (
+            <div className="storage-message" role="alert">
+              <p>A database upgrade is waiting for another open Seller Footprints tab. Close the other tab, then retry this connection.</p>
+              <button className="storage-action-button" type="button" onClick={() => window.location.reload()}>
+                Retry database connection
+              </button>
+            </div>
+          )}
           {storageRecoveryError && (
             <div className="storage-message" role="alert">
               <p>A previous local-data operation could not finish. No completion receipt was recorded.</p>
