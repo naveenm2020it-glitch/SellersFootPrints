@@ -83,16 +83,10 @@ function cleanBackupRecord(value: unknown): unknown {
   return value;
 }
 
-function copyBytes(bytes: Uint8Array): Uint8Array {
+function copyBytes(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
   const copy = new Uint8Array(bytes.byteLength);
   copy.set(bytes);
   return copy;
-}
-
-function toArrayBuffer(bytes: Uint8Array): ArrayBuffer {
-  const buffer = new ArrayBuffer(bytes.byteLength);
-  new Uint8Array(buffer).set(bytes);
-  return buffer;
 }
 
 function toHex(bytes: Uint8Array): string {
@@ -137,7 +131,7 @@ function resolveStoreDependencies(selected: BackupStoreName[]): BackupStoreName[
   return BACKUP_STORE_NAMES.filter((name) => stores.has(name));
 }
 
-function makeLengthFrame(length: number): Uint8Array {
+function makeLengthFrame(length: number): Uint8Array<ArrayBuffer> {
   const frame = new Uint8Array(4);
   new DataView(frame.buffer).setUint32(0, length, false);
   return frame;
