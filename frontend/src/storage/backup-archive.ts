@@ -130,90 +130,159 @@ function makeLengthFrame(length: number): Uint8Array {
   return frame;
 }
 
-async function createZipBlob(
+async function createEncryptedBackupBlob(
   archiveManifest: BackupArchiveManifest,
   selectedStores: BackupStoreName[],
   options: BackupExportOptions,
+  encryption: Awaited<ReturnType<typeof createBackupEncryptionContext>>,
 ): Promise<Blob> {
   const db = await openStorageDatabase();
-  const zipParts: BlobPart[] = [];
-  let resolveZip!: (blob: Blob) => void;
+  const headerBytes = new TextEncoder().encode(JSON.stringify(encryption.header));
+  if (headerBytes.byteLength > 16 * 1024) {
+    throw new Error("The backup encryption header is unexpectedly large.");
+  }
+
+  const outputParts: BlobPart[] = [
+    toArrayBuffer(BACKUP_MAGIC),
+    toArrayBuffer(makeLengthFrame(headerBytes.byteLength)),
+    toArrayBuffer(headerBytes),
+  ];
+  let encryptionQueue = Promise.resolve();
+  let chunkIndex = 0;
+  let completedBytes = 0;
   let rejectZip!: (error: Error) => void;
+
   const zipComplete = new Promise<Blob>((resolve, reject) => {
-    resolveZip = resolve;
     rejectZip = reject;
-  });
-  const zip = new Zip((error, chunk, final) => {
-    if (error) {
-      rejectZip(error);
-      return;
-    }
-    if (chunk.byteLength > 0) zipParts.push(toArrayBuffer(chunk));
-    if (final) resolveZip(new Blob(zipParts, { type: "application/zip" }));
-  });
-
-  try {
-    const manifestStream = new ZipDeflate("manifest.json", { level: 6 });
-    zip.add(manifestStream);
-    manifestStream.push(new TextEncoder().encode(JSON.stringify(archiveManifest)), true);
-
-    for (const storeName of selectedStores) {
-      if (options.signal?.aborted)
-        throw new DOMException("Backup export was cancelled.", "AbortError");
-      if (storeName === "sourceFiles") continue;
-
-      const tx = db.transaction(storeName, "readonly");
-      const stream = new ZipDeflate("records/" + storeName + ".jsonl", { level: 6 });
-      zip.add(stream);
-      const encoder = new TextEncoder();
-      let cursor = await tx.store.openCursor();
-      while (cursor) {
-        if (options.signal?.aborted) {
-          tx.abort();
-          throw new DOMException("Backup export was cancelled.", "AbortError");
-        }
-        const cleanedRecord = cleanBackupRecord(cursor.value) as Record<string, unknown>;
-        const record =
-          storeName === "sourceManifests" && !selectedStores.includes("sourceFiles")
-            ? { ...cleanedRecord, blobState: "deleted" }
-            : cleanedRecord;
-        stream.push(encoder.encode(JSON.stringify(record) + "\n"));
-        cursor = await cursor.continue();
+    const zip = new Zip((error, chunk, final) => {
+      if (error) {
+        reject(error);
+        return;
       }
-      stream.push(new Uint8Array(0), true);
-      await tx.done;
-    }
-
-    if (selectedStores.includes("sourceFiles")) {
-      const sourceFiles = await db.getAll("sourceFiles");
-      for (const source of sourceFiles) {
-        if (options.signal?.aborted) {
-          throw new DOMException("Backup export was cancelled.", "AbortError");
+      if (chunk.byteLength > 0) {
+        for (
+          let offset = 0;
+          offset < chunk.byteLength;
+          offset += BACKUP_CHUNK_SIZE
+        ) {
+          const plaintext = copyBytes(
+            chunk.subarray(offset, Math.min(offset + BACKUP_CHUNK_SIZE, chunk.byteLength)),
+          );
+          const index = chunkIndex++;
+          encryptionQueue = encryptionQueue.then(async () => {
+            const encrypted = await encryptBackupChunk(encryption, index, plaintext);
+            outputParts.push(
+              toArrayBuffer(makeLengthFrame(encrypted.byteLength)),
+              toArrayBuffer(encrypted),
+            );
+            completedBytes += plaintext.byteLength;
+            options.onProgress?.(completedBytes, 0);
+          });
         }
-        const path = "source-files/" + encodeURIComponent(source.sourceId) + ".blob";
-        const stream = new ZipPassThrough(path);
-        zip.add(stream);
-        for (let offset = 0; offset < source.blob.size; offset += STORAGE_CHUNK_SIZE) {
+      }
+      if (final) {
+        void encryptionQueue.then(
+          () =>
+            resolve(
+              new Blob(outputParts, {
+                type: "application/vnd.seller-footprints.backup",
+              }),
+            ),
+          (reason) =>
+            reject(reason instanceof Error ? reason : new Error("Backup encryption failed.")),
+        );
+      }
+    });
+
+    void (async () => {
+      try {
+        const manifestStream = new ZipDeflate("manifest.json", { level: 6 });
+        zip.add(manifestStream);
+        manifestStream.push(
+          new TextEncoder().encode(JSON.stringify(archiveManifest)),
+          true,
+        );
+
+        for (const storeName of selectedStores) {
           if (options.signal?.aborted) {
             throw new DOMException("Backup export was cancelled.", "AbortError");
           }
-          const bytes = new Uint8Array(
-            await source.blob
-              .slice(offset, Math.min(offset + STORAGE_CHUNK_SIZE, source.blob.size))
-              .arrayBuffer(),
-          );
-          stream.push(bytes);
-        }
-        stream.push(new Uint8Array(0), true);
-      }
-    }
+          if (storeName === "sourceFiles") continue;
 
-    zip.end();
-  } catch (error) {
-    rejectZip(
-      error instanceof Error ? error : new Error("Backup archive creation failed."),
-    );
-  }
+          const tx = db.transaction(storeName, "readonly");
+          const stream = new ZipDeflate(
+            "records/" + storeName + ".jsonl",
+            { level: 6 },
+          );
+          zip.add(stream);
+          const encoder = new TextEncoder();
+          let cursor = await tx.store.openCursor();
+          while (cursor) {
+            if (options.signal?.aborted) {
+              tx.abort();
+              throw new DOMException("Backup export was cancelled.", "AbortError");
+            }
+            const cleanedRecord = cleanBackupRecord(cursor.value) as Record<
+              string,
+              unknown
+            >;
+            const record =
+              storeName === "sourceManifests" &&
+              !selectedStores.includes("sourceFiles")
+                ? { ...cleanedRecord, blobState: "deleted" }
+                : cleanedRecord;
+            stream.push(encoder.encode(JSON.stringify(record) + "\n"));
+            cursor = await cursor.continue();
+          }
+          stream.push(new Uint8Array(0), true);
+          await tx.done;
+        }
+
+        if (selectedStores.includes("sourceFiles")) {
+          const tx = db.transaction("sourceFiles", "readonly");
+          let cursor = await tx.store.openCursor();
+          while (cursor) {
+            if (options.signal?.aborted) {
+              tx.abort();
+              throw new DOMException("Backup export was cancelled.", "AbortError");
+            }
+            const source = cursor.value;
+            const path =
+              "source-files/" + encodeURIComponent(source.sourceId) + ".blob";
+            const stream = new ZipPassThrough(path);
+            zip.add(stream);
+            for (
+              let offset = 0;
+              offset < source.blob.size;
+              offset += STORAGE_CHUNK_SIZE
+            ) {
+              if (options.signal?.aborted) {
+                tx.abort();
+                throw new DOMException("Backup export was cancelled.", "AbortError");
+              }
+              const bytes = new Uint8Array(
+                await source.blob
+                  .slice(offset, Math.min(offset + STORAGE_CHUNK_SIZE, source.blob.size))
+                  .arrayBuffer(),
+              );
+              stream.push(bytes);
+            }
+            stream.push(new Uint8Array(0), true);
+            cursor = await cursor.continue();
+          }
+          await tx.done;
+        }
+
+        zip.end();
+      } catch (error) {
+        rejectZip(
+          error instanceof Error
+            ? error
+            : new Error("Backup archive creation failed."),
+        );
+      }
+    })();
+  });
 
   return zipComplete;
 }
@@ -264,44 +333,61 @@ async function exportEncryptedBackupWithLock(
   try {
     const selectedStores = resolveStoreDependencies(options.selectedStores);
     const archiveId = createArchiveId();
-    const sourceFiles = selectedStores.includes("sourceFiles")
-      ? await db.getAll("sourceFiles")
-      : [];
-    const sourceManifests = selectedStores.includes("sourceManifests")
-      ? await db.getAll("sourceManifests")
-      : [];
+    const sourceManifests =
+      selectedStores.includes("sourceManifests")
+        ? await db.getAll("sourceManifests")
+        : [];
     const manifestById = new Map(sourceManifests.map((item) => [item.sourceId, item]));
     const fileEntries: BackupArchiveManifest["sourceFiles"] = [];
-    for (const source of sourceFiles) {
-      const sourceManifest = manifestById.get(source.sourceId);
-      if (!sourceManifest || sourceManifest.blobState !== "present") {
-        throw new Error(
-          "A source file is missing its active provenance manifest. Backup was stopped.",
-        );
+    let sourceFileCount = 0;
+
+    if (selectedStores.includes("sourceFiles")) {
+      const tx = db.transaction("sourceFiles", "readonly");
+      let cursor = await tx.store.openCursor();
+      while (cursor) {
+        if (options.signal?.aborted) {
+          tx.abort();
+          throw new DOMException("Backup export was cancelled.", "AbortError");
+        }
+        const source = cursor.value;
+        const sourceManifest = manifestById.get(source.sourceId);
+        if (!sourceManifest || sourceManifest.blobState !== "present") {
+          throw new Error(
+            "A source file is missing its active provenance manifest. Backup was stopped.",
+          );
+        }
+        if (
+          source.byteSize !== source.blob.size ||
+          sourceManifest.byteSize !== source.blob.size
+        ) {
+          throw new Error("A source file's recorded size does not match its stored Blob.");
+        }
+        const sha256 = await sha256Blob(source.blob, { signal: options.signal });
+        if (sha256 !== sourceManifest.sha256) {
+          throw new Error(
+            "A source file's SHA-256 does not match its provenance manifest.",
+          );
+        }
+        fileEntries.push({
+          sourceId: source.sourceId,
+          path: "source-files/" + encodeURIComponent(source.sourceId) + ".blob",
+          byteSize: source.byteSize,
+          sha256,
+        });
+        sourceFileCount += 1;
+        cursor = await cursor.continue();
       }
-      if (
-        source.byteSize !== source.blob.size ||
-        sourceManifest.byteSize !== source.blob.size
-      ) {
-        throw new Error("A source file's recorded size does not match its stored Blob.");
-      }
-      const sha256 = await sha256Blob(source.blob, { signal: options.signal });
-      if (sha256 !== sourceManifest.sha256) {
-        throw new Error("A source file's SHA-256 does not match its provenance manifest.");
-      }
-      fileEntries.push({
-        sourceId: source.sourceId,
-        path: "source-files/" + encodeURIComponent(source.sourceId) + ".blob",
-        byteSize: source.byteSize,
-        sha256,
-      });
+      await tx.done;
     }
+
     const storeCounts: Partial<Record<BackupStoreName, number>> = {};
     for (const storeName of selectedStores) {
       storeCounts[storeName] =
-        storeName === "sourceFiles" ? sourceFiles.length : await db.count(storeName);
+        storeName === "sourceFiles"
+          ? sourceFileCount
+          : await db.count(storeName);
     }
-  
+
     const archiveManifest: BackupArchiveManifest = {
       format: "SFP-LOCAL-WORKSPACE",
       version: 1,
@@ -312,50 +398,22 @@ async function exportEncryptedBackupWithLock(
       storeCounts,
       sourceFiles: fileEntries,
     };
-  
-    options.onProgress?.(
-      0,
-      sourceFiles.reduce((total, item) => total + item.byteSize, 0),
+
+    options.onProgress?.(0, 0);
+    const encryption = await createBackupEncryptionContext(
+      options.passphrase,
+      archiveId,
     );
-    const zipBlob = await createZipBlob(archiveManifest, selectedStores, options);
-    const encryption = await createBackupEncryptionContext(options.passphrase, archiveId);
-    const headerBytes = new TextEncoder().encode(JSON.stringify(encryption.header));
-    if (headerBytes.byteLength > 16 * 1024) {
-      throw new Error("The backup encryption header is unexpectedly large.");
-    }
-  
-    const outputParts: BlobPart[] = [
-      toArrayBuffer(BACKUP_MAGIC),
-      toArrayBuffer(makeLengthFrame(headerBytes.byteLength)),
-      toArrayBuffer(headerBytes),
-    ];
-    let completedBytes = 0;
-    let chunkIndex = 0;
-    for (let offset = 0; offset < zipBlob.size; offset += BACKUP_CHUNK_SIZE) {
-      if (options.signal?.aborted) {
-        throw new DOMException("Backup export was cancelled.", "AbortError");
-      }
-      const plaintext = new Uint8Array(
-        await zipBlob
-          .slice(offset, Math.min(offset + BACKUP_CHUNK_SIZE, zipBlob.size))
-          .arrayBuffer(),
-      );
-      const encrypted = await encryptBackupChunk(encryption, chunkIndex, plaintext);
-      outputParts.push(
-        toArrayBuffer(makeLengthFrame(encrypted.byteLength)),
-        toArrayBuffer(encrypted),
-      );
-      completedBytes += plaintext.byteLength;
-      chunkIndex += 1;
-      options.onProgress?.(completedBytes, zipBlob.size);
-    }
-  
-    const blob = new Blob(outputParts, {
-      type: "application/vnd.seller-footprints.backup",
-    });
+    const blob = await createEncryptedBackupBlob(
+      archiveManifest,
+      selectedStores,
+      options,
+      encryption,
+    );
     return {
       blob,
-      fileName: "seller-footprints-" + new Date().toISOString().slice(0, 10) + ".sfpbackup",
+      fileName:
+        "seller-footprints-" + new Date().toISOString().slice(0, 10) + ".sfpbackup",
       manifest: archiveManifest,
       encryptionHeader: encryption.header,
     };
