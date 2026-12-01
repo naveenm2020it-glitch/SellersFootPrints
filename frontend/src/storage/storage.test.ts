@@ -287,6 +287,52 @@ describe("phone-local IndexedDB foundation", () => {
     expect(receipts[0].counts.sourceManifests).toBe(1);
   });
 
+  it("retries interrupted restore and normalization rollback after explicit user action", async () => {
+    const db = await openStorageDatabase();
+    const now = new Date().toISOString();
+    await db.put("normalizedOptionRows", {
+      rowId: "restore-staged-row",
+      sessionId: "recovery-session",
+      sourceId: "recovery-source",
+      recordVersion: 1,
+      payload: { synthetic: true },
+      restoreBatchId: "interrupted-restore",
+    });
+    await db.put("normalizedIndexRows", {
+      rowId: "normalization-staged-row",
+      sessionId: "recovery-session",
+      sourceId: "recovery-source",
+      recordVersion: 1,
+      payload: { synthetic: true },
+      writeBatchId: "interrupted-normalization",
+    });
+    await db.put("operationJournal", {
+      operationId: "interrupted-restore",
+      operationType: "restore",
+      status: "active",
+      storeCursor: 0,
+      counts: {},
+      startedAt: now,
+      updatedAt: now,
+    });
+    await db.put("operationJournal", {
+      operationId: "interrupted-normalization",
+      operationType: "normalization-write",
+      status: "active",
+      targetSessionId: "recovery-session",
+      storeCursor: 0,
+      counts: {},
+      startedAt: now,
+      updatedAt: now,
+    });
+
+    await resumePendingSessionDeletions({ force: true });
+
+    expect(await db.count("normalizedOptionRows")).toBe(0);
+    expect(await db.count("normalizedIndexRows")).toBe(0);
+    expect(await db.count("operationJournal")).toBe(0);
+  });
+
   it("deletes a session and all dependent records but preserves model configurations", async () => {
     const db = await openStorageDatabase();
     const now = new Date().toISOString();
