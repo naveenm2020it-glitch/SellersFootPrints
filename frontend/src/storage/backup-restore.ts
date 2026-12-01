@@ -226,7 +226,7 @@ async function unzipEncryptedArchive(
     if (
       !name ||
       name.startsWith("/") ||
-      name.includes("\\\\") ||
+      name.includes("\\") ||
       name.split("/").some((part) => part === ".." || part === ".") ||
       !(
         name === "manifest.json" ||
@@ -390,6 +390,11 @@ async function stageRecordBatch(
         | undefined;
       const incoming = withoutRestoreBatch(record);
       if (existing) {
+        if (existing.restoreBatchId === batchId) {
+          throw new Error(
+            "The backup contains a duplicate record ID in " + storeName + ": " + key + ".",
+          );
+        }
         if (canonicalJson(existing) === canonicalJson(incoming)) {
           skipped += 1;
           continue;
