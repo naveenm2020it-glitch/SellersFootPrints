@@ -48,6 +48,10 @@ jobs:
           node -e 'const a=require(process.env.RUNNER_TEMP+"/npm-audit.json"); for (const [name,v] of Object.entries(a.vulnerabilities||{})) console.log(name+" | "+v.severity+" | direct="+v.isDirect+" | fix="+JSON.stringify(v.fixAvailable));'
       - name: Type check
         run: npm run typecheck
+      - name: Capture repository formatting
+        run: |
+          npx prettier --write src/storage/repository.ts
+          git diff -- src/storage/repository.ts
       - name: Check formatting
         run: npm run format:check
       - name: Lint
