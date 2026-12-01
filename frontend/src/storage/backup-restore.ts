@@ -283,7 +283,7 @@ async function unzipEncryptedArchive(
         chunks.push(copyBytes(data));
       }
       if (final && !unzipError) {
-        entry.blob = new Blob(chunks.map(toArrayBuffer));
+        entry.blob = new Blob(chunks);
         chunks.length = 0;
         entry.final = true;
       }
