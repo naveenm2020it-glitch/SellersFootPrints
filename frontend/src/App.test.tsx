@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import App from "./App";
+import App, { StorageRecoveryNotice } from "./App";
 import { FeedbackState, type FeedbackKind } from "./FeedbackState";
 
 describe("App layout", () => {
@@ -100,6 +100,39 @@ describe("Workspace feedback states", () => {
       expect(markup).toContain("feedback-state");
     });
   }
+});
+
+describe("Local storage recovery notice", () => {
+  it("shows an accessible retry action after interrupted local recovery", () => {
+    const markup = renderToStaticMarkup(
+      createElement(StorageRecoveryNotice, {
+        databaseUpgradeBlocked: false,
+        storageRecoveryError: true,
+        storageRecoveryRetrying: false,
+        onRetry: () => undefined,
+        onReload: () => undefined,
+      }),
+    );
+
+    expect(markup).toContain('role="alert"');
+    expect(markup).toContain("A previous local-data operation could not finish.");
+    expect(markup).toContain("Retry local recovery");
+  });
+
+  it("explains how to recover from a blocked database upgrade", () => {
+    const markup = renderToStaticMarkup(
+      createElement(StorageRecoveryNotice, {
+        databaseUpgradeBlocked: true,
+        storageRecoveryError: false,
+        storageRecoveryRetrying: false,
+        onRetry: () => undefined,
+        onReload: () => undefined,
+      }),
+    );
+
+    expect(markup).toContain("A database upgrade is waiting for another open Seller Footprints tab.");
+    expect(markup).toContain("Retry database connection");
+  });
 });
 
 describe("Workspace safety boundaries", () => {
