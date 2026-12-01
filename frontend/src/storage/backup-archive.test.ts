@@ -133,7 +133,7 @@ describe("encrypted local backup export", () => {
     ).rejects.toThrow("Select at least one data group");
 
     await expect(verifyBackupArchiveHeader(new Blob(["X".repeat(15)]))).rejects.toThrow(
-      "not a valid Seller Footprints backup",
+      "does not have a Seller Footprints backup signature",
     );
   });
 });
