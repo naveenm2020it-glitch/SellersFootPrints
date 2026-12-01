@@ -246,14 +246,14 @@ Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until e
 
 ## Phase 2 — Mobile PWA foundation and interface shell
 
-**Status:** REVIEW_REQUIRED — P02-01–P02-16 checked; owner approval and PR #29 merge pending — 1 December 2026  
+**Status:** COMPLETED — owner-approved and merged on 1 December 2026  
 **Working branch:** `phase/2-mobile-pwa-foundation`  
 **Starting commit (main):** `67a92568ab1f5fb75e57090fd354e4f09a3fac40`  
 **Objective:** Deliver an installable, usable mobile application shell.
 
 **Closeout report:** [PHASE-2-CLOSEOUT.md](../phase-reports/PHASE-2-CLOSEOUT.md)  
 **Reviewed implementation head:** `4e779ac7db66a84141b1ab9cf51f8bb27babb006`  
-**Closeout status — 1 December 2026:** All Phase 2 checklist items P02-01–P02-16 are checked with evidence. U-01–U-13 are satisfied; the owner explicitly approved Phase 2 closeout on 1 December 2026. U-14 (approved PR merge) and U-15 (final post-merge record) remain open pending the merge and final record. Phase 2 is REVIEW_REQUIRED until then.
+**Completion record — 1 December 2026:** Phase 2 completed after explicit owner approval of the closeout report and merge of [PR #29](https://github.com/naveenm2020it-glitch/SellersFootPrints/pull/29) into `main`. **Merge commit SHA:** [`15d8e3e27a494d244f5e47a6f98d6e85a2c93bfb`](https://github.com/naveenm2020it-glitch/SellersFootPrints/commit/15d8e3e27a494d244f5e47a6f98d6e85a2c93bfb). **Merged at:** 1 December 2026, 11:12:22 UTC (16:42:22 IST). **Closeout evidence:** [PHASE-2-CLOSEOUT.md](../phase-reports/PHASE-2-CLOSEOUT.md). P02-01–P02-16 and U-01–U-15 are complete with evidence. This completion covers the static React/Vite PWA foundation only; NSE report import, phone-local market-data storage, FSF/PPF calculations and backtesting remain in later phases. No production deployment was performed.
 
 **Owner-approved interface direction — 30 November 2026:** Use a premium, restrained iPhone-inspired visual language without copying Apple's proprietary interface assets. Provide a blue-and-white light theme and a near-black dark theme. Default appearance follows the device/system appearance preference; Settings may offer System, Light and Dark overrides, with System as the default. Use a consistent set of clean, minimal line icons with restrained stroke weight, clear alignment and no decorative clutter. Apply consistent rounded surfaces, subtle borders, restrained shadows, readable system-style typography, accessible contrast and touch-friendly controls. The visual treatment applies across navigation, cards, buttons, inputs, dialogs and charts. Treat this as the design direction for P02-02 and the UI shell; it does not add or change checklist IDs.
 
@@ -820,5 +820,6 @@ The project cannot be declared complete or ready for use if any of the following
 | 2.5 | 1-Dec-2026 | Recorded owner-supplied Android device and Chrome versions (Google Pixel 7a, Android 17, Chrome 158.0.8127.92); checked P02-16 | Owner-supplied device details; Phase 2 REVIEW_REQUIRED pending closeout approval/merge |
 | 2.6 | 1-Dec-2026 | Completed the Phase 2 checklist/evidence audit; corrected README status; added PHASE-2-CLOSEOUT.md; recorded U-01–U-12 complete and U-13–U-15 pending | Phase 2 REVIEW_REQUIRED pending owner approval and merge |
 | 2.7 | 1-Dec-2026 | Recorded explicit owner approval of the Phase 2 closeout; marked U-13 satisfied; updated closeout report | U-14 PR merge and U-15 final record remain pending |
+| 2.8 | 1-Dec-2026 | Completed Phase 2 after owner approval; merged PR #29 into `main`; recorded completion date, merge SHA, successful CI evidence and final closeout report | Owner approved; PR #29 merged; Phase 2 COMPLETED |
 
 **End of master roadmap.** All project work must trace back to a phase checklist, analytical requirement, data contract or approved change record in this roadmap pack.
