@@ -293,7 +293,9 @@ Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until e
 - [x] `P02-12` Verify the PWA reopens after its application assets have been cached.
 
 **P02-12 owner-device offline reopen verification — 1 December 2026:** The owner confirmed that after the application had been opened and its assets cached, the installed Seller Footprints app successfully reopened with the network disabled. This satisfies the app-shell offline-reopen check for the installed PWA. This does not claim that report import, market-data operations, analysis or other network-dependent features work offline; those workflows are not implemented in this phase and must remain explicit about their requirements. P02-12 is checked on the basis of owner confirmation.
-- [ ] `P02-13` Verify no login, API server or database is required.
+- [x] `P02-13` Verify no login, API server or database is required.
+
+**P02-13 static-only architecture verification — 1 December 2026:** Reviewed the complete Phase 2 repository tree (45 tracked files) and the frontend entry point, React application, package manifest, HTML entry document, service worker, Render Blueprint and deployed Render service configuration. The frontend contains no authentication/login flow, API client/server route, backend package, database driver or database configuration. Its production dependencies are React and React DOM; the hosting resource is a Render `static_site` publishing `frontend/dist`, with no web API process or database service. The service worker performs only same-origin static app-shell/document and built-asset requests; it does not call a market-data API. The current Phase 2 shell therefore does not require login, an API server or a database. This verifies the current foundation only and does not prohibit the separately planned phone-local storage implementation in Phase 3. P02-13 is checked.
 - [ ] `P02-14` Verify the UI contains no live-price claims, broker links or order-execution controls.
 - [ ] `P02-15` Verify initial screen works with no market data imported.
 - [ ] `P02-16` Record mobile browser/device versions used for acceptance.
