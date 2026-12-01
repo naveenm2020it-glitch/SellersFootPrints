@@ -101,3 +101,20 @@ describe("Workspace feedback states", () => {
     });
   }
 });
+
+describe("Workspace safety boundaries", () => {
+  it("does not expose live-price, broker or order-execution controls", () => {
+    const markup = renderToStaticMarkup(createElement(App));
+    const hrefs = [...markup.matchAll(/href="([^"]+)"/g)].map((match) => match[1]);
+
+    expect(markup).toContain("No live prices, live OI or intraday seller");
+    expect(markup).not.toContain("<button");
+    expect(markup).not.toContain("<form");
+    expect(markup).not.toContain("<input");
+    expect(markup).not.toContain("Place order");
+    expect(markup).not.toContain("Execute order");
+    expect(hrefs.every((href) => href.startsWith("/") && !href.startsWith("//"))).toBe(
+      true,
+    );
+  });
+});
