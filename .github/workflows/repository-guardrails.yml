@@ -37,7 +37,10 @@ jobs:
         with:
           node-version: 22
       - name: Generate npm lockfile when missing
-        run: npm install --package-lock-only --ignore-scripts
+        run: |
+          if [ ! -f package-lock.json ]; then
+            npm install --package-lock-only --ignore-scripts
+          fi
       - name: Commit generated lockfile to Phase 2 branch
         if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/phase/')
         working-directory: .
