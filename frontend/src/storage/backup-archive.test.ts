@@ -256,6 +256,117 @@ describe("encrypted local backup export", () => {
     );
   });
 
+  it("rejects unsupported database schema versions", async () => {
+    const archiveId = "unsupported-schema-archive";
+    const manifest = JSON.stringify({
+      format: "SFP-LOCAL-WORKSPACE",
+      version: 1,
+      archiveId,
+      createdAt: "2026-12-01T00:00:00.000Z",
+      databaseSchemaVersion: 2,
+      includedStores: ["modelConfigurations"],
+      storeCounts: { modelConfigurations: 0 },
+      sourceFiles: [],
+    });
+    const backup = await createEncryptedFixture({ "manifest.json": manifest }, archiveId);
+
+    await expect(
+      restoreEncryptedBackup(backup, TEST_BACKUP_PASSPHRASE),
+    ).rejects.toThrow("incomplete or unsupported");
+  });
+
+  it("rejects duplicate source-file paths in the archive manifest", async () => {
+    const archiveId = "duplicate-source-path-archive";
+    const sourceFile = {
+      sourceId: "duplicate-source",
+      path: "source-files/duplicate-source.blob",
+      byteSize: 5,
+      sha256: "0".repeat(64),
+    };
+    const manifest = JSON.stringify({
+      format: "SFP-LOCAL-WORKSPACE",
+      version: 1,
+      archiveId,
+      createdAt: "2026-12-01T00:00:00.000Z",
+      databaseSchemaVersion: 1,
+      includedStores: ["sourceFiles", "sourceManifests"],
+      storeCounts: { sourceFiles: 2, sourceManifests: 0 },
+      sourceFiles: [sourceFile, sourceFile],
+    });
+    const backup = await createEncryptedFixture({ "manifest.json": manifest }, archiveId);
+
+    await expect(
+      restoreEncryptedBackup(backup, TEST_BACKUP_PASSPHRASE),
+    ).rejects.toThrow("invalid metadata");
+  });
+
+  it("rejects source Blobs whose SHA-256 differs from the manifest", async () => {
+    const db = await openStorageDatabase();
+    const archiveId = "source-hash-mismatch-archive";
+    const sourceId = "source-hash-mismatch";
+    const now = "2026-12-01T00:00:00.000Z";
+    const wrongHash = "0".repeat(64);
+    const sourceManifest = {
+      sourceId,
+      sessionId: "source-hash-session",
+      originalFileName: "synthetic.csv",
+      contentType: "text/csv",
+      byteSize: 5,
+      sha256: wrongHash,
+      blobState: "present",
+      importedAt: now,
+      updatedAt: now,
+      schemaVersion: 1,
+    };
+    const manifest = JSON.stringify({
+      format: "SFP-LOCAL-WORKSPACE",
+      version: 1,
+      archiveId,
+      createdAt: now,
+      databaseSchemaVersion: 1,
+      includedStores: ["sourceFiles", "sourceManifests"],
+      storeCounts: { sourceFiles: 1, sourceManifests: 1 },
+      sourceFiles: [
+        {
+          sourceId,
+          path: "source-files/" + encodeURIComponent(sourceId) + ".blob",
+          byteSize: 5,
+          sha256: wrongHash,
+        },
+      ],
+    });
+    const backup = await createEncryptedFixture({
+      "manifest.json": manifest,
+      "records/sourceManifests.jsonl": JSON.stringify(sourceManifest) + "\n",
+      ["source-files/" + encodeURIComponent(sourceId) + ".blob"]: "wrong",
+    }, archiveId);
+
+    await expect(
+      restoreEncryptedBackup(backup, TEST_BACKUP_PASSPHRASE),
+    ).rejects.toThrow("SHA-256 does not match");
+    expect(await db.count("sourceFiles")).toBe(0);
+    expect(await db.count("sourceManifests")).toBe(0);
+    expect(await db.count("operationJournal")).toBe(0);
+  });
+
+  it("rejects oversized encryption headers before reading their contents", async () => {
+    const archiveId = "oversized-header-archive";
+    const backup = await createEncryptedFixture({
+      "manifest.json": makeModelManifest(archiveId),
+      "records/modelConfigurations.jsonl": "",
+    }, archiveId);
+    const magic = new TextEncoder().encode("SFPBACKUP1\n");
+    const oversizedHeader = new Blob([
+      magic,
+      makeLengthFrame(16 * 1024 + 1),
+      backup.slice(magic.byteLength + 4),
+    ]);
+
+    await expect(
+      restoreEncryptedBackup(oversizedHeader, TEST_BACKUP_PASSPHRASE),
+    ).rejects.toThrow("header");
+  });
+
   it("rejects highly compressed archives that exceed the aggregate ratio limit", async () => {
     const archiveId = "compression-bomb-archive";
     const backup = await createEncryptedFixture(
