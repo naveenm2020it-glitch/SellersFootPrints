@@ -212,9 +212,7 @@ export function saveNormalizedRows(
   storeName: "normalizedIndexRows" | "normalizedOptionRows",
   rows: NormalizedRecord[],
 ): Promise<number> {
-  return withLocalStorageOperationLock(() =>
-    saveNormalizedRowsWithLock(storeName, rows),
-  );
+  return withLocalStorageOperationLock(() => saveNormalizedRowsWithLock(storeName, rows));
 }
 
 async function saveNormalizedRowsWithLock(
@@ -532,14 +530,19 @@ export async function clearMarketData(): Promise<
   const db = await openStorageDatabase();
   const tx = db.transaction("operationJournal", "readwrite");
   const journal = tx.objectStore("operationJournal");
-  const [active, sessionDeletes, restoreOperations, normalizationOperations, backupExports] =
-    await Promise.all([
-      journal.index("by-operation-type").getAll("clear-market-data"),
-      journal.index("by-operation-type").getAll("session-delete"),
-      journal.index("by-operation-type").getAll("restore"),
-      journal.index("by-operation-type").getAll("normalization-write"),
-      journal.index("by-operation-type").getAll("backup-export"),
-    ]);
+  const [
+    active,
+    sessionDeletes,
+    restoreOperations,
+    normalizationOperations,
+    backupExports,
+  ] = await Promise.all([
+    journal.index("by-operation-type").getAll("clear-market-data"),
+    journal.index("by-operation-type").getAll("session-delete"),
+    journal.index("by-operation-type").getAll("restore"),
+    journal.index("by-operation-type").getAll("normalization-write"),
+    journal.index("by-operation-type").getAll("backup-export"),
+  ]);
   if (backupExports.some((item) => item.status === "active")) {
     tx.abort();
     await tx.done.catch(() => undefined);
@@ -762,14 +765,19 @@ export async function getStorageInventory(): Promise<StorageInventory> {
     ],
     "readonly",
   );
-  const [sourceManifests, allAnalysisRuns, allBacktestRuns, deletionReceipts, operations] =
-    await Promise.all([
-      tx.objectStore("sourceManifests").getAll(),
-      tx.objectStore("analysisRuns").getAll(),
-      tx.objectStore("backtestRuns").getAll(),
-      tx.objectStore("deletionReceipts").getAll(),
-      tx.objectStore("operationJournal").getAll(),
-    ]);
+  const [
+    sourceManifests,
+    allAnalysisRuns,
+    allBacktestRuns,
+    deletionReceipts,
+    operations,
+  ] = await Promise.all([
+    tx.objectStore("sourceManifests").getAll(),
+    tx.objectStore("analysisRuns").getAll(),
+    tx.objectStore("backtestRuns").getAll(),
+    tx.objectStore("deletionReceipts").getAll(),
+    tx.objectStore("operationJournal").getAll(),
+  ]);
   await tx.done;
 
   if (
