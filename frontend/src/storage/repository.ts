@@ -41,6 +41,7 @@ async function assertStorageWritable<
     "readwrite"
   >,
   sessionIds: string[] = [],
+  ignoreOperationId?: string,
 ) {
   const [activeClearOperations, activeRestores] = await Promise.all([
     journalStore.index("by-operation-type").getAll("clear-market-data"),
@@ -62,11 +63,14 @@ async function assertStorageWritable<
     if (
       operations.some(
         (item: OperationJournalRecord) =>
-          item.operationType === "session-delete" && item.status === "active",
+          item.status === "active" &&
+          item.operationId !== ignoreOperationId &&
+          (item.operationType === "session-delete" ||
+            item.operationType === "normalization-write"),
       )
     ) {
       throw new StorageOperationBlockedError(
-        "This session is being deleted. Wait until deletion finishes.",
+        "Another operation is modifying this session. Try again after it finishes.",
       );
     }
   }
@@ -203,17 +207,53 @@ export async function saveNormalizedRows(
   if (rows.some((row) => !row.rowId || !row.sourceId)) {
     throw new TypeError("Every normalized row needs a row ID and source ID.");
   }
-
+  const sessionId = sessionIds[0];
   const db = await openStorageDatabase();
-  let written = 0;
-  for (let offset = 0; offset < rows.length; offset += STORAGE_WRITE_BATCH_SIZE) {
-    const batch = rows.slice(offset, offset + STORAGE_WRITE_BATCH_SIZE);
-    const tx = db.transaction(
-      [storeName, "sourceManifests", "operationJournal"],
-      "readwrite",
-    );
+  const operationId = createOperationId();
+  const now = new Date().toISOString();
+  const startTx = db.transaction("operationJournal", "readwrite");
+  try {
+    const journal = startTx.objectStore("operationJournal");
+    await assertStorageWritable(journal, sessionIds);
+    await journal.add({
+      operationId,
+      operationType: "normalization-write",
+      status: "active",
+      targetSessionId: sessionId,
+      storeCursor: 0,
+      counts: {},
+      startedAt: now,
+      updatedAt: now,
+    });
+    await startTx.done;
+  } catch (error) {
     try {
-      await assertStorageWritable(tx.objectStore("operationJournal"), sessionIds);
+      startTx.abort();
+    } catch {
+      // The transaction may already be aborted or complete.
+    }
+    await startTx.done.catch(() => undefined);
+    toQuotaError(error);
+  }
+
+  let written = 0;
+  try {
+    for (let offset = 0; offset < rows.length; offset += STORAGE_WRITE_BATCH_SIZE) {
+      const batch = rows.slice(offset, offset + STORAGE_WRITE_BATCH_SIZE);
+      const tx = db.transaction(
+        [storeName, "sourceManifests", "operationJournal"],
+        "readwrite",
+      );
+      const journal = tx.objectStore("operationJournal");
+      const operation = await journal.get(operationId);
+      if (!operation || operation.status !== "active") {
+        tx.abort();
+        await tx.done.catch(() => undefined);
+        throw new StorageOperationBlockedError(
+          "The normalized write was interrupted before it could finish.",
+        );
+      }
+      await assertStorageWritable(journal, sessionIds, operationId);
       const manifests = tx.objectStore("sourceManifests");
       const sourceIds = [...new Set(batch.map((row) => row.sourceId))];
       for (const sourceId of sourceIds) {
@@ -221,32 +261,93 @@ export async function saveNormalizedRows(
         if (!manifest) {
           throw new Error("A normalized row references a missing source manifest.");
         }
-        if (manifest.sessionId && manifest.sessionId !== sessionIds[0]) {
-          throw new Error("A normalized row references a source from another session.");
-        }
         if (!manifest.sessionId) {
-          await manifests.put({
-            ...manifest,
-            sessionId: sessionIds[0],
-            updatedAt: new Date().toISOString(),
-          });
+          throw new Error(
+            "A source report must have a validated trading-session association before normalization.",
+          );
+        }
+        if (manifest.sessionId !== sessionId) {
+          throw new Error("A normalized row references a source from another session.");
         }
       }
       const store = tx.objectStore(storeName);
-      for (const row of batch) await store.put(row);
+      for (const row of batch) {
+        await store.add({ ...row, writeBatchId: operationId });
+      }
+      operation.counts[storeName] = (operation.counts[storeName] ?? 0) + batch.length;
+      operation.updatedAt = new Date().toISOString();
+      await journal.put(operation);
       await tx.done;
       written += batch.length;
-    } catch (error) {
-      try {
-        tx.abort();
-      } catch {
-        // The transaction may already be aborted or complete.
+    }
+
+    const finalTx = db.transaction("operationJournal", "readwrite");
+    const active = await finalTx.store.get(operationId);
+    if (!active || active.status !== "active") {
+      finalTx.abort();
+      await finalTx.done.catch(() => undefined);
+      throw new StorageOperationBlockedError(
+        "The normalized write could not be finalized.",
+      );
+    }
+    await finalTx.store.delete(operationId);
+    await finalTx.done;
+    return written;
+  } catch (error) {
+    try {
+      await rollbackNormalizationWriteBatch(operationId);
+    } catch {
+      // Keep the journal so startup recovery can finish rollback.
+    }
+    toQuotaError(error);
+  }
+}
+
+async function rollbackNormalizationWriteBatch(operationId: string): Promise<void> {
+  const db = await openStorageDatabase();
+  for (const storeName of [
+    "normalizedIndexRows",
+    "normalizedOptionRows",
+  ] as const) {
+    while (true) {
+      const tx = db.transaction([storeName, "operationJournal"], "readwrite");
+      const journal = tx.objectStore("operationJournal");
+      const operation = await journal.get(operationId);
+      if (!operation || operation.operationType !== "normalization-write") {
+        await tx.done;
+        return;
       }
-      await tx.done.catch(() => undefined);
-      toQuotaError(error);
+      const keys = await tx
+        .objectStore(storeName)
+        .index("by-write-batch")
+        .getAllKeys(operationId, STORAGE_WRITE_BATCH_SIZE);
+      if (keys.length === 0) {
+        await tx.done;
+        break;
+      }
+      const store = tx.objectStore(storeName);
+      for (const key of keys) await store.delete(key);
+      operation.counts[storeName] = (operation.counts[storeName] ?? 0) + keys.length;
+      operation.updatedAt = new Date().toISOString();
+      await journal.put(operation);
+      await tx.done;
     }
   }
-  return written;
+  await db.delete("operationJournal", operationId);
+}
+
+export async function rollbackPendingNormalizationWrites(): Promise<void> {
+  const db = await openStorageDatabase();
+  const operations = await db.getAllFromIndex(
+    "operationJournal",
+    "by-operation-type",
+    "normalization-write",
+  );
+  for (const operation of operations) {
+    if (operation.status === "active") {
+      await rollbackNormalizationWriteBatch(operation.operationId);
+    }
+  }
 }
 
 const SESSION_DELETE_STORES = [
@@ -274,13 +375,17 @@ export async function deleteSessionData(
   const db = await openStorageDatabase();
   const tx = db.transaction("operationJournal", "readwrite");
   const journal = tx.objectStore("operationJournal");
-  const [clearOperations, restoreOperations] = await Promise.all([
+  const [clearOperations, restoreOperations, normalizationOperations] = await Promise.all([
     journal.index("by-operation-type").getAll("clear-market-data"),
     journal.index("by-operation-type").getAll("restore"),
+    journal.index("by-target-session").getAll(sessionId),
   ]);
   if (
     clearOperations.some((item) => item.status === "active") ||
-    restoreOperations.some((item) => item.status === "active")
+    restoreOperations.some((item) => item.status === "active") ||
+    normalizationOperations.some(
+      (item) => item.operationType === "normalization-write" && item.status === "active",
+    )
   ) {
     tx.abort();
     await tx.done.catch(() => undefined);
@@ -396,11 +501,19 @@ export async function clearMarketData(): Promise<
   const db = await openStorageDatabase();
   const tx = db.transaction("operationJournal", "readwrite");
   const journal = tx.objectStore("operationJournal");
-  const [active, sessionDeletes, restoreOperations] = await Promise.all([
+  const [active, sessionDeletes, restoreOperations, normalizationOperations] = await Promise.all([
     journal.index("by-operation-type").getAll("clear-market-data"),
     journal.index("by-operation-type").getAll("session-delete"),
     journal.index("by-operation-type").getAll("restore"),
+    journal.index("by-operation-type").getAll("normalization-write"),
   ]);
+  if (normalizationOperations.some((item) => item.status === "active")) {
+    tx.abort();
+    await tx.done.catch(() => undefined);
+    throw new StorageOperationBlockedError(
+      "A normalized-data write is in progress. Finish it before clearing market data.",
+    );
+  }
   if (restoreOperations.some((item) => item.status === "active")) {
     tx.abort();
     await tx.done.catch(() => undefined);
@@ -501,6 +614,7 @@ export async function resumePendingSessionDeletions(): Promise<void> {
   }
   const { rollbackPendingRestoreBatches } = await import("./backup-restore");
   await rollbackPendingRestoreBatches();
+  await rollbackPendingNormalizationWrites();
 }
 
 export async function deleteAnalysisRun(runId: string): Promise<void> {
@@ -611,8 +725,14 @@ export async function getStorageInventory(): Promise<StorageInventory> {
       .filter((item) => item.operationType === "restore" && item.status === "active")
       .map((item) => item.operationId),
   );
+  const activeWriteBatches = new Set(
+    operations
+      .filter((item) => item.operationType === "normalization-write" && item.status === "active")
+      .map((item) => item.operationId),
+  );
   const isVisible = (item: { restoreBatchId?: string }) =>
-    !item.restoreBatchId || !activeRestoreBatches.has(item.restoreBatchId);
+    (!item.restoreBatchId || !activeRestoreBatches.has(item.restoreBatchId)) &&
+    (!("writeBatchId" in item) || !item.writeBatchId || !activeWriteBatches.has(item.writeBatchId as string));
   const deletingSessions = new Set(
     operations
       .filter(
