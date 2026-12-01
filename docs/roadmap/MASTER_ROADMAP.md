@@ -246,10 +246,14 @@ Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until e
 
 ## Phase 2 — Mobile PWA foundation and interface shell
 
-**Status:** IN_PROGRESS — started 30 November 2026  
+**Status:** REVIEW_REQUIRED — P02-01–P02-16 checked; owner approval and PR #29 merge pending — 1 December 2026  
 **Working branch:** `phase/2-mobile-pwa-foundation`  
 **Starting commit (main):** `67a92568ab1f5fb75e57090fd354e4f09a3fac40`  
 **Objective:** Deliver an installable, usable mobile application shell.
+
+**Closeout report:** [PHASE-2-CLOSEOUT.md](../phase-reports/PHASE-2-CLOSEOUT.md)  
+**Reviewed implementation head:** `4e779ac7db66a84141b1ab9cf51f8bb27babb006`  
+**Closeout status — 1 December 2026:** All Phase 2 checklist items P02-01–P02-16 are checked with evidence. U-01–U-12 are satisfied in the Phase 2 closeout report. U-13 (explicit owner approval), U-14 (approved PR merge) and U-15 (final post-merge record) remain open. Phase 2 is REVIEW_REQUIRED and is not COMPLETED.
 
 **Owner-approved interface direction — 30 November 2026:** Use a premium, restrained iPhone-inspired visual language without copying Apple's proprietary interface assets. Provide a blue-and-white light theme and a near-black dark theme. Default appearance follows the device/system appearance preference; Settings may offer System, Light and Dark overrides, with System as the default. Use a consistent set of clean, minimal line icons with restrained stroke weight, clear alignment and no decorative clutter. Apply consistent rounded surfaces, subtle borders, restrained shadows, readable system-style typography, accessible contrast and touch-friendly controls. The visual treatment applies across navigation, cards, buttons, inputs, dialogs and charts. Treat this as the design direction for P02-02 and the UI shell; it does not add or change checklist IDs.
 
@@ -812,7 +816,8 @@ The project cannot be declared complete or ready for use if any of the following
 
 | 2.2 | 30-Nov-2026 | Recorded owner approval under P01-10 of FSF components and 40:30:20:10 candidate weights; retained experimental status pending backtest comparison | Owner approved P01-10; Phase 1 remains IN_PROGRESS |
 | 2.3 | 30-Nov-2026 | Completed Phase 1 after owner approval of U-04/U-05 N/A and overall closeout; merged closeout PR #28 and recorded final merge SHA and closeout evidence | Owner approved; PR #28 merged; Phase 1 COMPLETED |
-| 2.4 | 1-Dec-2026 | Recorded owner confirmation that refreshing the deployed `/analysis-setup` route does not return a 404; checked P02-07. | Owner-device confirmation; Phase 2 remains IN_PROGRESS |
-| 2.5 | 1-Dec-2026 | Recorded owner-supplied Android device and Chrome versions (Google Pixel 7a, Android 17, Chrome 158.0.8127.92); checked P02-16 | Owner-supplied device details; Phase 2 remains IN_PROGRESS |
+| 2.4 | 1-Dec-2026 | Recorded owner confirmation that refreshing the deployed `/analysis-setup` route does not return a 404; checked P02-07. | Owner-device confirmation; Phase 2 REVIEW_REQUIRED pending closeout approval/merge |
+| 2.5 | 1-Dec-2026 | Recorded owner-supplied Android device and Chrome versions (Google Pixel 7a, Android 17, Chrome 158.0.8127.92); checked P02-16 | Owner-supplied device details; Phase 2 REVIEW_REQUIRED pending closeout approval/merge |
+| 2.6 | 1-Dec-2026 | Completed the Phase 2 checklist/evidence audit; corrected README status; added PHASE-2-CLOSEOUT.md; recorded U-01–U-12 complete and U-13–U-15 pending | Phase 2 REVIEW_REQUIRED; explicit owner approval and PR #29 merge are still required |
 
 **End of master roadmap.** All project work must trace back to a phase checklist, analytical requirement, data contract or approved change record in this roadmap pack.
