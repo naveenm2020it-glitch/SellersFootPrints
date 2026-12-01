@@ -91,7 +91,7 @@ describe("encrypted local backup export", () => {
 
     await expect(
       restoreEncryptedBackup(oversized, "correct horse battery staple"),
-    ).rejects.toThrow("mobile-safe 128 MB restore limit");
+    ).rejects.toThrow("configured 128 MiB restore limit");
   });
 
   it("rejects a truncated encrypted archive without changing existing data", async () => {
