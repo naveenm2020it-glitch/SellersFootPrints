@@ -359,7 +359,7 @@ async function rollbackNormalizationWriteBatch(operationId: string): Promise<voi
   await db.delete("operationJournal", operationId);
 }
 
-export async function rollbackPendingNormalizationWrites(): Promise<void> {
+export async function rollbackPendingNormalizationWrites(force = false): Promise<void> {
   const db = await openStorageDatabase();
   const operations = await db.getAllFromIndex(
     "operationJournal",
@@ -369,9 +369,7 @@ export async function rollbackPendingNormalizationWrites(): Promise<void> {
   for (const operation of operations) {
     if (
       operation.status === "active" &&
-      (supportsCrossTabStorageLocks() ||
-        options.force ||
-        isStorageOperationStale(operation.updatedAt))
+      (supportsCrossTabStorageLocks() || force || isStorageOperationStale(operation.updatedAt))
     ) {
       await rollbackNormalizationWriteBatch(operation.operationId);
     }
@@ -700,8 +698,8 @@ export async function resumePendingSessionDeletions(options: { force?: boolean }
     }
   }
   const { rollbackPendingRestoreBatches } = await import("./backup-restore");
-  await rollbackPendingRestoreBatches();
-  await rollbackPendingNormalizationWrites();
+  await rollbackPendingRestoreBatches(options.force ?? false);
+  await rollbackPendingNormalizationWrites(options.force ?? false);
   const backupExports = await db.getAllFromIndex(
     "operationJournal",
     "by-operation-type",
