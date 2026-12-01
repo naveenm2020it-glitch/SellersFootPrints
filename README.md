@@ -48,6 +48,12 @@ See [docs/development/FOUNDATION.md](docs/development/FOUNDATION.md) for the doc
 
 **Never commit real NSE reports, raw/normalized market data, strike-level results, user backtests, personal exports, local databases, credentials or secrets.** Real market data and derived user-specific outputs must remain on the user's phone. Do not add live NSE downloads, backend services, cloud databases or paid services in this foundation phase.
 
+## Phase reports
+
+- [Phase 0 closeout](docs/phase-reports/PHASE-0-CLOSEOUT.md)
+- [Phase 1 closeout](docs/phase-reports/PHASE-1-CLOSEOUT.md)
+- [Phase 2 closeout review](docs/phase-reports/PHASE-2-CLOSEOUT.md) — REVIEW_REQUIRED; owner approval and PR merge are pending.
+
 ## Development status
 
-Phase 0 repository foundation was completed and merged into `main` on 30-Nov-2026 (PR #2). Phase 1 owner approvals P01-01 through P01-22 are recorded in the roadmap PR chain. Phase 1 remains IN_PROGRESS until its full closeout evidence is reviewed and the approved phase PRs are merged into main. The Unresolved Assumptions Register is the canonical record for deferred technical decisions and must be reviewed at the start of every phase. No application implementation has started.
+Phase 0 repository foundation is COMPLETED and merged into `main` (PR #2). Phase 1 requirements, data contract and methodology approval is COMPLETED and merged into `main` (PR #28). Phase 2 mobile PWA foundation checklist P02-01 through P02-16 is checked on `phase/2-mobile-pwa-foundation`; PR #29 is open and remains a draft. The Phase 2 closeout report is REVIEW_REQUIRED pending the project owner's explicit approval and merge of PR #29. The current implementation is the React/Vite PWA interface shell and static hosting foundation only. NSE report import, phone-local market-data storage, analytical engines and backtesting are not yet implemented; see the later roadmap phases. The Unresolved Assumptions Register remains the canonical record for deferred technical decisions and must be reviewed at the start of every phase.
