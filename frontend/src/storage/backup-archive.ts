@@ -8,7 +8,7 @@ import {
   encryptBackupChunk,
   type BackupEncryptionHeader,
 } from "./backup-crypto";
-import { STORAGE_CHUNK_SIZE } from "./schema";
+import { STORAGE_CHUNK_SIZE, STORAGE_WRITE_BATCH_SIZE } from "./schema";
 
 export type BackupStoreName =
   | "sourceFiles"
@@ -91,6 +91,21 @@ function copyBytes(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
 
 function toHex(bytes: Uint8Array): string {
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function* iterateStoreKeys(
+  db: Awaited<ReturnType<typeof openStorageDatabase>>,
+  storeName: BackupStoreName,
+): AsyncGenerator<string> {
+  let lastKey: string | undefined;
+  while (true) {
+    const range =
+      lastKey === undefined ? undefined : IDBKeyRange.lowerBound(lastKey, true);
+    const keys = await db.getAllKeys(storeName, range, STORAGE_WRITE_BATCH_SIZE);
+    if (keys.length === 0) return;
+    for (const key of keys) yield key;
+    lastKey = keys[keys.length - 1];
+  }
 }
 
 function createArchiveId(): string {
@@ -238,8 +253,7 @@ async function createEncryptedBackupBlob(
           zip.add(stream);
           const encoder = new TextEncoder();
           let entryBytes = 0;
-          const recordKeys = await db.getAllKeys(storeName);
-          for (const recordKey of recordKeys) {
+          for await (const recordKey of iterateStoreKeys(db, storeName)) {
             if (options.signal?.aborted) {
               throw new DOMException("Backup export was cancelled.", "AbortError");
             }
@@ -272,8 +286,7 @@ async function createEncryptedBackupBlob(
         }
 
         if (selectedStores.includes("sourceFiles")) {
-          const sourceIds = await db.getAllKeys("sourceFiles");
-          for (const sourceId of sourceIds) {
+          for await (const sourceId of iterateStoreKeys(db, "sourceFiles")) {
             if (options.signal?.aborted) {
               throw new DOMException("Backup export was cancelled.", "AbortError");
             }
@@ -378,8 +391,7 @@ async function exportEncryptedBackupWithLock(
     let sourceFileBytes = 0;
 
     if (selectedStores.includes("sourceFiles")) {
-      const sourceIds = await db.getAllKeys("sourceFiles");
-      for (const sourceId of sourceIds) {
+      for await (const sourceId of iterateStoreKeys(db, "sourceFiles")) {
         if (options.signal?.aborted) {
           throw new DOMException("Backup export was cancelled.", "AbortError");
         }
