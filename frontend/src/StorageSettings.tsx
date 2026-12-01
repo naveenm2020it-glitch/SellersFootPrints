@@ -46,7 +46,7 @@ function downloadReceipt(receipt: DeletionReceiptRecord) {
   link.href = url;
   link.download = "seller-footprints-deletion-receipt-" + receipt.receiptId + ".json";
   link.click();
-  URL.revokeObjectURL(url);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 
 export function StorageSettings() {
