@@ -70,6 +70,23 @@ describe("encrypted local backup export", () => {
     expect(await db.count("operationJournal")).toBe(0);
   });
 
+  it("includes transitive dependencies when only report summaries are selected", async () => {
+    const result = await exportEncryptedBackup({
+      selectedStores: ["reportSummaries"],
+      passphrase: "correct horse battery staple",
+    });
+
+    expect(result.manifest.includedStores).toContain("reportSummaries");
+    expect(result.manifest.includedStores).toContain("analysisRuns");
+    expect(result.manifest.includedStores).toContain("backtestRuns");
+    expect(result.manifest.includedStores).toContain("normalizedIndexRows");
+    expect(result.manifest.includedStores).toContain("normalizedOptionRows");
+    expect(result.manifest.includedStores).toContain("sourceManifests");
+    await expect(
+      restoreEncryptedBackup(result.blob, "correct horse battery staple"),
+    ).resolves.toMatchObject({ archiveId: result.manifest.archiveId });
+  });
+
   it("includes selected model configuration records", async () => {
     const db = await openStorageDatabase();
     await db.put("modelConfigurations", {
