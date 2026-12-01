@@ -15,13 +15,6 @@ import {
   type StorageDatabase,
 } from "./schema";
 
-type JournalStore = IDBPObjectStore<
-  StorageDatabase,
-  Array<keyof StorageDatabase>,
-  "operationJournal",
-  "readwrite"
->;
-
 export interface SaveSourceReportInput {
   sourceId: string;
   sessionId?: string;
