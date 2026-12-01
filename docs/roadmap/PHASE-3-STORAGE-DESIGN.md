@@ -1,6 +1,6 @@
 # Phase 3 — Phone-local Storage, Privacy and Deletion Design
 
-**Document status:** DECISION BASELINE — technical choices selected by the advisor at the owner's direction; implementation is not yet recorded as started  
+**Document status:** APPROVED DECISION BASELINE — implementation underway; see the [Phase 3 implementation audit](../phase-reports/PHASE-3-IMPLEMENTATION-AUDIT.md) for current evidence and remaining acceptance work  
 **Date:** 1 December 2026  
 **Repository:** `naveenm2020it-glitch/SellersFootPrints`  
 **Working branch:** `phase/3-phone-local-storage-privacy-deletion`  
@@ -19,23 +19,21 @@ Design the browser-managed storage layer for the mobile-first PWA. All imported 
 - Keep original source-file Blobs immutable. Parsing and normalization must not modify them.
 - Do not invent NSE fields, contract keys, OI/volume units, expiries or analytical formulas in this phase. UA-03–UA-21 retain their existing evidence gates.
 - Do not implement the Phase 4 NSE importer or analytical calculations as part of Phase 3.
-- No application implementation has been authorized by this draft. Obtain owner approval of the design decisions in Section 10 before coding.
+- The owner approved the design baseline and Phase 3 implementation start on 1 December 2026. Technical implementation is delegated to the advisor; Phase 3 merge/closeout still requires explicit owner approval.
 
 ## 2. Existing foundation inspected
 
-The current application is a static React/Vite PWA. The Phase 2 service worker precaches the application document, manifest, icons and built JavaScript/CSS assets. Its tests assert that report paths, API data and analysis results are not intercepted or cached. There is currently no IndexedDB database or storage dependency.
-
-The Phase 3 design therefore adds a browser-local persistence layer without introducing a server or changing the app-shell cache policy.
+The application is a React/Vite PWA. The Phase 2 service worker precaches the application document, manifest, icons and built JavaScript/CSS assets. Phase 3 implementation now adds the browser-local IndexedDB layer on the working branch without introducing a server or changing the app-shell cache policy. The implementation includes source provenance, normalized stores, quota/persistence diagnostics, journaled deletion, encrypted backup and additive restore. It is not yet closed or merged to `main`.
 
 ## 3. Database identity and schema
 
-**Proposed database name:** `seller-footprints-local`  
+**Database name:** `seller-footprints-local`  
 **Initial database version:** `1`  
 **Storage technology:** Native IndexedDB through the small TypeScript-friendly idb wrapper (pin idb@8.0.4), same-origin to the deployed HTTPS PWA. Use @noble/hashes@2.4.0 for incremental SHA-256 and fflate@0.8.3 for streaming ZIP archive operations. Pin exact versions in package.json and package-lock.json; review licenses and dependency changes in the phase PR. These libraries run locally and do not add a server or data service.
 
 Create the following required object stores:
 
-| Object store | Purpose | Proposed key / important indexes |
+| Object store | Purpose | Key / important indexes |
 |---|---|---|
 | `sourceFiles` | Immutable original report Blobs | `sourceId` primary key; Blob and byte-size metadata |
 | `sourceManifests` | Provenance and report metadata, separate from Blob bytes | `sourceId`; indexes by `sessionDate` and `blobState` |
@@ -78,7 +76,7 @@ Add these internal stores to support safe operation:
 
 - Store original reports as IndexedDB Blobs; do not convert every report to a base64 string.
 - Use bounded/chunked reads and writes for large records and row sets. Keep each transaction short and commit progress between batches.
-- Use @noble/hashes@2.4.0 incremental SHA-256 (sha256.create().update(chunk).digest()) over bounded Blob slices; do not read an entire large file into one ArrayBuffer only to hash it. Verify the exact API and package integrity during implementation.
+- Use @noble/hashes@2.4.0 incremental SHA-256 over bounded Blob slices; do not read an entire large file into one ArrayBuffer only to hash it. The implementation uses bounded slices and the SHA-256 known-vector test passes.
 - Catch `QuotaExceededError` and transaction aborts. Do not auto-delete older reports or user data to make room.
 - For multi-batch operations, keep incomplete/staged rows hidden from normal queries until finalization succeeds. On quota failure, preserve all previously committed data and offer retry or explicit cleanup of the incomplete operation.
 - Use `navigator.storage.estimate()` where available and label usage/quota values as estimates, not exact capacity. These figures are browser-provided estimates, not a promise of free bytes.
@@ -204,7 +202,19 @@ The project owner delegated technical analysis and selection to the advisor on 1
 - @noble/hashes@2.4.0 — incremental SHA-256 so large report Blobs can be hashed by bounded slices rather than one full in-memory buffer.
 - fflate@0.8.3 — streaming ZIP archive generation and parsing for selected backup data.
 
-Pin exact versions and lockfile changes in the implementation PR. Do not use a CDN or runtime network import. No library may transmit user data.
+Exact runtime/development versions are pinned in `frontend/package.json` and `frontend/package-lock.json` on the working branch. CI runs `npm audit --audit-level=moderate` across all dependencies. Do not use a CDN or runtime network import. No library may transmit user data.
+
+### Implemented backup/restore bounds
+
+The current implementation uses the following shared export/restore limits to bound mobile memory and reject suspicious archives consistently:
+
+- Encrypted backup file: maximum 128 MiB.
+- Individual ZIP entry: maximum 64 MiB.
+- Total uncompressed archive content: maximum 256 MiB.
+- Maximum aggregate compression ratio: 100:1, evaluated over the complete archive.
+- Maximum ZIP entries: 10,000.
+
+Export streams ZIP output into chunked AES-GCM encryption with backpressure, reads record keys in bounded pages, and reads/hashes source Blobs in bounded slices. Restore decrypts input incrementally into the ZIP parser, enforces per-entry and total limits, and retains validated entry Blobs until manifest validation and staged restore. The final export Blob and bounded restore entries still consume browser-managed memory; target-device performance acceptance remains mandatory.
 
 ### Browser-storage guarantees and limitations
 
@@ -222,4 +232,4 @@ IndexedDB and Cache API data are browser-managed and generally best-effort by de
 
 ---
 
-**Current status:** Technical design decisions are selected and recorded. No application source, dependencies, IndexedDB database, storage manager, export flow or deletion UI has been implemented yet. Implementation must preserve this baseline and satisfy P03-01 through P03-20 with evidence.
+**Current status:** The approved architecture is implemented in substantial part on `phase/3-phone-local-storage-privacy-deletion`. Automated coverage now includes schema creation, hashing, quota rollback, deletion/recovery, encrypted backup/restore, truncated/oversized archive rejection and paged record export. Phase 3 remains open: the P03 checklist must be completed item by item, final CI must pass on the frozen branch head, and Pixel 7a manual restart/offline/multi-tab/quota/performance and network-egress acceptance must be recorded. See [PHASE-3-IMPLEMENTATION-AUDIT.md](../phase-reports/PHASE-3-IMPLEMENTATION-AUDIT.md).
