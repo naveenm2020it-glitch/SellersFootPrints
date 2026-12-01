@@ -10,6 +10,7 @@ export type OperationType =
   | "clear-market-data"
   | "restore"
   | "normalization-write"
+  | "backup-export"
   | "migration";
 
 export type OperationStatus = "active" | "completed" | "failed";
