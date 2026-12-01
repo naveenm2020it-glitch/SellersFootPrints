@@ -1,5 +1,6 @@
 import { useEffect, useState, type MouseEvent } from "react";
 import { FeedbackState } from "./FeedbackState";
+import { InstallGuide } from "./InstallGuide";
 
 const NAVIGATION = [
   { label: "Home", path: "/", icon: "home", description: "Your EOD workspace overview." },
@@ -225,6 +226,7 @@ function App() {
               session.
             </p>
           </section>
+          <InstallGuide />
         </main>
       ) : (
         <main className="section-layout">
