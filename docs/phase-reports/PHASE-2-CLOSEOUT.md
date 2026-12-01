@@ -126,7 +126,7 @@ The seven non-home navigation destinations remain placeholders by design. NSE im
 |---|---|---|---|---|---|
 | CLOSE-01 | U-14 | Merge the owner-approved PR #29 into `main`. | Closeout gate | CLOSED — merged 1-Dec-2026; SHA `15d8e3e27a494d244f5e47a6f98d6e85a2c93bfb` | No |
 | CLOSE-02 | U-15 | After merge, record completion date, merge commit SHA, evidence and final roadmap/report links. | Closeout record | CLOSED — Master Roadmap and this report updated on `main` | No |
-| OBS-01 | CI maintenance | GitHub Actions run #363 emitted a non-failing Node.js 20 runtime deprecation notice for `actions/checkout@v4` and `actions/setup-node@v4` on the runner. All workflow steps still passed. | LOW | Monitor supported action/runtime updates; update action versions in a separately reviewed maintenance change when appropriate. | No |
+| OBS-01 | CI maintenance | GitHub Actions run #369 emitted a non-failing Node.js 20 runtime deprecation notice for `actions/checkout@v4` and `actions/setup-node@v4` on the runner. All workflow steps still passed. | LOW | Monitor supported action/runtime updates; update action versions in a separately reviewed maintenance change when appropriate. | No |
 
 No known Phase 2 release-blocking application defect is currently recorded. CLOSE-01 and CLOSE-02 are resolved closeout-gate records. OBS-01 is a non-blocking CI maintenance warning, not a failed test.
 
