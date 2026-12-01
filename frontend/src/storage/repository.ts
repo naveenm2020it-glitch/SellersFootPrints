@@ -168,6 +168,10 @@ export async function deleteOriginalSourceBlob(
       manifest.sessionId ?? "",
     ]);
 
+    const original = await tx.objectStore("sourceFiles").get(sourceId);
+    if (!original) {
+      throw new Error("The original report file is not present in local storage.");
+    }
     await tx.objectStore("sourceFiles").delete(sourceId);
     await manifests.put({
       ...manifest,
@@ -646,7 +650,11 @@ async function deleteRunAndReports(
     await assertStorageWritable(tx.objectStore("operationJournal"), run.sessionIds);
 
     const reports = tx.objectStore("reportSummaries");
-    const reportKeys = await reports.index("by-parent-id").getAllKeys(runId);
+    const reportRows = await reports.index("by-parent-id").getAll(runId);
+    const expectedParentType = storeName === "analysisRuns" ? "analysis" : "backtest";
+    const reportKeys = reportRows
+      .filter((report) => report.parentType === expectedParentType)
+      .map((report) => report.reportId);
     for (const key of reportKeys) await reports.delete(key);
     await tx.objectStore(storeName).delete(runId);
     await tx.objectStore("deletionReceipts").add({
