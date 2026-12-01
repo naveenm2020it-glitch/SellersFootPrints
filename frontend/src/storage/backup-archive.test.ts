@@ -1,15 +1,75 @@
 import "fake-indexeddb/auto";
+import { zipSync } from "fflate";
 import { deleteDB } from "idb";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   exportEncryptedBackup,
   MAX_BACKUP_FILE_BYTES,
   verifyBackupArchiveHeader,
 } from "./backup-archive";
 import { closeStorageDatabase, openStorageDatabase } from "./db";
-import { STORAGE_DATABASE_NAME } from "./schema";
+import { STORAGE_DATABASE_NAME, STORAGE_WRITE_BATCH_SIZE } from "./schema";
+import { BACKUP_CHUNK_SIZE, createBackupEncryptionContext, encryptBackupChunk } from "./backup-crypto";
 import { saveSourceReport, getSourceReport } from "./repository";
 import { restoreEncryptedBackup } from "./backup-restore";
+
+const TEST_BACKUP_PASSPHRASE = "correct horse battery staple";
+
+function makeLengthFrame(length: number): Uint8Array<ArrayBuffer> {
+  const frame = new Uint8Array(4);
+  new DataView(frame.buffer).setUint32(0, length, false);
+  return frame;
+}
+
+function makeModelManifest(archiveId: string, count = 0): string {
+  return JSON.stringify({
+    format: "SFP-LOCAL-WORKSPACE",
+    version: 1,
+    archiveId,
+    createdAt: "2026-12-01T00:00:00.000Z",
+    databaseSchemaVersion: 1,
+    includedStores: ["modelConfigurations"],
+    storeCounts: { modelConfigurations: count },
+    sourceFiles: [],
+  });
+}
+
+async function createEncryptedFixture(
+  entries: Record<string, string>,
+  archiveId = "synthetic-hostile-archive",
+): Promise<Blob> {
+  const zipEntries = Object.fromEntries(
+    Object.entries(entries).map(([name, value]) => [name, new TextEncoder().encode(value)]),
+  );
+  const zipBytes = zipSync(zipEntries);
+  const plaintext = new Uint8Array(new ArrayBuffer(zipBytes.byteLength));
+  plaintext.set(zipBytes);
+  const encryption = await createBackupEncryptionContext(
+    TEST_BACKUP_PASSPHRASE,
+    archiveId,
+  );
+  const headerBytes = new TextEncoder().encode(JSON.stringify(encryption.header));
+  const parts: BlobPart[] = [
+    new TextEncoder().encode("SFPBACKUP1\n"),
+    makeLengthFrame(headerBytes.byteLength),
+    headerBytes,
+  ];
+
+  for (
+    let offset = 0, chunkIndex = 0;
+    offset < plaintext.byteLength;
+    offset += BACKUP_CHUNK_SIZE, chunkIndex += 1
+  ) {
+    const chunk = plaintext.slice(
+      offset,
+      Math.min(offset + BACKUP_CHUNK_SIZE, plaintext.byteLength),
+    );
+    const encrypted = await encryptBackupChunk(encryption, chunkIndex, chunk);
+    parts.push(makeLengthFrame(encrypted.byteLength), encrypted);
+  }
+
+  return new Blob(parts, { type: "application/vnd.seller-footprints.backup" });
+}
 
 afterEach(async () => {
   closeStorageDatabase();
@@ -120,6 +180,162 @@ describe("encrypted local backup export", () => {
 
     expect(restored.restoredCounts.modelConfigurations).toBe(1);
     expect(restored.restoredCounts.sourceFiles).toBe(1);
+  });
+
+  it("rejects malformed JSONL without changing the existing workspace", async () => {
+    const db = await openStorageDatabase();
+    await db.put("modelConfigurations", {
+      configId: "preserved-malformed-jsonl",
+      version: 1,
+      name: "Preserved configuration",
+      configuration: { preserved: true },
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    });
+    const archiveId = "malformed-jsonl-archive";
+    const backup = await createEncryptedFixture({
+      "manifest.json": makeModelManifest(archiveId, 1),
+      "records/modelConfigurations.jsonl": "{not valid JSON}\n",
+    }, archiveId);
+
+    await expect(
+      restoreEncryptedBackup(backup, TEST_BACKUP_PASSPHRASE),
+    ).rejects.toThrow();
+    expect(await db.count("modelConfigurations")).toBe(1);
+    expect(await db.get("modelConfigurations", "preserved-malformed-jsonl")).toBeDefined();
+    expect(await db.count("operationJournal")).toBe(0);
+  });
+
+  it("rejects unexpected archive entries before staging records", async () => {
+    const db = await openStorageDatabase();
+    const archiveId = "unexpected-entry-archive";
+    const backup = await createEncryptedFixture({
+      "manifest.json": makeModelManifest(archiveId),
+      "records/modelConfigurations.jsonl": "",
+      "records/unexpected.jsonl": "",
+    }, archiveId);
+
+    await expect(
+      restoreEncryptedBackup(backup, TEST_BACKUP_PASSPHRASE),
+    ).rejects.toThrow("unexpected or missing archive entries");
+    expect(await db.count("modelConfigurations")).toBe(0);
+    expect(await db.count("operationJournal")).toBe(0);
+  });
+
+  it("rejects manifests with missing store dependencies", async () => {
+    const archiveId = "missing-dependencies-archive";
+    const manifest = JSON.stringify({
+      format: "SFP-LOCAL-WORKSPACE",
+      version: 1,
+      archiveId,
+      createdAt: "2026-12-01T00:00:00.000Z",
+      databaseSchemaVersion: 1,
+      includedStores: ["analysisRuns"],
+      storeCounts: { analysisRuns: 0 },
+      sourceFiles: [],
+    });
+    const backup = await createEncryptedFixture({ "manifest.json": manifest }, archiveId);
+
+    await expect(
+      restoreEncryptedBackup(backup, TEST_BACKUP_PASSPHRASE),
+    ).rejects.toThrow("missing required data dependencies");
+  });
+
+  it("rejects highly compressed archives that exceed the aggregate ratio limit", async () => {
+    const archiveId = "compression-bomb-archive";
+    const backup = await createEncryptedFixture({
+      "manifest.json": makeModelManifest(archiveId),
+      "records/modelConfigurations.jsonl": "A".repeat(9 * 1024 * 1024),
+    }, archiveId);
+
+    await expect(
+      restoreEncryptedBackup(backup, TEST_BACKUP_PASSPHRASE),
+    ).rejects.toThrow("compression-ratio limit");
+  });
+
+  it("rejects unsupported encryption header versions and invalid chunk lengths", async () => {
+    const archiveId = "invalid-header-archive";
+    const backup = await createEncryptedFixture({
+      "manifest.json": makeModelManifest(archiveId),
+      "records/modelConfigurations.jsonl": "",
+    }, archiveId);
+    const magic = new TextEncoder().encode("SFPBACKUP1\n");
+    const prefix = magic.byteLength + 4;
+    const prefixBytes = new Uint8Array(await backup.slice(magic.byteLength, prefix).arrayBuffer());
+    const headerLength = new DataView(prefixBytes.buffer).getUint32(0, false);
+    const headerBytes = new Uint8Array(
+      await backup.slice(prefix, prefix + headerLength).arrayBuffer(),
+    );
+    const header = JSON.parse(new TextDecoder().decode(headerBytes));
+    header.version = 2;
+    const unsupportedHeader = new Blob([
+      magic,
+      makeLengthFrame(new TextEncoder().encode(JSON.stringify(header)).byteLength),
+      new TextEncoder().encode(JSON.stringify(header)),
+      backup.slice(prefix + headerLength),
+    ]);
+
+    await expect(
+      restoreEncryptedBackup(unsupportedHeader, TEST_BACKUP_PASSPHRASE),
+    ).rejects.toThrow("unsupported format");
+
+    const frameOffset = prefix + headerLength;
+    const invalidChunkLength = new Blob([
+      backup.slice(0, frameOffset),
+      makeLengthFrame(BACKUP_CHUNK_SIZE + 17),
+      backup.slice(frameOffset + 4),
+    ]);
+    await expect(
+      restoreEncryptedBackup(invalidChunkLength, TEST_BACKUP_PASSPHRASE),
+    ).rejects.toThrow("invalid chunk length");
+  });
+
+  it("rolls back earlier restore batches when a later batch hits quota", async () => {
+    const db = await openStorageDatabase();
+    const now = new Date().toISOString();
+    for (let index = 0; index < STORAGE_WRITE_BATCH_SIZE + 1; index += 1) {
+      await db.put("modelConfigurations", {
+        configId: "quota-restore-" + index,
+        version: 1,
+        name: "Synthetic model " + index,
+        configuration: { index },
+        createdAt: now,
+        updatedAt: now,
+      });
+    }
+    const backup = await exportEncryptedBackup({
+      selectedStores: ["modelConfigurations"],
+      passphrase: TEST_BACKUP_PASSPHRASE,
+    });
+    closeStorageDatabase();
+    await deleteDB(STORAGE_DATABASE_NAME);
+    const restoredDb = await openStorageDatabase();
+    const originalAdd = IDBObjectStore.prototype.add;
+    let modelAdds = 0;
+    const addSpy = vi.spyOn(IDBObjectStore.prototype, "add").mockImplementation(function (
+      this: IDBObjectStore,
+      value: unknown,
+      key?: IDBValidKey,
+    ) {
+      if (
+        this.name === "modelConfigurations" &&
+        ++modelAdds === STORAGE_WRITE_BATCH_SIZE + 1
+      ) {
+        throw new DOMException("Synthetic quota failure", "QuotaExceededError");
+      }
+      return originalAdd.call(this, value, key);
+    });
+
+    try {
+      await expect(
+        restoreEncryptedBackup(backup.blob, TEST_BACKUP_PASSPHRASE),
+      ).rejects.toMatchObject({ name: "QuotaExceededError" });
+    } finally {
+      addSpy.mockRestore();
+    }
+
+    expect(await restoredDb.count("modelConfigurations")).toBe(0);
+    expect(await restoredDb.count("operationJournal")).toBe(0);
   });
 
   it("adds required provenance and input stores for selected analysis data", async () => {
