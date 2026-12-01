@@ -9,7 +9,11 @@ import {
 } from "./backup-archive";
 import { closeStorageDatabase, openStorageDatabase } from "./db";
 import { STORAGE_DATABASE_NAME, STORAGE_WRITE_BATCH_SIZE } from "./schema";
-import { BACKUP_CHUNK_SIZE, createBackupEncryptionContext, encryptBackupChunk } from "./backup-crypto";
+import {
+  BACKUP_CHUNK_SIZE,
+  createBackupEncryptionContext,
+  encryptBackupChunk,
+} from "./backup-crypto";
 import { saveSourceReport, getSourceReport } from "./repository";
 import { restoreEncryptedBackup } from "./backup-restore";
 
@@ -39,7 +43,10 @@ async function createEncryptedFixture(
   archiveId = "synthetic-hostile-archive",
 ): Promise<Blob> {
   const zipEntries = Object.fromEntries(
-    Object.entries(entries).map(([name, value]) => [name, new TextEncoder().encode(value)]),
+    Object.entries(entries).map(([name, value]) => [
+      name,
+      new TextEncoder().encode(value),
+    ]),
   );
   const zipBytes = zipSync(zipEntries);
   const plaintext = new Uint8Array(new ArrayBuffer(zipBytes.byteLength));
@@ -193,31 +200,39 @@ describe("encrypted local backup export", () => {
       updatedAt: new Date().toISOString(),
     });
     const archiveId = "malformed-jsonl-archive";
-    const backup = await createEncryptedFixture({
-      "manifest.json": makeModelManifest(archiveId, 1),
-      "records/modelConfigurations.jsonl": "{not valid JSON}\n",
-    }, archiveId);
+    const backup = await createEncryptedFixture(
+      {
+        "manifest.json": makeModelManifest(archiveId, 1),
+        "records/modelConfigurations.jsonl": "{not valid JSON}\n",
+      },
+      archiveId,
+    );
 
     await expect(
       restoreEncryptedBackup(backup, TEST_BACKUP_PASSPHRASE),
     ).rejects.toThrow();
     expect(await db.count("modelConfigurations")).toBe(1);
-    expect(await db.get("modelConfigurations", "preserved-malformed-jsonl")).toBeDefined();
+    expect(
+      await db.get("modelConfigurations", "preserved-malformed-jsonl"),
+    ).toBeDefined();
     expect(await db.count("operationJournal")).toBe(0);
   });
 
   it("rejects unexpected archive entries before staging records", async () => {
     const db = await openStorageDatabase();
     const archiveId = "unexpected-entry-archive";
-    const backup = await createEncryptedFixture({
-      "manifest.json": makeModelManifest(archiveId),
-      "records/modelConfigurations.jsonl": "",
-      "records/unexpected.jsonl": "",
-    }, archiveId);
+    const backup = await createEncryptedFixture(
+      {
+        "manifest.json": makeModelManifest(archiveId),
+        "records/modelConfigurations.jsonl": "",
+        "records/unexpected.jsonl": "",
+      },
+      archiveId,
+    );
 
-    await expect(
-      restoreEncryptedBackup(backup, TEST_BACKUP_PASSPHRASE),
-    ).rejects.toThrow("unexpected or missing archive entries");
+    await expect(restoreEncryptedBackup(backup, TEST_BACKUP_PASSPHRASE)).rejects.toThrow(
+      "unexpected or missing archive entries",
+    );
     expect(await db.count("modelConfigurations")).toBe(0);
     expect(await db.count("operationJournal")).toBe(0);
   });
@@ -236,32 +251,40 @@ describe("encrypted local backup export", () => {
     });
     const backup = await createEncryptedFixture({ "manifest.json": manifest }, archiveId);
 
-    await expect(
-      restoreEncryptedBackup(backup, TEST_BACKUP_PASSPHRASE),
-    ).rejects.toThrow("missing required data dependencies");
+    await expect(restoreEncryptedBackup(backup, TEST_BACKUP_PASSPHRASE)).rejects.toThrow(
+      "missing required data dependencies",
+    );
   });
 
   it("rejects highly compressed archives that exceed the aggregate ratio limit", async () => {
     const archiveId = "compression-bomb-archive";
-    const backup = await createEncryptedFixture({
-      "manifest.json": makeModelManifest(archiveId),
-      "records/modelConfigurations.jsonl": "A".repeat(9 * 1024 * 1024),
-    }, archiveId);
+    const backup = await createEncryptedFixture(
+      {
+        "manifest.json": makeModelManifest(archiveId),
+        "records/modelConfigurations.jsonl": "A".repeat(9 * 1024 * 1024),
+      },
+      archiveId,
+    );
 
-    await expect(
-      restoreEncryptedBackup(backup, TEST_BACKUP_PASSPHRASE),
-    ).rejects.toThrow("compression-ratio limit");
+    await expect(restoreEncryptedBackup(backup, TEST_BACKUP_PASSPHRASE)).rejects.toThrow(
+      "compression-ratio limit",
+    );
   });
 
   it("rejects unsupported encryption header versions and invalid chunk lengths", async () => {
     const archiveId = "invalid-header-archive";
-    const backup = await createEncryptedFixture({
-      "manifest.json": makeModelManifest(archiveId),
-      "records/modelConfigurations.jsonl": "",
-    }, archiveId);
+    const backup = await createEncryptedFixture(
+      {
+        "manifest.json": makeModelManifest(archiveId),
+        "records/modelConfigurations.jsonl": "",
+      },
+      archiveId,
+    );
     const magic = new TextEncoder().encode("SFPBACKUP1\n");
     const prefix = magic.byteLength + 4;
-    const prefixBytes = new Uint8Array(await backup.slice(magic.byteLength, prefix).arrayBuffer());
+    const prefixBytes = new Uint8Array(
+      await backup.slice(magic.byteLength, prefix).arrayBuffer(),
+    );
     const headerLength = new DataView(prefixBytes.buffer).getUint32(0, false);
     const headerBytes = new Uint8Array(
       await backup.slice(prefix, prefix + headerLength).arrayBuffer(),
