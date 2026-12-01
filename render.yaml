@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: sellers-footprints-phase2-preview
+    runtime: static
+    branch: phase/2-mobile-pwa-foundation
+    autoDeployTrigger: off
+    buildCommand: cd frontend && npm ci && npm run build
+    staticPublishPath: frontend/dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
