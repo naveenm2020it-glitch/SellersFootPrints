@@ -90,7 +90,9 @@ function getRecordKey(
 }
 
 function isObjectRecord(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === "object" && !Array.isArray(value);
+  return (
+    value !== null && typeof value === "object" && !Array.isArray(value)
+  );
 }
 
 function hasText(value: unknown): value is string {
@@ -107,7 +109,13 @@ function validateBackupRecord(
 ): void {
   const requiredText = (field: string) => {
     if (!hasText(record[field])) {
-      throw new Error("The backup contains an invalid " + storeName + " record field: " + field + ".");
+      throw new Error(
+        "The backup contains an invalid " +
+          storeName +
+          " record field: " +
+          field +
+          ".",
+      );
     }
   };
   const requiredObject = (field: string) => {
@@ -140,7 +148,10 @@ function validateBackupRecord(
       requiredText("sessionId");
       requiredText("sourceId");
       requiredObject("payload");
-      if (!Number.isSafeInteger(record.recordVersion) || (record.recordVersion as number) < 1) {
+      if (
+        !Number.isSafeInteger(record.recordVersion) ||
+        (record.recordVersion as number) < 1
+      ) {
         throw new Error("The backup contains an invalid normalized-record version.");
       }
       break;
@@ -163,7 +174,10 @@ function validateBackupRecord(
       requiredText("createdAt");
       requiredText("updatedAt");
       requiredObject("configuration");
-      if (!Number.isSafeInteger(record.version) || (record.version as number) < 1) {
+      if (
+        !Number.isSafeInteger(record.version) ||
+        (record.version as number) < 1
+      ) {
         throw new Error("The backup contains an invalid model-configuration version.");
       }
       break;
