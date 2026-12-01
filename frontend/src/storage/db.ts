@@ -81,6 +81,11 @@ export async function openStorageDatabase(): Promise<IDBPDatabase<StorageDatabas
         upgrade(db, oldVersion) {
           if (oldVersion < 1) createSchema(db);
         },
+        blocked() {
+          if (typeof window !== "undefined") {
+            window.dispatchEvent(new Event("seller-footprints-db-blocked"));
+          }
+        },
         blocking() {
           activeDatabase?.close();
           activeDatabase = undefined;
@@ -96,6 +101,9 @@ export async function openStorageDatabase(): Promise<IDBPDatabase<StorageDatabas
     pending.then(
       (db) => {
         activeDatabase = db;
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new Event("seller-footprints-db-ready"));
+        }
       },
       () => {
         if (databasePromise === pending) databasePromise = undefined;
