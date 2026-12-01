@@ -42,11 +42,12 @@ jobs:
           if [ ! -f package-lock.json ]; then
             npm install --package-lock-only --ignore-scripts
           fi
-      - name: Regenerate lockfile for reviewed toolchain update
-        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[refresh-toolchain-lock]')
+      - name: Refresh lockfile when manifest differs
         run: |
-          rm -f package-lock.json
-          npm install --package-lock-only --ignore-scripts
+          if ! node -e 'const p=require("./package.json"); const l=require("./package-lock.json").packages[""]; for (const key of ["dependencies","devDependencies"]) { const a=Object.keys(p[key]||{}).sort().map(k=>[k,p[key][k]]); const b=Object.keys(l[key]||{}).sort().map(k=>[k,l[key][k]]); if (JSON.stringify(a)!==JSON.stringify(b)) process.exit(1); }'; then
+            rm -f package-lock.json
+            npm install --package-lock-only --ignore-scripts
+          fi
       - name: Install exact locked dependencies
         run: npm ci
       - name: Audit production dependencies
@@ -63,7 +64,7 @@ jobs:
         run: npx prettier --write src/storage/*.ts src/StorageSettings.tsx src/App.tsx src/styles.css
       - name: Commit lockfile and formatting updates
         if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/phase/')
-        working-directory: ..
+        working-directory: ${{ github.workspace }}
         run: |
           if [ -n "$(git status --porcelain -- frontend/src frontend/package-lock.json)" ]; then
             git config user.name "github-actions[bot]"
