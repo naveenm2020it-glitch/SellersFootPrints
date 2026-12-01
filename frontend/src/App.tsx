@@ -53,6 +53,58 @@ const NAVIGATION = [
 
 type NavigationItem = (typeof NAVIGATION)[number];
 
+interface StorageRecoveryNoticeProps {
+  databaseUpgradeBlocked: boolean;
+  storageRecoveryError: boolean;
+  storageRecoveryRetrying: boolean;
+  onRetry: () => void;
+  onReload: () => void;
+}
+
+export function StorageRecoveryNotice({
+  databaseUpgradeBlocked,
+  storageRecoveryError,
+  storageRecoveryRetrying,
+  onRetry,
+  onReload,
+}: StorageRecoveryNoticeProps) {
+  return (
+    <>
+      {databaseUpgradeBlocked && (
+        <div className="storage-message" role="alert">
+          <p>
+            A database upgrade is waiting for another open Seller Footprints tab.
+            Close the other tab, then retry this connection.
+          </p>
+          <button
+            className="storage-action-button"
+            type="button"
+            onClick={onReload}
+          >
+            Retry database connection
+          </button>
+        </div>
+      )}
+      {storageRecoveryError && (
+        <div className="storage-message" role="alert">
+          <p>
+            A previous local-data operation could not finish. No completion receipt
+            was recorded. Close other Seller Footprints tabs before retrying.
+          </p>
+          <button
+            className="storage-action-button"
+            type="button"
+            onClick={onRetry}
+            disabled={storageRecoveryRetrying}
+          >
+            {storageRecoveryRetrying ? "Retrying…" : "Retry local recovery"}
+          </button>
+        </div>
+      )}
+    </>
+  );
+}
+
 function getCurrentPath() {
   return typeof window === "undefined" ? "/" : window.location.pathname;
 }
@@ -198,37 +250,13 @@ function App() {
         >
           {!isOnline && <FeedbackState kind="offline" />}
           {supportsServiceWorker === false && <FeedbackState kind="unsupported" />}
-          {databaseUpgradeBlocked && (
-            <div className="storage-message" role="alert">
-              <p>
-                A database upgrade is waiting for another open Seller Footprints tab.
-                Close the other tab, then retry this connection.
-              </p>
-              <button
-                className="storage-action-button"
-                type="button"
-                onClick={() => window.location.reload()}
-              >
-                Retry database connection
-              </button>
-            </div>
-          )}
-          {storageRecoveryError && (
-            <div className="storage-message" role="alert">
-              <p>
-                A previous local-data operation could not finish. No completion receipt
-                was recorded. Close other Seller Footprints tabs before retrying.
-              </p>
-              <button
-                className="storage-action-button"
-                type="button"
-                onClick={() => void retryStorageRecovery()}
-                disabled={storageRecoveryRetrying}
-              >
-                {storageRecoveryRetrying ? "Retrying…" : "Retry local recovery"}
-              </button>
-            </div>
-          )}
+          <StorageRecoveryNotice
+            databaseUpgradeBlocked={databaseUpgradeBlocked}
+            storageRecoveryError={storageRecoveryError}
+            storageRecoveryRetrying={storageRecoveryRetrying}
+            onRetry={() => void retryStorageRecovery()}
+            onReload={() => window.location.reload()}
+          />
         </div>
       )}
 
