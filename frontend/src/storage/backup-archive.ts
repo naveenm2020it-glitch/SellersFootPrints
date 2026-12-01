@@ -67,6 +67,12 @@ function copyBytes(bytes: Uint8Array): Uint8Array {
   return copy;
 }
 
+function toArrayBuffer(bytes: Uint8Array): ArrayBuffer {
+  const buffer = new ArrayBuffer(bytes.byteLength);
+  new Uint8Array(buffer).set(bytes);
+  return buffer;
+}
+
 function toHex(bytes: Uint8Array): string {
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
@@ -131,7 +137,7 @@ async function createZipBlob(
       rejectZip(error);
       return;
     }
-    if (chunk.byteLength > 0) zipParts.push(copyBytes(chunk).buffer);
+    if (chunk.byteLength > 0) zipParts.push(toArrayBuffer(chunk));
     if (final) resolveZip(new Blob(zipParts, { type: "application/zip" }));
   });
 
@@ -244,9 +250,9 @@ export async function exportEncryptedBackup(
   }
 
   const outputParts: BlobPart[] = [
-    copyBytes(BACKUP_MAGIC).buffer,
-    makeLengthFrame(headerBytes.byteLength).buffer,
-    copyBytes(headerBytes).buffer,
+    toArrayBuffer(BACKUP_MAGIC),
+    toArrayBuffer(makeLengthFrame(headerBytes.byteLength)),
+    toArrayBuffer(headerBytes),
   ];
   let completedBytes = 0;
   let chunkIndex = 0;
@@ -260,7 +266,7 @@ export async function exportEncryptedBackup(
         .arrayBuffer(),
     );
     const encrypted = await encryptBackupChunk(encryption, chunkIndex, plaintext);
-    outputParts.push(makeLengthFrame(encrypted.byteLength).buffer, copyBytes(encrypted).buffer);
+    outputParts.push(toArrayBuffer(makeLengthFrame(encrypted.byteLength)), toArrayBuffer(encrypted));
     completedBytes += plaintext.byteLength;
     chunkIndex += 1;
     options.onProgress?.(completedBytes, zipBlob.size);
