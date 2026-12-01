@@ -3,6 +3,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import App from "./App";
+import { FeedbackState, type FeedbackKind } from "./FeedbackState";
 
 describe("App layout", () => {
   it("renders the empty workspace without market data", () => {
@@ -74,4 +75,24 @@ describe("Workspace navigation", () => {
     expect(markup).toContain('href="/model-manager"');
     expect(markup).toContain('href="/settings"');
   });
+});
+
+describe("Workspace feedback states", () => {
+  const states: { kind: FeedbackKind; role: string; title: string }[] = [
+    { kind: "loading", role: "status", title: "Preparing your workspace" },
+    { kind: "empty", role: "status", title: "No analysis yet" },
+    { kind: "validation-error", role: "alert", title: "This item needs attention" },
+    { kind: "unsupported", role: "alert", title: "Browser feature unavailable" },
+    { kind: "offline", role: "status", title: "You're offline" },
+  ];
+
+  for (const state of states) {
+    it(`renders the ${state.kind} state accessibly`, () => {
+      const markup = renderToStaticMarkup(createElement(FeedbackState, { kind: state.kind }));
+
+      expect(markup).toContain(`role="${state.role}"`);
+      expect(markup).toContain(state.title);
+      expect(markup).toContain("feedback-state");
+    });
+  }
 });
