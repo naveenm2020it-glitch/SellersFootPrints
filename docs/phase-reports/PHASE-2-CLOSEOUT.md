@@ -76,7 +76,7 @@ Evaluate every U-ID for Phase 2 only. U-13 through U-15 remain open because fina
 - [x] `U-10` The phase closeout report is complete using the standard template.
 - [x] `U-11` The closeout report lists unfinished items and blockers, or explicitly states none.
 - [x] `U-12` The phase PR contains only approved phase scope.
-- [ ] `U-13` The project owner has reviewed and explicitly approved the phase.
+- [x] `U-13` The project owner has reviewed and explicitly approved the phase. Owner explicitly approved Phase 2 closeout on 1 December 2026; this message authorizes PR #29 merge and completion closeout.
 - [ ] `U-14` The approved phase PR has been merged into `main`.
 - [ ] `U-15` The Master Roadmap records the phase status, completion date, PR URL, merge commit SHA, evidence and closeout report link.
 
@@ -124,9 +124,8 @@ The seven non-home navigation destinations remain placeholders by design. NSE im
 
 | ID | Checklist reference | Description | Severity | Owner/action | Blocking? |
 |---|---|---|---|---|---|
-| CLOSE-01 | U-13 | Review this report and explicitly approve, request changes or reject Phase 2 closeout. | Closeout approval | Project owner | Yes |
-| CLOSE-02 | U-14 | After owner approval, mark PR #29 ready for review and merge the approved phase PR into `main`. | Closeout gate | Project owner/maintainer | Yes |
-| CLOSE-03 | U-15 | After merge, record completion date, merge commit SHA, evidence and final roadmap/report links. | Closeout record | Project owner/maintainer | Yes |
+| CLOSE-01 | U-14 | Merge the owner-approved PR #29 into `main`. | Closeout gate | Maintainer | Yes |
+| CLOSE-02 | U-15 | After merge, record completion date, merge commit SHA, evidence and final roadmap/report links. | Closeout record | Maintainer | Yes |
 | OBS-01 | CI maintenance | GitHub Actions run #363 emitted a non-failing Node.js 20 runtime deprecation notice for `actions/checkout@v4` and `actions/setup-node@v4` on the runner. All workflow steps still passed. | LOW | Monitor supported action/runtime updates; update action versions in a separately reviewed maintenance change when appropriate. | No |
 
 No known Phase 2 release-blocking application defect is currently recorded. OBS-01 is a non-blocking CI maintenance warning, not a failed test.
@@ -146,7 +145,7 @@ No known Phase 2 release-blocking application defect is currently recorded. OBS-
 - [ ] **BLOCKED:** Work cannot continue until the listed decision or dependency is resolved.
 - [x] **REVIEW_REQUIRED:** Technical work appears complete, but evidence or owner approval is pending.
 
-**Decision rationale:** All 16 Phase 2-specific checklist items P02-01–P02-16 have evidence. Universal items U-01–U-12 are satisfied. U-13 explicit overall owner approval, U-14 merge of the approved PR into `main`, and U-15 the final post-merge completion record remain open. Accordingly, Phase 2 is REVIEW_REQUIRED and must not be called COMPLETED. PR #29 remains open, draft and unmerged. No production deployment or paid infrastructure was authorized or performed.
+**Decision rationale:** All 16 Phase 2-specific checklist items P02-01–P02-16 have evidence. Universal items U-01–U-13 are satisfied. The owner explicitly approved Phase 2 closeout on 1 December 2026. U-14 (merge of the approved PR into `main`) and U-15 (final post-merge completion record) remain open until the merge succeeds. Phase 2 remains REVIEW_REQUIRED until those post-approval steps are recorded. PR #29 remains open, draft and unmerged. No production deployment or paid infrastructure was authorized or performed.
 
 ## 10. If completed — roadmap update values
 
@@ -157,14 +156,14 @@ Not applicable while Phase 2 is REVIEW_REQUIRED. Leave completion date and merge
 - **Merge commit SHA:** To be recorded from GitHub after merge
 - **Test evidence:** [Frontend Checks run #363](https://github.com/naveenm2020it-glitch/SellersFootPrints/actions/runs/46632494885)
 - **Closeout report link:** [PHASE-2-CLOSEOUT.md](PHASE-2-CLOSEOUT.md)
-- **Owner approval reference:** To be recorded after explicit owner approval.
+- **Owner approval reference:** Explicit owner approval in conversation on 1-Dec-2026: “ok i give approve comple phase 2”.
 
 ## 11. Owner review
 
-- **Owner decision:** PENDING — APPROVE / REQUEST CHANGES / REJECT
-- **Decision date:** Not set.
-- **Comments:** The owner authorized preparation of this report but has not yet explicitly approved the Phase 2 closeout.
+- **Owner decision:** APPROVED — explicit owner message: “ok i give approve comple phase 2”.
+- **Decision date:** 1 December 2026.
+- **Comments:** The owner approved Phase 2 closeout and authorized completion. U-13 is satisfied. PR #29 merge and the final U-15 record are being completed as the remaining post-approval steps.
 
 ---
 
-**Final review status:** Phase 2 technical checklist is complete and the closeout report is ready for owner review. Phase 2 is REVIEW_REQUIRED, not COMPLETED.
+**Final review status:** Owner approval is recorded (U-13). Phase 2 remains REVIEW_REQUIRED until PR #29 is merged (U-14) and the final completion record is committed (U-15).
