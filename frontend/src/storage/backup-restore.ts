@@ -13,6 +13,11 @@ import {
   type BackupStoreName,
 } from "./backup-archive";
 import { STORAGE_WRITE_BATCH_SIZE } from "./schema";
+import {
+  isStorageOperationStale,
+  supportsCrossTabStorageLocks,
+  withLocalStorageOperationLock,
+} from "./manager";
 
 const BACKUP_MAGIC = new TextEncoder().encode("SFPBACKUP1\n");
 const RESTORE_ROLLBACK_STORES = BACKUP_STORE_NAMES;
@@ -434,7 +439,10 @@ export async function rollbackPendingRestoreBatches(): Promise<void> {
     "restore",
   );
   for (const operation of operations) {
-    if (operation.status === "active") {
+    if (
+      operation.status === "active" &&
+      (supportsCrossTabStorageLocks() || isStorageOperationStale(operation.updatedAt))
+    ) {
       await rollbackRestoreBatch(operation.operationId);
     }
   }
@@ -583,7 +591,16 @@ async function stageSourceFile(
   }
 }
 
-export async function restoreEncryptedBackup(
+export function restoreEncryptedBackup(
+  file: Blob,
+  passphrase: string,
+): Promise<BackupRestoreResult> {
+  return withLocalStorageOperationLock(() =>
+    restoreEncryptedBackupWithLock(file, passphrase),
+  );
+}
+
+async function restoreEncryptedBackupWithLock(
   file: Blob,
   passphrase: string,
 ): Promise<BackupRestoreResult> {
