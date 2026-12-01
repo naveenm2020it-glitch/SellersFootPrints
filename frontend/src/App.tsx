@@ -185,7 +185,10 @@ function App() {
         ))}
       </nav>
 
-      {(!isOnline || supportsServiceWorker === false || storageRecoveryError || databaseUpgradeBlocked) && (
+      {(!isOnline ||
+        supportsServiceWorker === false ||
+        storageRecoveryError ||
+        databaseUpgradeBlocked) && (
         <div
           className="environment-notices"
           role="region"
@@ -196,8 +199,8 @@ function App() {
           {databaseUpgradeBlocked && (
             <div className="storage-message" role="alert">
               <p>
-                A database upgrade is waiting for another open Seller Footprints tab. Close
-                the other tab, then retry this connection.
+                A database upgrade is waiting for another open Seller Footprints tab.
+                Close the other tab, then retry this connection.
               </p>
               <button
                 className="storage-action-button"
@@ -211,7 +214,8 @@ function App() {
           {storageRecoveryError && (
             <div className="storage-message" role="alert">
               <p>
-                A previous local-data operation could not finish. No completion receipt was recorded.
+                A previous local-data operation could not finish. No completion receipt
+                was recorded.
               </p>
               <button
                 className="storage-action-button"
