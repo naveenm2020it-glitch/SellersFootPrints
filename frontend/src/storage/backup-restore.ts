@@ -87,7 +87,9 @@ function getRecordKey(
 }
 
 function withoutRestoreBatch(value: Record<string, unknown>): Record<string, unknown> {
-  const { restoreBatchId: _restoreBatchId, ...rest } = value;
+  const rest = { ...value };
+  delete rest.restoreBatchId;
+  delete rest.writeBatchId;
   return rest;
 }
 
@@ -98,7 +100,7 @@ function canonicalJson(value: unknown): string {
     return (
       "{" +
       Object.keys(object)
-        .filter((key) => key !== "restoreBatchId")
+        .filter((key) => key !== "restoreBatchId" && key !== "writeBatchId")
         .sort()
         .map((key) => JSON.stringify(key) + ":" + canonicalJson(object[key]))
         .join(",") +
