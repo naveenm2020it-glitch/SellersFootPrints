@@ -38,8 +38,15 @@ export interface StoredSourceReport {
   manifest: SourceManifestRecord | undefined;
 }
 
-async function assertStorageWritable(
-  journalStore: JournalStore,
+async function assertStorageWritable<
+  TxStoreNames extends ArrayLike<keyof StorageDatabase>,
+>(
+  journalStore: IDBPObjectStore<
+    StorageDatabase,
+    TxStoreNames,
+    "operationJournal",
+    "readwrite"
+  >,
   sessionIds: string[] = [],
 ) {
   const activeClearOperations = await journalStore
