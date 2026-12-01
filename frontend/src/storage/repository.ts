@@ -1,4 +1,4 @@
-import type { IDBPObjectStore } from "idb";
+import type { IDBPObjectStore, StoreNames } from "idb";
 import { openStorageDatabase } from "./db";
 import { sha256Blob } from "./hash";
 import {
@@ -39,7 +39,7 @@ export interface StoredSourceReport {
 }
 
 async function assertStorageWritable<
-  TxStoreNames extends ArrayLike<keyof StorageDatabase>,
+  TxStoreNames extends ArrayLike<StoreNames<StorageDatabase>>,
 >(
   journalStore: IDBPObjectStore<
     StorageDatabase,
@@ -301,12 +301,15 @@ export async function deleteSessionData(
 
 export async function resumeSessionDeletion(operationId: string): Promise<void> {
   const db = await openStorageDatabase();
-  let operation = await db.get("operationJournal", operationId);
-  if (!operation || operation.operationType !== "session-delete") return;
-  if (!operation.targetSessionId) throw new Error("The deletion journal is missing its session ID.");
+  const initialOperation = await db.get("operationJournal", operationId);
+  if (!initialOperation || initialOperation.operationType !== "session-delete") return;
+  const sessionId = initialOperation.targetSessionId;
+  if (!sessionId) throw new Error("The deletion journal is missing its session ID.");
 
-  while (operation.storeCursor < SESSION_DELETE_STORES.length) {
-    const storeName = SESSION_DELETE_STORES[operation.storeCursor];
+  let storeCursor = initialOperation.storeCursor;
+  while (storeCursor < SESSION_DELETE_STORES.length) {
+    const storeName: (typeof SESSION_DELETE_STORES)[number] =
+      SESSION_DELETE_STORES[storeCursor];
     const tx = db.transaction([storeName, "operationJournal"], "readwrite");
     const journalStore = tx.objectStore("operationJournal");
     const current = await journalStore.get(operationId);
@@ -319,20 +322,20 @@ export async function resumeSessionDeletion(operationId: string): Promise<void> 
     const keys = await tx
       .objectStore(storeName)
       .index("by-session-id")
-      .getAllKeys(operation.targetSessionId, STORAGE_WRITE_BATCH_SIZE);
+      .getAllKeys(sessionId, STORAGE_WRITE_BATCH_SIZE);
 
     if (keys.length > 0) {
       const store = tx.objectStore(storeName);
       for (const key of keys) await store.delete(key);
       current.counts[storeName] = (current.counts[storeName] ?? 0) + keys.length;
     } else {
-      current.storeCursor += 1;
+      storeCursor += 1;
+      current.storeCursor = storeCursor;
     }
 
     current.updatedAt = new Date().toISOString();
     await journalStore.put(current);
     await tx.done;
-    operation = current;
   }
 
   const finalTx = db.transaction(
@@ -349,7 +352,7 @@ export async function resumeSessionDeletion(operationId: string): Promise<void> 
   await finalTx.objectStore("deletionReceipts").add({
     receiptId: createOperationId(),
     operationType: "session-delete",
-    targetId: operation.targetSessionId,
+    targetId: sessionId,
     deletedAt: new Date().toISOString(),
     counts: completed.counts,
   });
