@@ -11,41 +11,49 @@ let activeDatabase: IDBPDatabase<StorageDatabase> | undefined;
 function createSchema(db: IDBPDatabase<StorageDatabase>) {
   const sourceFiles = db.createObjectStore("sourceFiles", { keyPath: "sourceId" });
   sourceFiles.createIndex("by-session-id", "sessionId");
+  sourceFiles.createIndex("by-restore-batch", "restoreBatchId");
 
   const sourceManifests = db.createObjectStore("sourceManifests", {
     keyPath: "sourceId",
   });
   sourceManifests.createIndex("by-session-id", "sessionId");
   sourceManifests.createIndex("by-blob-state", "blobState");
+  sourceManifests.createIndex("by-restore-batch", "restoreBatchId");
 
   const normalizedIndexRows = db.createObjectStore("normalizedIndexRows", {
     keyPath: "rowId",
   });
   normalizedIndexRows.createIndex("by-session-id", "sessionId");
   normalizedIndexRows.createIndex("by-source-id", "sourceId");
+  normalizedIndexRows.createIndex("by-restore-batch", "restoreBatchId");
 
   const normalizedOptionRows = db.createObjectStore("normalizedOptionRows", {
     keyPath: "rowId",
   });
   normalizedOptionRows.createIndex("by-session-id", "sessionId");
   normalizedOptionRows.createIndex("by-source-id", "sourceId");
+  normalizedOptionRows.createIndex("by-restore-batch", "restoreBatchId");
 
   const analysisRuns = db.createObjectStore("analysisRuns", { keyPath: "runId" });
   analysisRuns.createIndex("by-session-id", "sessionIds", { multiEntry: true });
+  analysisRuns.createIndex("by-restore-batch", "restoreBatchId");
 
   const backtestRuns = db.createObjectStore("backtestRuns", { keyPath: "runId" });
   backtestRuns.createIndex("by-session-id", "sessionIds", { multiEntry: true });
+  backtestRuns.createIndex("by-restore-batch", "restoreBatchId");
 
   const modelConfigurations = db.createObjectStore("modelConfigurations", {
     keyPath: "configId",
   });
   modelConfigurations.createIndex("by-version", "version");
+  modelConfigurations.createIndex("by-restore-batch", "restoreBatchId");
 
   const reportSummaries = db.createObjectStore("reportSummaries", {
     keyPath: "reportId",
   });
   reportSummaries.createIndex("by-session-id", "sessionIds", { multiEntry: true });
   reportSummaries.createIndex("by-parent-id", "parentId");
+  reportSummaries.createIndex("by-restore-batch", "restoreBatchId");
 
   db.createObjectStore("appMeta", { keyPath: "key" });
 
