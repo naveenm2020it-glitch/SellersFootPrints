@@ -10,6 +10,7 @@ import {
   deleteSessionData,
   getSourceReport,
   getStorageInventory,
+  resumePendingSessionDeletions,
   saveNormalizedRows,
   saveSourceReport,
 } from "./repository";
@@ -254,6 +255,38 @@ describe("phone-local IndexedDB foundation", () => {
 
     expect(await db.count("normalizedIndexRows")).toBe(0);
     expect(await db.count("operationJournal")).toBe(0);
+  });
+
+  it("resumes an interrupted session deletion and writes a completion receipt", async () => {
+    const db = await openStorageDatabase();
+    await saveSourceReport({
+      sourceId: "resume-source",
+      sessionId: "resume-session",
+      fileName: "synthetic.csv",
+      blob: new Blob(["synthetic"]),
+    });
+    await db.delete("sourceFiles", "resume-source");
+    const now = new Date().toISOString();
+    await db.add("operationJournal", {
+      operationId: "interrupted-session-delete",
+      operationType: "session-delete",
+      status: "active",
+      targetSessionId: "resume-session",
+      storeCursor: 0,
+      counts: { sourceFiles: 1 },
+      startedAt: now,
+      updatedAt: now,
+    });
+
+    await resumePendingSessionDeletions();
+
+    expect(await db.count("sourceFiles")).toBe(0);
+    expect(await db.count("sourceManifests")).toBe(0);
+    expect(await db.count("operationJournal")).toBe(0);
+    const receipts = await db.getAll("deletionReceipts");
+    expect(receipts).toHaveLength(1);
+    expect(receipts[0].counts.sourceFiles).toBe(1);
+    expect(receipts[0].counts.sourceManifests).toBe(1);
   });
 
   it("deletes a session and all dependent records but preserves model configurations", async () => {
