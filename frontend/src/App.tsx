@@ -80,8 +80,12 @@ function NavigationIcon({ name }: { name: NavigationItem["icon"] }) {
 
 function App() {
   const [currentPath, setCurrentPath] = useState(getCurrentPath);
-  const [isOnline, setIsOnline] = useState(() => typeof navigator === "undefined" || navigator.onLine);
-  const [supportsServiceWorker, setSupportsServiceWorker] = useState<boolean | null>(null);
+  const [isOnline, setIsOnline] = useState(
+    () => typeof navigator === "undefined" || navigator.onLine,
+  );
+  const [supportsServiceWorker, setSupportsServiceWorker] = useState<boolean | null>(
+    null,
+  );
   const activePage = NAVIGATION.find((item) => item.path === currentPath);
 
   useEffect(() => {
@@ -154,7 +158,11 @@ function App() {
       </nav>
 
       {(!isOnline || supportsServiceWorker === false) && (
-        <div className="environment-notices" role="region" aria-label="Application status">
+        <div
+          className="environment-notices"
+          role="region"
+          aria-label="Application status"
+        >
           {!isOnline && <FeedbackState kind="offline" />}
           {supportsServiceWorker === false && <FeedbackState kind="unsupported" />}
         </div>
@@ -178,7 +186,13 @@ function App() {
           <section className="workspace-card" aria-labelledby="workspace-title">
             <div className="card-topline">
               <span className="card-label">YOUR WORKSPACE</span>
-              <span className={isOnline && supportsServiceWorker !== false ? "status-pill" : "status-pill is-pending"}>
+              <span
+                className={
+                  isOnline && supportsServiceWorker !== false
+                    ? "status-pill"
+                    : "status-pill is-pending"
+                }
+              >
                 <span className="status-dot" aria-hidden="true" />
                 {!isOnline ? "OFFLINE" : supportsServiceWorker === false ? "LIMITED" : "READY"}
               </span>
@@ -200,9 +214,7 @@ function App() {
                 />
               </svg>
             </div>
-            <div id="workspace-title">
-              <FeedbackState kind="empty" />
-            </div>
+            <FeedbackState kind="empty" id="workspace-title" />
             <div className="card-divider" />
             <p className="card-footnote">
               Analysis will use verified reports for the selected completed trading
