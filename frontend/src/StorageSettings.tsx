@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { exportEncryptedBackup, type BackupStoreName } from "./storage/backup-archive";
+import { restoreEncryptedBackup } from "./storage/backup-restore";
 import {
   clearMarketData,
   deleteAnalysisRun,
@@ -254,6 +255,30 @@ export function StorageSettings() {
     }
   }
 
+  async function handleRestoreBackup() {
+    if (!restoreFile || restorePassphrase.length < 12) return;
+    setRestoring(true);
+    setError("");
+    setMessage("");
+    try {
+      const result = await restoreEncryptedBackup(restoreFile, restorePassphrase);
+      setRestoreFile(null);
+      setRestorePassphrase("");
+      setMessage(
+        "Backup restored. " +
+          Object.values(result.restoredCounts).reduce((total, count) => total + count, 0) +
+          " records added; " +
+          result.skippedIdenticalRecords +
+          " identical records skipped. Existing records were not overwritten.",
+      );
+      await refresh();
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "The backup could not be restored. Existing data was preserved.");
+    } finally {
+      setRestoring(false);
+    }
+  }
+
   function toggleBackupGroup(group: keyof typeof backupGroups) {
     setBackupGroups((current) => ({ ...current, [group]: !current[group] }));
   }
@@ -470,6 +495,50 @@ export function StorageSettings() {
           The backup file may contain original NSE reports and derived market data.
           Saving, sharing or synchronizing it creates another copy outside browser
           storage. The app cannot delete that copy.
+        </p>
+      </section>
+
+      <section className="workspace-card storage-data-card" aria-labelledby="restore-title">
+        <span className="card-label">RESTORE LOCAL BACKUP</span>
+        <h2 id="restore-title">Restore a .sfpbackup file</h2>
+        <p className="empty-state-copy">
+          Restore is additive. Identical records are skipped; if an ID already exists with
+          different content, the restore stops and removes only its staged records. Your
+          existing workspace is not overwritten.
+        </p>
+        <label className="storage-confirm-label" htmlFor="backup-restore-file">
+          Select an encrypted Seller Footprints backup
+        </label>
+        <input
+          id="backup-restore-file"
+          className="storage-file-input"
+          type="file"
+          accept=".sfpbackup,application/octet-stream"
+          onChange={(event) => setRestoreFile(event.target.files?.[0] ?? null)}
+        />
+        <label className="storage-confirm-label" htmlFor="restore-passphrase">
+          Backup passphrase
+        </label>
+        <input
+          id="restore-passphrase"
+          className="storage-confirm-input"
+          type="password"
+          autoComplete="current-password"
+          value={restorePassphrase}
+          onChange={(event) => setRestorePassphrase(event.target.value)}
+          placeholder="Enter the passphrase used for this backup"
+        />
+        <button
+          className="storage-action-button"
+          type="button"
+          disabled={restoring || exporting || busyAction !== "" || !restoreFile || restorePassphrase.length < 12}
+          onClick={() => void handleRestoreBackup()}
+        >
+          {restoring ? "Validating and restoring…" : "Restore selected backup"}
+        </button>
+        <p className="card-footnote">
+          The archive is decrypted and validated in this browser. No backup file or restored
+          record is uploaded to a server. Keep the app open until the restore completes.
         </p>
       </section>
 
