@@ -173,7 +173,7 @@ async function createEncryptedBackupBlob(
   let zipBytesProduced = 0;
   const manifestBytes = new TextEncoder().encode(JSON.stringify(archiveManifest));
   if (manifestBytes.byteLength > MAX_BACKUP_MANIFEST_BYTES) {
-    throw new Error("The backup manifest exceeds the mobile-safe size limit.");
+    throw new Error("The backup manifest exceeds the configured size limit.");
   }
   let totalUncompressedBytes = manifestBytes.byteLength;
   let encryptionQueue = Promise.resolve();
@@ -203,7 +203,7 @@ async function createEncryptedBackupBlob(
             const framedBytes = 4 + encrypted.byteLength;
             if (outputBytes + framedBytes > MAX_BACKUP_FILE_BYTES) {
               throw new Error(
-                "This backup exceeds the mobile-safe 128 MB export limit. Export smaller data groups.",
+                "This backup exceeds the configured 128 MiB export limit. Export smaller data groups.",
               );
             }
             outputParts.push(makeLengthFrame(encrypted.byteLength), encrypted);
@@ -275,7 +275,7 @@ async function createEncryptedBackupBlob(
               totalUncompressedBytes > MAX_BACKUP_TOTAL_UNCOMPRESSED_BYTES
             ) {
               throw new Error(
-                "The backup exceeds the mobile-safe uncompressed data limits. Export smaller data groups.",
+                "The backup exceeds the configured uncompressed data limits. Export smaller data groups.",
               );
             }
             stream.push(line);
@@ -298,7 +298,7 @@ async function createEncryptedBackupBlob(
                 MAX_BACKUP_TOTAL_UNCOMPRESSED_BYTES
             ) {
               throw new Error(
-                "The backup exceeds the mobile-safe source-file or total data limit.",
+                "The backup exceeds the configured source-file or total data limit.",
               );
             }
             totalUncompressedBytes += source.blob.size;
@@ -416,7 +416,7 @@ async function exportEncryptedBackupWithLock(
           sourceFileBytes + source.byteSize > MAX_BACKUP_TOTAL_UNCOMPRESSED_BYTES
         ) {
           throw new Error(
-            "The backup exceeds the mobile-safe source-file or total data limit.",
+            "The backup exceeds the configured source-file or total data limit.",
           );
         }
         sourceFileBytes += source.byteSize;
