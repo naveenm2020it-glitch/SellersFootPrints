@@ -73,14 +73,10 @@ export function StorageRecoveryNotice({
       {databaseUpgradeBlocked && (
         <div className="storage-message" role="alert">
           <p>
-            A database upgrade is waiting for another open Seller Footprints tab.
-            Close the other tab, then retry this connection.
+            A database upgrade is waiting for another open Seller Footprints tab. Close
+            the other tab, then retry this connection.
           </p>
-          <button
-            className="storage-action-button"
-            type="button"
-            onClick={onReload}
-          >
+          <button className="storage-action-button" type="button" onClick={onReload}>
             Retry database connection
           </button>
         </div>
@@ -88,8 +84,8 @@ export function StorageRecoveryNotice({
       {storageRecoveryError && (
         <div className="storage-message" role="alert">
           <p>
-            A previous local-data operation could not finish. No completion receipt
-            was recorded. Close other Seller Footprints tabs before retrying.
+            A previous local-data operation could not finish. No completion receipt was
+            recorded. Close other Seller Footprints tabs before retrying.
           </p>
           <button
             className="storage-action-button"
