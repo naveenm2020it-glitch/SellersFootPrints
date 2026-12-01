@@ -455,7 +455,7 @@ async function rollbackRestoreBatch(batchId: string): Promise<void> {
   await db.delete("operationJournal", batchId);
 }
 
-export async function rollbackPendingRestoreBatches(): Promise<void> {
+export async function rollbackPendingRestoreBatches(force = false): Promise<void> {
   const db = await openStorageDatabase();
   const operations = await db.getAllFromIndex(
     "operationJournal",
@@ -465,7 +465,7 @@ export async function rollbackPendingRestoreBatches(): Promise<void> {
   for (const operation of operations) {
     if (
       operation.status === "active" &&
-      (supportsCrossTabStorageLocks() || isStorageOperationStale(operation.updatedAt))
+      (supportsCrossTabStorageLocks() || force || isStorageOperationStale(operation.updatedAt))
     ) {
       await rollbackRestoreBatch(operation.operationId);
     }
