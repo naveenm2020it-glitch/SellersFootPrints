@@ -369,7 +369,9 @@ export async function rollbackPendingNormalizationWrites(): Promise<void> {
   for (const operation of operations) {
     if (
       operation.status === "active" &&
-      (supportsCrossTabStorageLocks() || isStorageOperationStale(operation.updatedAt))
+      (supportsCrossTabStorageLocks() ||
+        options.force ||
+        isStorageOperationStale(operation.updatedAt))
     ) {
       await rollbackNormalizationWriteBatch(operation.operationId);
     }
@@ -675,7 +677,7 @@ export async function resumeClearMarketData(
   }
 }
 
-export async function resumePendingSessionDeletions(): Promise<void> {
+export async function resumePendingSessionDeletions(options: { force?: boolean } = {}): Promise<void> {
   const db = await openStorageDatabase();
   const [sessionOperations, clearOperations] = await Promise.all([
     db.getAllFromIndex("operationJournal", "by-operation-type", "session-delete"),
