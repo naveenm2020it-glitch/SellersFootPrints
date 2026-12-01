@@ -1,6 +1,7 @@
 import { useEffect, useState, type MouseEvent } from "react";
 import { FeedbackState } from "./FeedbackState";
 import { InstallGuide } from "./InstallGuide";
+import { StorageSettings } from "./StorageSettings";
 
 const NAVIGATION = [
   { label: "Home", path: "/", icon: "home", description: "Your EOD workspace overview." },
@@ -228,6 +229,8 @@ function App() {
           </section>
           <InstallGuide />
         </main>
+      ) : currentPath === "/settings" ? (
+        <StorageSettings />
       ) : (
         <main className="section-layout">
           <section className="section-intro" aria-labelledby="page-title">
