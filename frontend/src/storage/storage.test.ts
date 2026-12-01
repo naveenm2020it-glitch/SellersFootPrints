@@ -1,6 +1,6 @@
 import "fake-indexeddb/auto";
 import { deleteDB } from "idb";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { closeStorageDatabase, openStorageDatabase } from "./db";
 import { sha256Blob } from "./hash";
 import {
@@ -12,6 +12,7 @@ import {
   saveNormalizedRows,
   saveSourceReport,
 } from "./repository";
+import { StorageQuotaExceededError } from "./manager";
 import { STORAGE_DATABASE_NAME } from "./schema";
 
 afterEach(async () => {
@@ -111,6 +112,68 @@ describe("phone-local IndexedDB foundation", () => {
     expect(written).toBe(251);
     expect(saved).toHaveLength(251);
     expect(saved.every((row) => row.sessionId === "session-3")).toBe(true);
+  });
+
+  it("rolls back every staged normalized batch when a later batch conflicts", async () => {
+    const db = await openStorageDatabase();
+    await saveSourceReport({
+      sourceId: "atomic-source",
+      sessionId: "atomic-session",
+      fileName: "synthetic.csv",
+      blob: new Blob(["synthetic"]),
+    });
+    await db.put("normalizedIndexRows", {
+      rowId: "conflict-row",
+      sessionId: "atomic-session",
+      sourceId: "atomic-source",
+      recordVersion: 1,
+      payload: { preexisting: true },
+    });
+    const rows = Array.from({ length: 251 }, (_, index) => ({
+      rowId: index === 250 ? "conflict-row" : "staged-row-" + index,
+      sessionId: "atomic-session",
+      sourceId: "atomic-source",
+      recordVersion: 1,
+      payload: { synthetic: true, index },
+    }));
+
+    await expect(saveNormalizedRows("normalizedIndexRows", rows)).rejects.toThrow(
+      "ConstraintError",
+    );
+
+    const saved = await db.getAll("normalizedIndexRows");
+    expect(saved).toHaveLength(1);
+    expect(saved[0].rowId).toBe("conflict-row");
+    expect(saved[0].payload).toEqual({ preexisting: true });
+    expect(await db.count("operationJournal")).toBe(0);
+  });
+
+  it("does not leave a partial source report when storage quota is exceeded", async () => {
+    const db = await openStorageDatabase();
+    const originalAdd = IDBObjectStore.prototype.add;
+    const addSpy = vi
+      .spyOn(IDBObjectStore.prototype, "add")
+      .mockImplementation(function (this: IDBObjectStore, value: unknown, key?: IDBValidKey) {
+        if (this.name === "sourceManifests") {
+          throw new DOMException("Synthetic quota failure", "QuotaExceededError");
+        }
+        return originalAdd.call(this, value, key);
+      });
+
+    try {
+      await expect(
+        saveSourceReport({
+          sourceId: "quota-source",
+          sessionId: "quota-session",
+          fileName: "synthetic.csv",
+          blob: new Blob(["synthetic"]),
+        }),
+      ).rejects.toBeInstanceOf(StorageQuotaExceededError);
+      expect(await db.count("sourceFiles")).toBe(0);
+      expect(await db.count("sourceManifests")).toBe(0);
+    } finally {
+      addSpy.mockRestore();
+    }
   });
 
   it("deletes a session and all dependent records but preserves model configurations", async () => {
