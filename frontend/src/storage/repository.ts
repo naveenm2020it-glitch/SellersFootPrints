@@ -141,10 +141,12 @@ export async function getSourceReport(sourceId: string): Promise<StoredSourceRep
   return { file, manifest };
 }
 
-export async function deleteOriginalSourceBlob(sourceId: string): Promise<void> {
+export async function deleteOriginalSourceBlob(
+  sourceId: string,
+): Promise<import('./schema').DeletionReceiptRecord> {
   const db = await openStorageDatabase();
   const tx = db.transaction(
-    ["sourceFiles", "sourceManifests", "operationJournal"],
+    ["sourceFiles", "sourceManifests", "operationJournal", "deletionReceipts"],
     "readwrite",
   );
 
@@ -162,7 +164,16 @@ export async function deleteOriginalSourceBlob(sourceId: string): Promise<void> 
       blobState: "deleted",
       updatedAt: new Date().toISOString(),
     });
+    const receipt: import("./schema").DeletionReceiptRecord = {
+      receiptId: createOperationId(),
+      operationType: "run-delete",
+      targetId: sourceId,
+      deletedAt: new Date().toISOString(),
+      counts: { sourceFiles: 1 },
+    };
+    await tx.objectStore("deletionReceipts").add(receipt);
     await tx.done;
+    return receipt;
   } catch (error) {
     try {
       tx.abort();
