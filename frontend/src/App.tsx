@@ -187,7 +187,8 @@ function App() {
             </p>
             <div className="card-divider" />
             <p className="card-footnote">
-              Analysis will use verified reports for the selected completed trading session.
+              Analysis will use verified reports for the selected completed trading
+              session.
             </p>
           </section>
         </main>
