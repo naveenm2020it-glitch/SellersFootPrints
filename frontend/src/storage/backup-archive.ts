@@ -33,6 +33,13 @@ export const BACKUP_STORE_NAMES: BackupStoreName[] = [
 
 const BACKUP_MAGIC = new TextEncoder().encode("SFPBACKUP1\n");
 
+export const MAX_BACKUP_FILE_BYTES = 128 * 1024 * 1024;
+export const MAX_BACKUP_ENTRY_BYTES = 64 * 1024 * 1024;
+export const MAX_BACKUP_TOTAL_UNCOMPRESSED_BYTES = 256 * 1024 * 1024;
+export const MAX_BACKUP_COMPRESSION_RATIO = 100;
+export const MAX_BACKUP_MANIFEST_BYTES = 1024 * 1024;
+export const MAX_BACKUP_ZIP_ENTRY_COUNT = 10_000;
+
 export interface BackupArchiveManifest {
   format: "SFP-LOCAL-WORKSPACE";
   version: 1;
@@ -153,6 +160,13 @@ async function createEncryptedBackupBlob(
     toArrayBuffer(makeLengthFrame(headerBytes.byteLength)),
     toArrayBuffer(headerBytes),
   ];
+  let outputBytes = BACKUP_MAGIC.byteLength + 4 + headerBytes.byteLength;
+  let zipBytesProduced = 0;
+  const manifestBytes = new TextEncoder().encode(JSON.stringify(archiveManifest));
+  if (manifestBytes.byteLength > MAX_BACKUP_MANIFEST_BYTES) {
+    throw new Error("The backup manifest exceeds the mobile-safe size limit.");
+  }
+  let totalUncompressedBytes = manifestBytes.byteLength;
   let encryptionQueue = Promise.resolve();
   let chunkIndex = 0;
   let completedBytes = 0;
@@ -166,6 +180,7 @@ async function createEncryptedBackupBlob(
         return;
       }
       if (chunk.byteLength > 0) {
+        zipBytesProduced += chunk.byteLength;
         for (let offset = 0; offset < chunk.byteLength; offset += BACKUP_CHUNK_SIZE) {
           const plaintext = copyBytes(
             chunk.subarray(
@@ -176,16 +191,30 @@ async function createEncryptedBackupBlob(
           const index = chunkIndex++;
           encryptionQueue = encryptionQueue.then(async () => {
             const encrypted = await encryptBackupChunk(encryption, index, plaintext);
+            const framedBytes = 4 + encrypted.byteLength;
+            if (outputBytes + framedBytes > MAX_BACKUP_FILE_BYTES) {
+              throw new Error(
+                "This backup exceeds the mobile-safe 128 MB export limit. Export smaller data groups.",
+              );
+            }
             outputParts.push(
               toArrayBuffer(makeLengthFrame(encrypted.byteLength)),
               toArrayBuffer(encrypted),
             );
+            outputBytes += framedBytes;
             completedBytes += plaintext.byteLength;
             options.onProgress?.(completedBytes, 0);
           });
         }
       }
       if (final) {
+        if (
+          totalUncompressedBytes >
+          Math.max(8 * 1024 * 1024, zipBytesProduced * MAX_BACKUP_COMPRESSION_RATIO)
+        ) {
+          reject(new Error("The backup exceeds the supported compression-ratio limit."));
+          return;
+        }
         void encryptionQueue.then(
           () =>
             resolve(
@@ -205,10 +234,7 @@ async function createEncryptedBackupBlob(
       try {
         const manifestStream = new ZipDeflate("manifest.json", { level: 6 });
         zip.add(manifestStream);
-        manifestStream.push(
-          new TextEncoder().encode(JSON.stringify(archiveManifest)),
-          true,
-        );
+        manifestStream.push(manifestBytes, true);
         await encryptionQueue;
 
         for (const storeName of selectedStores) {
@@ -220,6 +246,7 @@ async function createEncryptedBackupBlob(
           const stream = new ZipDeflate("records/" + storeName + ".jsonl", { level: 6 });
           zip.add(stream);
           const encoder = new TextEncoder();
+          let entryBytes = 0;
           const recordKeys = await db.getAllKeys(storeName);
           for (const recordKey of recordKeys) {
             if (options.signal?.aborted) {
@@ -235,7 +262,18 @@ async function createEncryptedBackupBlob(
               storeName === "sourceManifests" && !selectedStores.includes("sourceFiles")
                 ? { ...cleanedRecord, blobState: "deleted" }
                 : cleanedRecord;
-            stream.push(encoder.encode(JSON.stringify(record) + "\n"));
+            const line = encoder.encode(JSON.stringify(record) + "\n");
+            entryBytes += line.byteLength;
+            totalUncompressedBytes += line.byteLength;
+            if (
+              entryBytes > MAX_BACKUP_ENTRY_BYTES ||
+              totalUncompressedBytes > MAX_BACKUP_TOTAL_UNCOMPRESSED_BYTES
+            ) {
+              throw new Error(
+                "The backup exceeds the mobile-safe uncompressed data limits. Export smaller data groups.",
+              );
+            }
+            stream.push(line);
             await encryptionQueue;
           }
           stream.push(new Uint8Array(0), true);
@@ -250,6 +288,16 @@ async function createEncryptedBackupBlob(
             }
             const source = await db.get("sourceFiles", sourceId);
             if (!source) continue;
+            if (
+              source.blob.size > MAX_BACKUP_ENTRY_BYTES ||
+              totalUncompressedBytes + source.blob.size >
+                MAX_BACKUP_TOTAL_UNCOMPRESSED_BYTES
+            ) {
+              throw new Error(
+                "The backup exceeds the mobile-safe source-file or total data limit.",
+              );
+            }
+            totalUncompressedBytes += source.blob.size;
             const path = "source-files/" + encodeURIComponent(source.sourceId) + ".blob";
             const stream = new ZipPassThrough(path);
             zip.add(stream);
