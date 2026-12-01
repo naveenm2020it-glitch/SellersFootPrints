@@ -160,7 +160,11 @@ async function createZipBlob(
           tx.abort();
           throw new DOMException("Backup export was cancelled.", "AbortError");
         }
-        stream.push(encoder.encode(JSON.stringify(cursor.value) + "\n"));
+        const record =
+          storeName === "sourceManifests" && !selectedStores.includes("sourceFiles")
+            ? { ...cursor.value, blobState: "deleted" }
+            : cursor.value;
+        stream.push(encoder.encode(JSON.stringify(record) + "\n"));
         cursor = await cursor.continue();
       }
       stream.push(new Uint8Array(0), true);
