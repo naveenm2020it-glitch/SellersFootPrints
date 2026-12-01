@@ -32,7 +32,8 @@ function createWorker() {
     keys: vi.fn(async () => ["seller-footprints-app-shell-v0", cacheName]),
     delete: vi.fn(async () => true),
     match: vi.fn(async (request: Request | string) => {
-      const key = typeof request === "string" ? new URL(request, origin).href : request.url;
+      const key =
+        typeof request === "string" ? new URL(request, origin).href : request.url;
       return entries.get(key);
     }),
   };
