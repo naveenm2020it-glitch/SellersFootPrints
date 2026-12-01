@@ -202,6 +202,7 @@ async function createEncryptedBackupBlob(
           new TextEncoder().encode(JSON.stringify(archiveManifest)),
           true,
         );
+        await encryptionQueue;
 
         for (const storeName of selectedStores) {
           if (options.signal?.aborted) {
@@ -232,9 +233,11 @@ async function createEncryptedBackupBlob(
                 ? { ...cleanedRecord, blobState: "deleted" }
                 : cleanedRecord;
             stream.push(encoder.encode(JSON.stringify(record) + "\n"));
+            await encryptionQueue;
             cursor = await cursor.continue();
           }
           stream.push(new Uint8Array(0), true);
+          await encryptionQueue;
           await tx.done;
         }
 
@@ -266,8 +269,10 @@ async function createEncryptedBackupBlob(
                   .arrayBuffer(),
               );
               stream.push(bytes);
+              await encryptionQueue;
             }
             stream.push(new Uint8Array(0), true);
+            await encryptionQueue;
             cursor = await cursor.continue();
           }
           await tx.done;
