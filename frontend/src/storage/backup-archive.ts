@@ -61,7 +61,6 @@ export interface BackupExportOptions {
   onProgress?: (completedBytes: number, totalBytes: number) => void;
 }
 
-
 function toArrayBuffer(bytes: Uint8Array): ArrayBuffer {
   const buffer = new ArrayBuffer(bytes.byteLength);
   new Uint8Array(buffer).set(bytes);
@@ -73,8 +72,10 @@ function toHex(bytes: Uint8Array): string {
 }
 
 function createArchiveId(): string {
-  return globalThis.crypto?.randomUUID?.() ??
-    Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+  return (
+    globalThis.crypto?.randomUUID?.() ??
+    Date.now().toString(36) + "-" + Math.random().toString(36).slice(2)
+  );
 }
 
 function resolveStoreDependencies(selected: BackupStoreName[]): BackupStoreName[] {
@@ -142,7 +143,8 @@ async function createZipBlob(
     manifestStream.push(new TextEncoder().encode(JSON.stringify(archiveManifest)), true);
 
     for (const storeName of selectedStores) {
-      if (options.signal?.aborted) throw new DOMException("Backup export was cancelled.", "AbortError");
+      if (options.signal?.aborted)
+        throw new DOMException("Backup export was cancelled.", "AbortError");
       if (storeName === "sourceFiles") continue;
 
       const tx = db.transaction(storeName, "readonly");
@@ -192,7 +194,9 @@ async function createZipBlob(
 
     zip.end();
   } catch (error) {
-    rejectZip(error instanceof Error ? error : new Error("Backup archive creation failed."));
+    rejectZip(
+      error instanceof Error ? error : new Error("Backup archive creation failed."),
+    );
   }
 
   return zipComplete;
@@ -204,15 +208,19 @@ export async function exportEncryptedBackup(
   const db = await openStorageDatabase();
   const selectedStores = resolveStoreDependencies(options.selectedStores);
   const archiveId = createArchiveId();
-  const sourceFiles =
-    selectedStores.includes("sourceFiles") ? await db.getAll("sourceFiles") : [];
-  const sourceManifests =
-    selectedStores.includes("sourceManifests") ? await db.getAll("sourceManifests") : [];
+  const sourceFiles = selectedStores.includes("sourceFiles")
+    ? await db.getAll("sourceFiles")
+    : [];
+  const sourceManifests = selectedStores.includes("sourceManifests")
+    ? await db.getAll("sourceManifests")
+    : [];
   const manifestById = new Map(sourceManifests.map((item) => [item.sourceId, item]));
   const fileEntries = sourceFiles.map((source) => {
     const sourceManifest = manifestById.get(source.sourceId);
     if (!sourceManifest) {
-      throw new Error("A source file is missing its provenance manifest. Backup was stopped.");
+      throw new Error(
+        "A source file is missing its provenance manifest. Backup was stopped.",
+      );
     }
     return {
       sourceId: source.sourceId,
@@ -224,9 +232,7 @@ export async function exportEncryptedBackup(
   const storeCounts: Partial<Record<BackupStoreName, number>> = {};
   for (const storeName of selectedStores) {
     storeCounts[storeName] =
-      storeName === "sourceFiles"
-        ? sourceFiles.length
-        : await db.count(storeName);
+      storeName === "sourceFiles" ? sourceFiles.length : await db.count(storeName);
   }
 
   const archiveManifest: BackupArchiveManifest = {
@@ -240,7 +246,10 @@ export async function exportEncryptedBackup(
     sourceFiles: fileEntries,
   };
 
-  options.onProgress?.(0, sourceFiles.reduce((total, item) => total + item.byteSize, 0));
+  options.onProgress?.(
+    0,
+    sourceFiles.reduce((total, item) => total + item.byteSize, 0),
+  );
   const zipBlob = await createZipBlob(archiveManifest, selectedStores, options);
   const encryption = await createBackupEncryptionContext(options.passphrase, archiveId);
   const headerBytes = new TextEncoder().encode(JSON.stringify(encryption.header));
@@ -265,13 +274,18 @@ export async function exportEncryptedBackup(
         .arrayBuffer(),
     );
     const encrypted = await encryptBackupChunk(encryption, chunkIndex, plaintext);
-    outputParts.push(toArrayBuffer(makeLengthFrame(encrypted.byteLength)), toArrayBuffer(encrypted));
+    outputParts.push(
+      toArrayBuffer(makeLengthFrame(encrypted.byteLength)),
+      toArrayBuffer(encrypted),
+    );
     completedBytes += plaintext.byteLength;
     chunkIndex += 1;
     options.onProgress?.(completedBytes, zipBlob.size);
   }
 
-  const blob = new Blob(outputParts, { type: "application/vnd.seller-footprints.backup" });
+  const blob = new Blob(outputParts, {
+    type: "application/vnd.seller-footprints.backup",
+  });
   return {
     blob,
     fileName: "seller-footprints-" + new Date().toISOString().slice(0, 10) + ".sfpbackup",
@@ -284,17 +298,24 @@ export async function verifyBackupArchiveHeader(
   file: Blob,
 ): Promise<BackupEncryptionHeader> {
   const minimumSize = BACKUP_MAGIC.byteLength + 4;
-  if (file.size < minimumSize) throw new Error("The selected file is not a valid Seller Footprints backup.");
+  if (file.size < minimumSize)
+    throw new Error("The selected file is not a valid Seller Footprints backup.");
   const headerPrefix = new Uint8Array(await file.slice(0, minimumSize).arrayBuffer());
   if (!BACKUP_MAGIC.every((value, index) => headerPrefix[index] === value)) {
-    throw new Error("The selected file does not have a Seller Footprints backup signature.");
+    throw new Error(
+      "The selected file does not have a Seller Footprints backup signature.",
+    );
   }
   const headerLength = new DataView(
     headerPrefix.buffer,
     BACKUP_MAGIC.byteLength,
     4,
   ).getUint32(0, false);
-  if (headerLength < 2 || headerLength > 16 * 1024 || minimumSize + headerLength > file.size) {
+  if (
+    headerLength < 2 ||
+    headerLength > 16 * 1024 ||
+    minimumSize + headerLength > file.size
+  ) {
     throw new Error("The backup header length is invalid.");
   }
   const header = JSON.parse(

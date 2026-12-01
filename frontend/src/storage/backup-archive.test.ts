@@ -1,10 +1,7 @@
 import "fake-indexeddb/auto";
 import { deleteDB } from "idb";
 import { afterEach, describe, expect, it } from "vitest";
-import {
-  exportEncryptedBackup,
-  verifyBackupArchiveHeader,
-} from "./backup-archive";
+import { exportEncryptedBackup, verifyBackupArchiveHeader } from "./backup-archive";
 import { closeStorageDatabase, openStorageDatabase } from "./db";
 import { STORAGE_DATABASE_NAME } from "./schema";
 
@@ -60,8 +57,8 @@ describe("encrypted local backup export", () => {
       }),
     ).rejects.toThrow("Select at least one data group");
 
-    await expect(
-      verifyBackupArchiveHeader(new Blob(["not-a-backup"])),
-    ).rejects.toThrow("does not have a Seller Footprints backup signature");
+    await expect(verifyBackupArchiveHeader(new Blob(["not-a-backup"]))).rejects.toThrow(
+      "does not have a Seller Footprints backup signature",
+    );
   });
 });

@@ -58,11 +58,21 @@ export function StorageSettings() {
   const [error, setError] = useState("");
   const [clearConfirmation, setClearConfirmation] = useState("");
   const [lastReceipt, setLastReceipt] = useState<DeletionReceiptRecord | null>(null);
-  const [backupGroups, setBackupGroups] = useState({ reports: true, normalized: true, analysis: true, backtests: true, models: true, summaries: true });
+  const [backupGroups, setBackupGroups] = useState({
+    reports: true,
+    normalized: true,
+    analysis: true,
+    backtests: true,
+    models: true,
+    summaries: true,
+  });
   const [backupPassphrase, setBackupPassphrase] = useState("");
   const [passphraseSaved, setPassphraseSaved] = useState(false);
   const [exporting, setExporting] = useState(false);
-  const [exportProgress, setExportProgress] = useState<{ completed: number; total: number } | null>(null);
+  const [exportProgress, setExportProgress] = useState<{
+    completed: number;
+    total: number;
+  } | null>(null);
 
   async function refresh() {
     setLoading(true);
@@ -202,7 +212,8 @@ export function StorageSettings() {
     if (backupPassphrase.length < 12 || !passphraseSaved) return;
     const stores: BackupStoreName[] = [];
     if (backupGroups.reports) stores.push("sourceFiles", "sourceManifests");
-    if (backupGroups.normalized) stores.push("normalizedIndexRows", "normalizedOptionRows");
+    if (backupGroups.normalized)
+      stores.push("normalizedIndexRows", "normalizedOptionRows");
     if (backupGroups.analysis) stores.push("analysisRuns");
     if (backupGroups.backtests) stores.push("backtestRuns");
     if (backupGroups.models) stores.push("modelConfigurations");
@@ -230,9 +241,13 @@ export function StorageSettings() {
       window.setTimeout(() => URL.revokeObjectURL(url), 1500);
       setBackupPassphrase("");
       setPassphraseSaved(false);
-      setMessage("Encrypted backup created. The saved file is now outside this app's browser-managed storage. Keep your passphrase separately; it cannot be recovered.");
+      setMessage(
+        "Encrypted backup created. The saved file is now outside this app's browser-managed storage. Keep your passphrase separately; it cannot be recovered.",
+      );
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "The backup could not be created.");
+      setError(
+        reason instanceof Error ? reason.message : "The backup could not be created.",
+      );
     } finally {
       setExporting(false);
       setExportProgress(null);
@@ -348,21 +363,66 @@ export function StorageSettings() {
         </p>
       )}
 
-      <section className="workspace-card storage-data-card" aria-labelledby="backup-title">
+      <section
+        className="workspace-card storage-data-card"
+        aria-labelledby="backup-title"
+      >
         <span className="card-label">ENCRYPTED LOCAL BACKUP</span>
         <h2 id="backup-title">Export selected data</h2>
         <p className="empty-state-copy">
-          Choose the local data groups to include. The backup is encrypted before it leaves
-          this app. Required source manifests and input history are added automatically when
-          selected data depends on them.
+          Choose the local data groups to include. The backup is encrypted before it
+          leaves this app. Required source manifests and input history are added
+          automatically when selected data depends on them.
         </p>
         <div className="storage-backup-options">
-          <label><input type="checkbox" checked={backupGroups.reports} onChange={() => toggleBackupGroup("reports")} /> Original reports and provenance</label>
-          <label><input type="checkbox" checked={backupGroups.normalized} onChange={() => toggleBackupGroup("normalized")} /> Normalized index and option rows</label>
-          <label><input type="checkbox" checked={backupGroups.analysis} onChange={() => toggleBackupGroup("analysis")} /> Analysis runs</label>
-          <label><input type="checkbox" checked={backupGroups.backtests} onChange={() => toggleBackupGroup("backtests")} /> Backtest runs</label>
-          <label><input type="checkbox" checked={backupGroups.models} onChange={() => toggleBackupGroup("models")} /> Model configurations</label>
-          <label><input type="checkbox" checked={backupGroups.summaries} onChange={() => toggleBackupGroup("summaries")} /> Report summaries</label>
+          <label>
+            <input
+              type="checkbox"
+              checked={backupGroups.reports}
+              onChange={() => toggleBackupGroup("reports")}
+            />{" "}
+            Original reports and provenance
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={backupGroups.normalized}
+              onChange={() => toggleBackupGroup("normalized")}
+            />{" "}
+            Normalized index and option rows
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={backupGroups.analysis}
+              onChange={() => toggleBackupGroup("analysis")}
+            />{" "}
+            Analysis runs
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={backupGroups.backtests}
+              onChange={() => toggleBackupGroup("backtests")}
+            />{" "}
+            Backtest runs
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={backupGroups.models}
+              onChange={() => toggleBackupGroup("models")}
+            />{" "}
+            Model configurations
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={backupGroups.summaries}
+              onChange={() => toggleBackupGroup("summaries")}
+            />{" "}
+            Report summaries
+          </label>
         </div>
         <label className="storage-confirm-label" htmlFor="backup-passphrase">
           Backup passphrase (minimum 12 characters)
@@ -377,26 +437,39 @@ export function StorageSettings() {
           placeholder="Create a strong backup passphrase"
         />
         <label className="storage-backup-confirm">
-          <input type="checkbox" checked={passphraseSaved} onChange={(event) => setPassphraseSaved(event.target.checked)} />
-          I have saved this passphrase separately. Losing it means the backup cannot be restored.
+          <input
+            type="checkbox"
+            checked={passphraseSaved}
+            onChange={(event) => setPassphraseSaved(event.target.checked)}
+          />
+          I have saved this passphrase separately. Losing it means the backup cannot be
+          restored.
         </label>
         {exportProgress && (
           <p className="storage-message" role="status">
-            Preparing encrypted archive… {exportProgress.total > 0 ? Math.round(exportProgress.completed / exportProgress.total * 100) + "%" : ""}
+            Preparing encrypted archive…{" "}
+            {exportProgress.total > 0
+              ? Math.round((exportProgress.completed / exportProgress.total) * 100) + "%"
+              : ""}
           </p>
         )}
         <button
           className="storage-action-button"
           type="button"
-          disabled={exporting || busyAction !== "" || backupPassphrase.length < 12 || !passphraseSaved}
+          disabled={
+            exporting ||
+            busyAction !== "" ||
+            backupPassphrase.length < 12 ||
+            !passphraseSaved
+          }
           onClick={() => void handleExportBackup()}
         >
           {exporting ? "Creating encrypted backup…" : "Create encrypted backup"}
         </button>
         <p className="card-footnote">
-          The backup file may contain original NSE reports and derived market data. Saving,
-          sharing or synchronizing it creates another copy outside browser storage. The app
-          cannot delete that copy.
+          The backup file may contain original NSE reports and derived market data.
+          Saving, sharing or synchronizing it creates another copy outside browser
+          storage. The app cannot delete that copy.
         </p>
       </section>
 

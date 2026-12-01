@@ -151,7 +151,10 @@ async function decryptOuterArchive(file: Blob, passphrase: string): Promise<Blob
   const header = await verifyBackupArchiveHeader(file);
   const prefixLength = BACKUP_MAGIC.byteLength + 4;
   const prefix = new Uint8Array(await file.slice(0, prefixLength).arrayBuffer());
-  const headerLength = new DataView(prefix.buffer, BACKUP_MAGIC.byteLength, 4).getUint32(0, false);
+  const headerLength = new DataView(prefix.buffer, BACKUP_MAGIC.byteLength, 4).getUint32(
+    0,
+    false,
+  );
   const headerBytes = new Uint8Array(
     await file.slice(prefixLength, prefixLength + headerLength).arrayBuffer(),
   );
@@ -165,8 +168,11 @@ async function decryptOuterArchive(file: Blob, passphrase: string): Promise<Blob
   let chunkIndex = 0;
 
   while (offset < file.size) {
-    const lengthBytes = new Uint8Array(await file.slice(offset, offset + 4).arrayBuffer());
-    if (lengthBytes.byteLength !== 4) throw new Error("The encrypted backup chunk is truncated.");
+    const lengthBytes = new Uint8Array(
+      await file.slice(offset, offset + 4).arrayBuffer(),
+    );
+    if (lengthBytes.byteLength !== 4)
+      throw new Error("The encrypted backup chunk is truncated.");
     const chunkLength = new DataView(lengthBytes.buffer).getUint32(0, false);
     if (chunkLength < 16 || chunkLength > BACKUP_CHUNK_SIZE + 16) {
       throw new Error("The encrypted backup contains an invalid chunk length.");
@@ -200,14 +206,22 @@ async function unzipArchive(file: Blob): Promise<Map<string, UnzippedEntry>> {
       name.startsWith("/") ||
       name.includes("\\") ||
       name.split("/").some((part) => part === ".." || part === ".") ||
-      !(name === "manifest.json" || name.startsWith("records/") || name.startsWith("source-files/"))
+      !(
+        name === "manifest.json" ||
+        name.startsWith("records/") ||
+        name.startsWith("source-files/")
+      )
     ) {
-      unzipError = new Error("The backup contains an unsafe or unsupported archive path.");
+      unzipError = new Error(
+        "The backup contains an unsafe or unsupported archive path.",
+      );
       stream.terminate();
       return;
     }
     if (entries.has(name) || entries.size >= MAX_ZIP_ENTRY_COUNT) {
-      unzipError = new Error("The backup contains duplicate or excessive archive entries.");
+      unzipError = new Error(
+        "The backup contains duplicate or excessive archive entries.",
+      );
       stream.terminate();
       return;
     }
@@ -276,7 +290,11 @@ async function stageRecordBatch(
           continue;
         }
         throw new Error(
-          "Restore conflict: " + storeName + " record " + key + " already exists with different content.",
+          "Restore conflict: " +
+            storeName +
+            " record " +
+            key +
+            " already exists with different content.",
         );
       }
       await store.add({ ...incoming, restoreBatchId: batchId } as never);
@@ -345,7 +363,9 @@ async function validateRestoreReferences(batchId: string): Promise<void> {
     const rows = await db.getAllFromIndex(storeName, "by-restore-batch", batchId);
     for (const row of rows) {
       if (!(await db.get("sourceManifests", row.sourceId))) {
-        throw new Error("Restore validation failed: a normalized row has no source manifest.");
+        throw new Error(
+          "Restore validation failed: a normalized row has no source manifest.",
+        );
       }
     }
   }
@@ -355,13 +375,19 @@ async function validateRestoreReferences(batchId: string): Promise<void> {
     for (const run of runs) {
       for (const sourceId of run.sourceIds) {
         if (!(await db.get("sourceManifests", sourceId))) {
-          throw new Error("Restore validation failed: a run references a missing source manifest.");
+          throw new Error(
+            "Restore validation failed: a run references a missing source manifest.",
+          );
         }
       }
     }
   }
 
-  const summaries = await db.getAllFromIndex("reportSummaries", "by-restore-batch", batchId);
+  const summaries = await db.getAllFromIndex(
+    "reportSummaries",
+    "by-restore-batch",
+    batchId,
+  );
   for (const summary of summaries) {
     const parent =
       summary.parentType === "analysis"
@@ -385,7 +411,9 @@ async function stageSourceFile(
   }
   const blob = new Blob(entry.chunks.map(toArrayBuffer), { type: manifest.contentType });
   if (blob.size !== fileMeta.byteSize) {
-    throw new Error("Restore validation failed: original file size does not match its manifest.");
+    throw new Error(
+      "Restore validation failed: original file size does not match its manifest.",
+    );
   }
   const digest = await sha256Blob(blob);
   if (digest !== fileMeta.sha256 || digest !== manifest.sha256) {
@@ -397,7 +425,9 @@ async function stageSourceFile(
     const existingDigest = await sha256Blob(existing.blob);
     if (existingDigest === digest) return { inserted: 0, skipped: 1 };
     throw new Error(
-      "Restore conflict: source file " + fileMeta.sourceId + " already exists with different content.",
+      "Restore conflict: source file " +
+        fileMeta.sourceId +
+        " already exists with different content.",
     );
   }
 
@@ -429,7 +459,8 @@ export async function restoreEncryptedBackup(
   const zipBlob = await decryptOuterArchive(file, passphrase);
   const entries = await unzipArchive(zipBlob);
   const manifestEntry = entries.get("manifest.json");
-  if (!manifestEntry) throw new Error("The backup does not contain its required manifest.");
+  if (!manifestEntry)
+    throw new Error("The backup does not contain its required manifest.");
   const manifestBytes = new Blob(manifestEntry.chunks.map(toArrayBuffer)).text();
   const archiveManifest = validateArchiveManifest(JSON.parse(await manifestBytes));
   if (archiveManifest.archiveId !== header.archiveId) {
@@ -440,12 +471,14 @@ export async function restoreEncryptedBackup(
   for (const storeName of archiveManifest.includedStores) {
     if (storeName !== "sourceFiles") expectedPaths.add("records/" + storeName + ".jsonl");
   }
-  for (const sourceFile of archiveManifest.sourceFiles) expectedPaths.add(sourceFile.path);
+  for (const sourceFile of archiveManifest.sourceFiles)
+    expectedPaths.add(sourceFile.path);
   if (entries.size !== expectedPaths.size) {
     throw new Error("The backup contains unexpected or missing archive entries.");
   }
   for (const path of entries.keys()) {
-    if (!expectedPaths.has(path)) throw new Error("The backup contains an unexpected archive entry.");
+    if (!expectedPaths.has(path))
+      throw new Error("The backup contains an unexpected archive entry.");
   }
 
   const db = await openStorageDatabase();
@@ -471,7 +504,8 @@ export async function restoreEncryptedBackup(
       const text = await new Blob(entry.chunks.map(toArrayBuffer)).text();
       const lines = text.split("\n").filter((line) => line.length > 0);
       const parsedStore = parseStoreName("records/" + storeName + ".jsonl");
-      if (!parsedStore) throw new Error("The backup includes an unsupported record store.");
+      if (!parsedStore)
+        throw new Error("The backup includes an unsupported record store.");
       for (let offset = 0; offset < lines.length; offset += STORAGE_WRITE_BATCH_SIZE) {
         const batch = lines
           .slice(offset, offset + STORAGE_WRITE_BATCH_SIZE)

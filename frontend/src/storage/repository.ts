@@ -622,23 +622,24 @@ export async function getStorageInventory(): Promise<StorageInventory> {
       .filter((id): id is string => Boolean(id)),
   );
   const visibleManifests = sourceManifests.filter(
-    (item) => isVisible(item) && (!item.sessionId || !deletingSessions.has(item.sessionId)),
+    (item) =>
+      isVisible(item) && (!item.sessionId || !deletingSessions.has(item.sessionId)),
   );
   const analysisRuns = allAnalysisRuns.filter(
-    (item) =>
-      isVisible(item) && !item.sessionIds.some((id) => deletingSessions.has(id)),
+    (item) => isVisible(item) && !item.sessionIds.some((id) => deletingSessions.has(id)),
   );
   const backtestRuns = allBacktestRuns.filter(
-    (item) =>
-      isVisible(item) && !item.sessionIds.some((id) => deletingSessions.has(id)),
+    (item) => isVisible(item) && !item.sessionIds.some((id) => deletingSessions.has(id)),
   );
 
   const sessions = new Set<string>();
   for (const item of visibleManifests) if (item.sessionId) sessions.add(item.sessionId);
   for (const item of indexRows)
-    if (isVisible(item) && !deletingSessions.has(item.sessionId)) sessions.add(item.sessionId);
+    if (isVisible(item) && !deletingSessions.has(item.sessionId))
+      sessions.add(item.sessionId);
   for (const item of optionRows)
-    if (isVisible(item) && !deletingSessions.has(item.sessionId)) sessions.add(item.sessionId);
+    if (isVisible(item) && !deletingSessions.has(item.sessionId))
+      sessions.add(item.sessionId);
   for (const item of analysisRuns) for (const id of item.sessionIds) sessions.add(id);
   for (const item of backtestRuns) for (const id of item.sessionIds) sessions.add(id);
 
