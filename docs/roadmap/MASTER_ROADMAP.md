@@ -318,30 +318,30 @@ Phase statuses below begin as `NOT_STARTED`. Checkboxes remain unchecked until e
 
 ## Phase 3 — Phone-local storage, privacy and deletion
 
-**Status:** IN_PROGRESS — implementation underway; engineering remediation and verification in progress as of 1 December 2026  
+**Status:** IN_PROGRESS — implementation and automated acceptance largely complete; Pixel 7a and runtime network acceptance remain open as of 1 December 2026  
 **Implementation audit:** [Phase 3 implementation audit](../phase-reports/PHASE-3-IMPLEMENTATION-AUDIT.md) — blockers, evidence and remaining acceptance work.
 **Objective:** Keep all market data and analytical state under the user's local browser storage.
 
 ### Checklist
-- [ ] `P03-01` Implement a versioned IndexedDB database and migration mechanism.
-- [ ] `P03-02` Define separate stores for source-file Blobs, source manifests, normalized index rows, normalized option rows, analysis runs, backtest runs, model configurations and report summaries.
-- [ ] `P03-03` Store raw imported reports as immutable Blobs with metadata and SHA-256.
-- [ ] `P03-04` Request persistent browser storage where supported and display whether the request was granted.
-- [ ] `P03-05` Display storage usage/quota estimates where supported.
-- [ ] `P03-06` Handle quota errors without corrupting existing records.
-- [ ] `P03-07` Use bounded/chunked reads and writes for large files.
-- [ ] `P03-08` Provide export/backup of selected local data with a clear warning that backup files leave browser-managed storage when the user saves them.
-- [ ] `P03-09` Provide deletion of an individual source report.
-- [ ] `P03-10` Provide deletion of selected sessions and all dependent derived records.
-- [ ] `P03-11` Provide deletion of an individual analysis/backtest run.
-- [ ] `P03-12` Provide a clearly confirmed “Clear all application market data” operation.
-- [ ] `P03-13` Ensure deletion removes relevant Blobs, normalized rows, results and dependent indexes.
-- [ ] `P03-14` Ensure deleting raw files alone does not silently delete normalized history.
-- [ ] `P03-15` Provide a local deletion receipt with counts and timestamp; explain that a full clear also deletes its local receipt unless exported first.
-- [ ] `P03-16` Explain that the PWA cannot automatically delete the original copy in the phone's Downloads folder.
+- [x] `P03-01` Implement a versioned IndexedDB database and migration mechanism.
+- [x] `P03-02` Define separate stores for source-file Blobs, source manifests, normalized index rows, normalized option rows, analysis runs, backtest runs, model configurations and report summaries.
+- [x] `P03-03` Store raw imported reports as immutable Blobs with metadata and SHA-256.
+- [x] `P03-04` Request persistent browser storage where supported and display whether the request was granted.
+- [x] `P03-05` Display storage usage/quota estimates where supported.
+- [x] `P03-06` Handle quota errors without corrupting existing records.
+- [x] `P03-07` Use bounded/chunked reads and writes for large files.
+- [x] `P03-08` Provide export/backup of selected local data with a clear warning that backup files leave browser-managed storage when the user saves them.
+- [x] `P03-09` Provide deletion of an individual source report.
+- [x] `P03-10` Provide deletion of selected sessions and all dependent derived records.
+- [x] `P03-11` Provide deletion of an individual analysis/backtest run.
+- [x] `P03-12` Provide a clearly confirmed “Clear all application market data” operation.
+- [x] `P03-13` Ensure deletion removes relevant Blobs, normalized rows, results and dependent indexes.
+- [x] `P03-14` Ensure deleting raw files alone does not silently delete normalized history.
+- [x] `P03-15` Provide a local deletion receipt with counts and timestamp; explain that a full clear also deletes its local receipt unless exported first.
+- [x] `P03-16` Explain that the PWA cannot automatically delete the original copy in the phone's Downloads folder.
 - [ ] `P03-17` Audit all network requests and confirm no user data, reports, records, scores or results are transmitted.
-- [ ] `P03-18` Confirm the service worker cache contains app assets only.
-- [ ] `P03-19` Confirm no analytics/telemetry or third-party script receives market data.
+- [x] `P03-18` Confirm the service worker cache contains app assets only.
+- [x] `P03-19` Confirm no analytics/telemetry or third-party script receives market data.
 - [ ] `P03-20` Test browser restart, offline reopen, quota exhaustion and storage migration.
 
 **Deliverables:** IndexedDB schema, storage manager, export/deletion controls, local-data privacy test report.
