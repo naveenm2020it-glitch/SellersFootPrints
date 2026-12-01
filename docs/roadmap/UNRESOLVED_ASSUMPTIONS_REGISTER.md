@@ -93,6 +93,19 @@ No Phase 2 or later review is recorded by this initial P01-22 baseline. The firs
 - **Deferred/blocked items:** UA-03–UA-21 remain DEFERRED for their existing evidence gates. They do not block the static PWA foundation.
 - **Scope guard:** Work is limited to the existing Phase 2 checklist. No analytical engine, NSE report ingestion, market-data storage implementation or backtesting work is authorized by this phase start.
 
+### Phase 3 start review — 1 December 2026
+
+- **Phase:** Phase 3 — Phone-local storage, privacy and deletion.
+- **Owner approval:** Explicitly approved by the project owner on 1 December 2026. This approval authorizes the Phase 3 start record, working branch creation and roadmap status update only; it does not authorize implementation, deployment or merging.
+- **Working branch:** `phase/3-phone-local-storage-privacy-deletion`.
+- **Starting branch/commit:** `main` at `ff4c6eb0c67c358c03956a3b2395028b9e36bda9`.
+- **Applicable unresolved assumptions:** None scheduled for resolution in Phase 3 or identified as a prerequisite to its defined storage/privacy scope. UA-03–UA-21 were reviewed; their recorded resolution gates begin in Phase 4 or later.
+- **Items reviewed:** UA-03 through UA-21 remain DEFERRED. No deferred assumption is converted into a production value, formula, threshold, fallback or default by this review. DEC-01 (no previous-session MII fallback) remains approved; DEC-02 (no partial/degraded aggregate score output) remains prohibited.
+- **Evidence available:** Owner-approved requirements and data/privacy constraints in the Master Roadmap; completed Phase 2 mobile PWA foundation and its closeout report; current static PWA architecture on `main`.
+- **Decisions requested:** None for Phase 3 start. Implementation-level storage schema, migration handling, quota behaviour, export and deletion design must follow the approved Phase 3 checklist and be verified with tests; this review does not select any unrecorded market-data or analytical assumption.
+- **Deferred/blocked items:** UA-03–UA-21 remain DEFERRED for their existing evidence gates. No UA is marked RESOLVED or BLOCKED by this phase-start review.
+- **Scope guard:** Phase 3 is limited to P03-01–P03-20: phone-local IndexedDB storage, storage/quota handling, explicit export and deletion controls, dependency-safe deletion, and privacy/network/cache verification. Do not implement NSE report importing (Phase 4), analytical calculations, or backtesting in this phase. At the time of this review, implementation has not begun.
+
 ## 6. Change history
 
 - **v1.0 — 30-Nov-2026:** Created under owner-approved P01-22. Recorded UA-03–UA-21 as deferred; recorded the approved no-previous-session-MII-fallback and no-partial/degraded-score rules; established mandatory phase-start review and evidence-based resolution workflow.
