@@ -195,16 +195,30 @@ function App() {
           {supportsServiceWorker === false && <FeedbackState kind="unsupported" />}
           {databaseUpgradeBlocked && (
             <div className="storage-message" role="alert">
-              <p>A database upgrade is waiting for another open Seller Footprints tab. Close the other tab, then retry this connection.</p>
-              <button className="storage-action-button" type="button" onClick={() => window.location.reload()}>
+              <p>
+                A database upgrade is waiting for another open Seller Footprints tab. Close
+                the other tab, then retry this connection.
+              </p>
+              <button
+                className="storage-action-button"
+                type="button"
+                onClick={() => window.location.reload()}
+              >
                 Retry database connection
               </button>
             </div>
           )}
           {storageRecoveryError && (
             <div className="storage-message" role="alert">
-              <p>A previous local-data operation could not finish. No completion receipt was recorded.</p>
-              <button className="storage-action-button" type="button" onClick={() => void retryStorageRecovery()} disabled={storageRecoveryRetrying}>
+              <p>
+                A previous local-data operation could not finish. No completion receipt was recorded.
+              </p>
+              <button
+                className="storage-action-button"
+                type="button"
+                onClick={() => void retryStorageRecovery()}
+                disabled={storageRecoveryRetrying}
+              >
                 {storageRecoveryRetrying ? "Retrying…" : "Retry local recovery"}
               </button>
             </div>
