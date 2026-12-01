@@ -3,6 +3,7 @@ import { FeedbackState } from "./FeedbackState";
 import { InstallGuide } from "./InstallGuide";
 import { StorageSettings } from "./StorageSettings";
 import { resumePendingSessionDeletions } from "./storage/repository";
+import { withLocalStorageOperationLock } from "./storage/manager";
 
 const NAVIGATION = [
   { label: "Home", path: "/", icon: "home", description: "Your EOD workspace overview." },
@@ -98,7 +99,9 @@ function App() {
     const handleOffline = () => setIsOnline(false);
     setIsOnline(navigator.onLine);
     setSupportsServiceWorker("serviceWorker" in navigator);
-    void resumePendingSessionDeletions().catch(() => setStorageRecoveryError(true));
+    void withLocalStorageOperationLock(resumePendingSessionDeletions).catch(() =>
+      setStorageRecoveryError(true),
+    );
     window.addEventListener("popstate", handlePopState);
     window.addEventListener("online", handleOnline);
     window.addEventListener("offline", handleOffline);
