@@ -69,7 +69,9 @@ export function StorageSettings() {
       setDiagnostics(nextDiagnostics);
       setInventory(nextInventory);
     } catch {
-      setError("Local storage could not be opened. Existing data has not been intentionally cleared.");
+      setError(
+        "Local storage could not be opened. Existing data has not been intentionally cleared.",
+      );
     } finally {
       setLoading(false);
     }
@@ -110,7 +112,9 @@ export function StorageSettings() {
       await action();
       await refresh();
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "The local storage operation failed.");
+      setError(
+        reason instanceof Error ? reason.message : "The local storage operation failed.",
+      );
     } finally {
       setBusyAction("");
     }
@@ -123,10 +127,16 @@ export function StorageSettings() {
     try {
       const receipt = await deleteOriginalSourceBlob(source.sourceId);
       setLastReceipt(receipt);
-      setMessage("The original file was removed from this app. Its manifest and normalized history remain.");
+      setMessage(
+        "The original file was removed from this app. Its manifest and normalized history remain.",
+      );
       await refresh();
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "The source file could not be deleted.");
+      setError(
+        reason instanceof Error
+          ? reason.message
+          : "The source file could not be deleted.",
+      );
     } finally {
       setBusyAction("");
     }
@@ -139,10 +149,14 @@ export function StorageSettings() {
     try {
       const receipt = await deleteSessionData(sessionId);
       setLastReceipt(receipt);
-      setMessage("The selected session and all dependent analysis/backtest records were deleted.");
+      setMessage(
+        "The selected session and all dependent analysis/backtest records were deleted.",
+      );
       await refresh();
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "The session could not be deleted.");
+      setError(
+        reason instanceof Error ? reason.message : "The session could not be deleted.",
+      );
     } finally {
       setBusyAction("");
     }
@@ -165,10 +179,14 @@ export function StorageSettings() {
       const receipt = await clearMarketData();
       setLastReceipt(receipt);
       setClearConfirmation("");
-      setMessage("All application market data was cleared. Model configurations and app preferences were preserved. Download the receipt now if you need a copy.");
+      setMessage(
+        "All application market data was cleared. Model configurations and app preferences were preserved. Download the receipt now if you need a copy.",
+      );
       await refresh();
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Market data could not be cleared.");
+      setError(
+        reason instanceof Error ? reason.message : "Market data could not be cleared.",
+      );
     } finally {
       setBusyAction("");
     }
@@ -190,12 +208,23 @@ export function StorageSettings() {
           delete. All controls operate on this browser's local workspace.
         </p>
       </section>
-      <section className="workspace-card storage-settings-card" aria-labelledby="storage-title">
+      <section
+        className="workspace-card storage-settings-card"
+        aria-labelledby="storage-title"
+      >
         <div className="card-topline">
           <span className="card-label">PHONE-LOCAL STORAGE</span>
-          <span className={persistence === "granted" ? "status-pill" : "status-pill is-pending"}>
+          <span
+            className={
+              persistence === "granted" ? "status-pill" : "status-pill is-pending"
+            }
+          >
             <span className="status-dot" aria-hidden="true" />
-            {loading ? "CHECKING" : diagnostics?.supported ? "BROWSER STORAGE" : "UNAVAILABLE"}
+            {loading
+              ? "CHECKING"
+              : diagnostics?.supported
+                ? "BROWSER STORAGE"
+                : "UNAVAILABLE"}
           </span>
         </div>
         <h2 id="storage-title">Storage status</h2>
@@ -252,18 +281,34 @@ export function StorageSettings() {
           the app, or manually clearing browser data.
         </p>
         <p className="card-footnote">
-          Usage and quota are browser estimates, not a guaranteed amount of free space.
-          No market data is sent to a server to calculate these figures.
+          Usage and quota are browser estimates, not a guaranteed amount of free space. No
+          market data is sent to a server to calculate these figures.
         </p>
       </section>
 
-      {error && <p className="storage-message storage-error" role="alert">{error}</p>}
-      {message && <p className="storage-message" role="status">{message}</p>}
+      {error && (
+        <p className="storage-message storage-error" role="alert">
+          {error}
+        </p>
+      )}
+      {message && (
+        <p className="storage-message" role="status">
+          {message}
+        </p>
+      )}
 
-      <section className="workspace-card storage-data-card" aria-labelledby="reports-title">
+      <section
+        className="workspace-card storage-data-card"
+        aria-labelledby="reports-title"
+      >
         <div className="card-topline">
           <span className="card-label">LOCAL DATA INVENTORY</span>
-          <button className="storage-link-button" type="button" onClick={() => void refresh()} disabled={loading}>
+          <button
+            className="storage-link-button"
+            type="button"
+            onClick={() => void refresh()}
+            disabled={loading}
+          >
             Refresh
           </button>
         </div>
@@ -276,7 +321,13 @@ export function StorageSettings() {
               <div className="storage-record" key={source.sourceId}>
                 <div className="storage-record-details">
                   <strong>{source.originalFileName}</strong>
-                  <span>{source.sessionDate ?? source.sessionId ?? "Session not assigned"} · {formatBytes(source.byteSize)} · {source.blobState === "present" ? "Original stored" : "Original deleted"}</span>
+                  <span>
+                    {source.sessionDate ?? source.sessionId ?? "Session not assigned"} ·{" "}
+                    {formatBytes(source.byteSize)} ·{" "}
+                    {source.blobState === "present"
+                      ? "Original stored"
+                      : "Original deleted"}
+                  </span>
                 </div>
                 {source.blobState === "present" && (
                   <button
@@ -285,14 +336,18 @@ export function StorageSettings() {
                     disabled={busyAction !== ""}
                     onClick={() => void handleDeleteSource(source)}
                   >
-                    {busyAction === "source:" + source.sourceId ? "Deleting…" : "Delete original"}
+                    {busyAction === "source:" + source.sourceId
+                      ? "Deleting…"
+                      : "Delete original"}
                   </button>
                 )}
               </div>
             ))}
           </div>
         ) : (
-          <p className="empty-state-copy">No original reports are stored in this browser yet.</p>
+          <p className="empty-state-copy">
+            No original reports are stored in this browser yet.
+          </p>
         )}
         <div className="card-divider" />
         <h2>Trading sessions</h2>
@@ -302,7 +357,10 @@ export function StorageSettings() {
               <div className="storage-record" key={sessionId}>
                 <div className="storage-record-details">
                   <strong>{sessionId}</strong>
-                  <span>Deleting this session also removes every analysis/backtest result that used it.</span>
+                  <span>
+                    Deleting this session also removes every analysis/backtest result that
+                    used it.
+                  </span>
                 </div>
                 <button
                   className="storage-small-button storage-danger-button"
@@ -316,7 +374,9 @@ export function StorageSettings() {
             ))}
           </div>
         ) : (
-          <p className="empty-state-copy">No session data is stored in this browser yet.</p>
+          <p className="empty-state-copy">
+            No session data is stored in this browser yet.
+          </p>
         )}
       </section>
 
@@ -329,16 +389,25 @@ export function StorageSettings() {
               <div className="storage-record" key={run.runId}>
                 <div className="storage-record-details">
                   <strong>{run.runId}</strong>
-                  <span>{run.status} · {run.sessionIds.length} input sessions</span>
+                  <span>
+                    {run.status} · {run.sessionIds.length} input sessions
+                  </span>
                 </div>
-                <button className="storage-small-button" type="button" disabled={busyAction !== ""} onClick={() => void handleDeleteRun("analysis", run.runId)}>
+                <button
+                  className="storage-small-button"
+                  type="button"
+                  disabled={busyAction !== ""}
+                  onClick={() => void handleDeleteRun("analysis", run.runId)}
+                >
                   {busyAction === "analysis:" + run.runId ? "Deleting…" : "Delete run"}
                 </button>
               </div>
             ))}
           </div>
         ) : (
-          <p className="empty-state-copy">No analysis runs are stored in this browser yet.</p>
+          <p className="empty-state-copy">
+            No analysis runs are stored in this browser yet.
+          </p>
         )}
         <div className="card-divider" />
         <h2>Backtest runs</h2>
@@ -348,24 +417,40 @@ export function StorageSettings() {
               <div className="storage-record" key={run.runId}>
                 <div className="storage-record-details">
                   <strong>{run.runId}</strong>
-                  <span>{run.status} · {run.sessionIds.length} input sessions</span>
+                  <span>
+                    {run.status} · {run.sessionIds.length} input sessions
+                  </span>
                 </div>
-                <button className="storage-small-button" type="button" disabled={busyAction !== ""} onClick={() => void handleDeleteRun("backtest", run.runId)}>
+                <button
+                  className="storage-small-button"
+                  type="button"
+                  disabled={busyAction !== ""}
+                  onClick={() => void handleDeleteRun("backtest", run.runId)}
+                >
                   {busyAction === "backtest:" + run.runId ? "Deleting…" : "Delete run"}
                 </button>
               </div>
             ))}
           </div>
         ) : (
-          <p className="empty-state-copy">No backtest runs are stored in this browser yet.</p>
+          <p className="empty-state-copy">
+            No backtest runs are stored in this browser yet.
+          </p>
         )}
       </section>
 
       {lastReceipt && (
-        <section className="workspace-card storage-data-card" aria-labelledby="receipt-title">
+        <section
+          className="workspace-card storage-data-card"
+          aria-labelledby="receipt-title"
+        >
           <div className="card-topline">
             <span className="card-label">DELETION RECEIPT</span>
-            <button className="storage-link-button" type="button" onClick={() => downloadReceipt(lastReceipt)}>
+            <button
+              className="storage-link-button"
+              type="button"
+              onClick={() => downloadReceipt(lastReceipt)}
+            >
               Download receipt
             </button>
           </div>
@@ -375,24 +460,31 @@ export function StorageSettings() {
           </p>
           <ul className="storage-count-list">
             {Object.entries(lastReceipt.counts).map(([store, count]) => (
-              <li key={store}><span>{store}</span><strong>{count}</strong></li>
+              <li key={store}>
+                <span>{store}</span>
+                <strong>{count}</strong>
+              </li>
             ))}
           </ul>
         </section>
       )}
 
-      <section className="workspace-card storage-danger-card" aria-labelledby="clear-title">
+      <section
+        className="workspace-card storage-danger-card"
+        aria-labelledby="clear-title"
+      >
         <span className="card-label">DESTRUCTIVE ACTION</span>
         <h2 id="clear-title">Clear all application market data</h2>
         <p className="empty-state-copy">
           This removes original reports, source manifests, normalized rows, analysis runs,
-          backtest runs, report summaries and deletion receipts from this app.
-          Model configurations and app preferences are preserved.
+          backtest runs, report summaries and deletion receipts from this app. Model
+          configurations and app preferences are preserved.
         </p>
         <p className="card-footnote">
           This cannot delete copies saved in the phone's Downloads folder or other apps.
           Exported copies must be deleted separately. Download the completion receipt
-          before leaving this screen; a clear-all operation removes locally stored receipts.
+          before leaving this screen; a clear-all operation removes locally stored
+          receipts.
         </p>
         <label className="storage-confirm-label" htmlFor="clear-market-data-confirm">
           Type CLEAR MARKET DATA to enable this operation
@@ -412,7 +504,9 @@ export function StorageSettings() {
           disabled={busyAction !== "" || clearConfirmation !== "CLEAR MARKET DATA"}
           onClick={() => void handleClearMarketData()}
         >
-          {busyAction === "clear-market-data" ? "Clearing market data…" : "Clear all application market data"}
+          {busyAction === "clear-market-data"
+            ? "Clearing market data…"
+            : "Clear all application market data"}
         </button>
       </section>
     </main>

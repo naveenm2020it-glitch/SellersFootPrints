@@ -158,7 +158,9 @@ export async function encryptBackupChunk(
     {
       name: "AES-GCM",
       iv: toArrayBuffer(iv),
-      additionalData: toArrayBuffer(makeAdditionalData(context.header.archiveId, chunkIndex)),
+      additionalData: toArrayBuffer(
+        makeAdditionalData(context.header.archiveId, chunkIndex),
+      ),
       tagLength: 128,
     },
     context.key,
@@ -178,7 +180,9 @@ export async function decryptBackupChunk(
     {
       name: "AES-GCM",
       iv: toArrayBuffer(iv),
-      additionalData: toArrayBuffer(makeAdditionalData(context.header.archiveId, chunkIndex)),
+      additionalData: toArrayBuffer(
+        makeAdditionalData(context.header.archiveId, chunkIndex),
+      ),
       tagLength: 128,
     },
     context.key,

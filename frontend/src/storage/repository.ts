@@ -143,7 +143,7 @@ export async function getSourceReport(sourceId: string): Promise<StoredSourceRep
 
 export async function deleteOriginalSourceBlob(
   sourceId: string,
-): Promise<import('./schema').DeletionReceiptRecord> {
+): Promise<import("./schema").DeletionReceiptRecord> {
   const db = await openStorageDatabase();
   const tx = db.transaction(
     ["sourceFiles", "sourceManifests", "operationJournal", "deletionReceipts"],
@@ -268,7 +268,9 @@ export async function deleteSessionData(
   const db = await openStorageDatabase();
   const tx = db.transaction("operationJournal", "readwrite");
   const journal = tx.objectStore("operationJournal");
-  const clearOperations = await journal.index("by-operation-type").getAll("clear-market-data");
+  const clearOperations = await journal
+    .index("by-operation-type")
+    .getAll("clear-market-data");
   if (clearOperations.some((item) => item.status === "active")) {
     tx.abort();
     await tx.done.catch(() => undefined);
@@ -433,7 +435,11 @@ export async function resumeClearMarketData(
     const journal = tx.objectStore("operationJournal");
     const current = await journal.get(operationId);
 
-    if (!current || current.operationType !== "clear-market-data" || current.status !== "active") {
+    if (
+      !current ||
+      current.operationType !== "clear-market-data" ||
+      current.status !== "active"
+    ) {
       await tx.done;
       return current?.counts ?? {};
     }
@@ -598,8 +604,10 @@ export async function getStorageInventory(): Promise<StorageInventory> {
 
   const sessions = new Set<string>();
   for (const item of visibleManifests) if (item.sessionId) sessions.add(item.sessionId);
-  for (const item of indexRows) if (!deletingSessions.has(item.sessionId)) sessions.add(item.sessionId);
-  for (const item of optionRows) if (!deletingSessions.has(item.sessionId)) sessions.add(item.sessionId);
+  for (const item of indexRows)
+    if (!deletingSessions.has(item.sessionId)) sessions.add(item.sessionId);
+  for (const item of optionRows)
+    if (!deletingSessions.has(item.sessionId)) sessions.add(item.sessionId);
   for (const item of analysisRuns) for (const id of item.sessionIds) sessions.add(id);
   for (const item of backtestRuns) for (const id of item.sessionIds) sessions.add(id);
 
@@ -613,4 +621,3 @@ export async function getStorageInventory(): Promise<StorageInventory> {
     ),
   };
 }
-
