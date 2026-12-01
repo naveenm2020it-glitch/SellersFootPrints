@@ -14,7 +14,7 @@ import {
   saveSourceReport,
 } from "./repository";
 import { StorageQuotaExceededError } from "./manager";
-import { STORAGE_DATABASE_NAME } from "./schema";
+import { STORAGE_DATABASE_NAME, STORAGE_WRITE_BATCH_SIZE } from "./schema";
 
 afterEach(async () => {
   closeStorageDatabase();
@@ -209,6 +209,47 @@ describe("phone-local IndexedDB foundation", () => {
     } finally {
       addSpy.mockRestore();
     }
+  });
+
+  it("rolls back earlier normalized batches when a later batch hits quota", async () => {
+    const db = await openStorageDatabase();
+    await saveSourceReport({
+      sourceId: "quota-normalized-source",
+      sessionId: "quota-normalized-session",
+      fileName: "synthetic.csv",
+      blob: new Blob(["synthetic"]),
+    });
+    const originalAdd = IDBObjectStore.prototype.add;
+    let normalizedAdds = 0;
+    const addSpy = vi
+      .spyOn(IDBObjectStore.prototype, "add")
+      .mockImplementation(function (this: IDBObjectStore, value: unknown, key?: IDBValidKey) {
+        if (
+          this.name === "normalizedIndexRows" &&
+          ++normalizedAdds === STORAGE_WRITE_BATCH_SIZE + 1
+        ) {
+          throw new DOMException("Synthetic quota failure", "QuotaExceededError");
+        }
+        return originalAdd.call(this, value, key);
+      });
+    const rows = Array.from({ length: STORAGE_WRITE_BATCH_SIZE + 1 }, (_, index) => ({
+      rowId: "quota-row-" + index,
+      sessionId: "quota-normalized-session",
+      sourceId: "quota-normalized-source",
+      recordVersion: 1,
+      payload: { index },
+    }));
+
+    try {
+      await expect(saveNormalizedRows("normalizedIndexRows", rows)).rejects.toBeInstanceOf(
+        StorageQuotaExceededError,
+      );
+    } finally {
+      addSpy.mockRestore();
+    }
+
+    expect(await db.count("normalizedIndexRows")).toBe(0);
+    expect(await db.count("operationJournal")).toBe(0);
   });
 
   it("deletes a session and all dependent records but preserves model configurations", async () => {
