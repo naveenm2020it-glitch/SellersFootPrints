@@ -89,6 +89,99 @@ function getRecordKey(
   return key;
 }
 
+function isObjectRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function hasText(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+function hasStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((item) => hasText(item));
+}
+
+function validateBackupRecord(
+  storeName: Exclude<BackupStoreName, "sourceFiles">,
+  record: Record<string, unknown>,
+): void {
+  const requiredText = (field: string) => {
+    if (!hasText(record[field])) {
+      throw new Error("The backup contains an invalid " + storeName + " record field: " + field + ".");
+    }
+  };
+  const requiredObject = (field: string) => {
+    if (!isObjectRecord(record[field])) {
+      throw new Error("The backup contains an invalid " + storeName + " record field: " + field + ".");
+    }
+  };
+  switch (storeName) {
+    case "sourceManifests":
+      requiredText("sourceId");
+      requiredText("originalFileName");
+      requiredText("contentType");
+      requiredText("importedAt");
+      requiredText("updatedAt");
+      if (
+        !Number.isSafeInteger(record.byteSize) ||
+        (record.byteSize as number) < 0 ||
+        !/^[0-9a-f]{64}$/i.test(String(record.sha256 ?? "")) ||
+        !["present", "deleted"].includes(String(record.blobState)) ||
+        !Number.isSafeInteger(record.schemaVersion) ||
+        (record.schemaVersion as number) < 1 ||
+        (record.sessionId !== undefined && !hasText(record.sessionId))
+      ) {
+        throw new Error("The backup contains invalid source-manifest metadata.");
+      }
+      break;
+    case "normalizedIndexRows":
+    case "normalizedOptionRows":
+      requiredText("rowId");
+      requiredText("sessionId");
+      requiredText("sourceId");
+      requiredObject("payload");
+      if (!Number.isSafeInteger(record.recordVersion) || (record.recordVersion as number) < 1) {
+        throw new Error("The backup contains an invalid normalized-record version.");
+      }
+      break;
+    case "analysisRuns":
+    case "backtestRuns":
+      requiredText("runId");
+      requiredText("createdAt");
+      requiredObject("result");
+      if (
+        !hasStringArray(record.sessionIds) ||
+        !hasStringArray(record.sourceIds) ||
+        !["complete", "incomplete", "invalid"].includes(String(record.status))
+      ) {
+        throw new Error("The backup contains invalid analysis or backtest run metadata.");
+      }
+      break;
+    case "modelConfigurations":
+      requiredText("configId");
+      requiredText("name");
+      requiredText("createdAt");
+      requiredText("updatedAt");
+      requiredObject("configuration");
+      if (!Number.isSafeInteger(record.version) || (record.version as number) < 1) {
+        throw new Error("The backup contains an invalid model-configuration version.");
+      }
+      break;
+    case "reportSummaries":
+      requiredText("reportId");
+      requiredText("parentId");
+      requiredText("createdAt");
+      requiredObject("summary");
+      if (
+        !hasStringArray(record.sessionIds) ||
+        !["analysis", "backtest"].includes(String(record.parentType))
+      ) {
+        throw new Error("The backup contains invalid report-summary metadata.");
+      }
+      break;
+  }
+}
+
 function withoutRestoreBatch(value: Record<string, unknown>): Record<string, unknown> {
   const rest = { ...value };
   delete rest.restoreBatchId;
@@ -384,6 +477,7 @@ async function stageRecordBatch(
     let inserted = 0;
     let skipped = 0;
     for (const record of records) {
+      validateBackupRecord(storeName, record);
       const key = getRecordKey(storeName, record);
       const existing = (await store.get(key)) as unknown as
         | Record<string, unknown>
@@ -488,7 +582,7 @@ async function validateRestoreReferences(batchId: string): Promise<void> {
           "Restore validation failed: a normalized row has no source manifest.",
         );
       }
-      if (manifest.sessionId && manifest.sessionId !== row.sessionId) {
+      if (manifest.sessionId !== row.sessionId) {
         throw new Error(
           "Restore validation failed: a normalized row has a conflicting session association.",
         );
@@ -500,9 +594,15 @@ async function validateRestoreReferences(batchId: string): Promise<void> {
     const runs = await db.getAllFromIndex(storeName, "by-restore-batch", batchId);
     for (const run of runs) {
       for (const sourceId of run.sourceIds) {
-        if (!(await db.get("sourceManifests", sourceId))) {
+        const manifest = await db.get("sourceManifests", sourceId);
+        if (!manifest) {
           throw new Error(
             "Restore validation failed: a run references a missing source manifest.",
+          );
+        }
+        if (manifest.sessionId && !run.sessionIds.includes(manifest.sessionId)) {
+          throw new Error(
+            "Restore validation failed: a run references a source from an unrelated session.",
           );
         }
       }
@@ -537,6 +637,11 @@ async function validateRestoreReferences(batchId: string): Promise<void> {
         : await db.get("backtestRuns", summary.parentId);
     if (!parent) {
       throw new Error("Restore validation failed: a report summary has no parent run.");
+    }
+    if (summary.sessionIds.some((sessionId) => !parent.sessionIds.includes(sessionId))) {
+      throw new Error(
+        "Restore validation failed: a report summary references a session outside its parent run.",
+      );
     }
   }
 }
