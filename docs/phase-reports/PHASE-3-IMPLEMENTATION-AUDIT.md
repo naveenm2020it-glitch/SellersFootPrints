@@ -54,7 +54,7 @@ This is an evidence assessment, not owner closeout. Do not check a roadmap item 
 | P03-16 | Implemented | UI explains that Downloads-folder copies must be deleted separately. |
 | P03-17 | Partial — runtime review pending | Static no-egress regression checks pass. A browser network-panel review during import/analysis/backup/restore/deletion using synthetic data remains. |
 | P03-18 | Implemented | Service-worker cache allowlist tests pass. |
-| P03-19 | Partial — runtime review pending | No third-party scripts or known telemetry dependencies are present; confirm with the runtime network review. |
+| P03-19 | Implemented at source level | Static checks confirm no third-party scripts or known telemetry dependencies; the runtime network review is tracked under P03-17. |
 | P03-20 | Partial — device acceptance pending | Automated tests cover reopen, quota failures, interrupted operations and service-worker boundaries. Pixel 7a offline restart, persistence behavior, two-tab behavior and browser-specific acceptance remain. |
 
 ## 3. Restore hardening completed in this audit
