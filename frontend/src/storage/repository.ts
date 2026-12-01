@@ -166,7 +166,7 @@ export async function deleteOriginalSourceBlob(
     });
     const receipt: import("./schema").DeletionReceiptRecord = {
       receiptId: createOperationId(),
-      operationType: "run-delete",
+      operationType: "source-delete",
       targetId: sourceId,
       deletedAt: new Date().toISOString(),
       counts: { sourceFiles: 1 },
