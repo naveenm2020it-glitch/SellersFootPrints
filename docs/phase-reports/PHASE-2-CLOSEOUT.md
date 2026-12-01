@@ -87,12 +87,12 @@ U-13, U-14 and U-15 are complete. All 16 Phase 2-specific items and all 15 unive
 | Test suite / manual test | Command or procedure | Result | Evidence URL / commit | Notes |
 |---|---|---|---|---|
 | Repository data-boundary guardrail | GitHub Actions job “Check repository data boundaries” | PASS | [Frontend Checks run #369](https://github.com/naveenm2020it-glitch/SellersFootPrints/actions/runs/46633361089) | Tracked-file hygiene check passed; no prohibited tracked data/secret paths detected. |
-| Frontend dependency install | `npm ci` | PASS | [Frontend Checks run #363](https://github.com/naveenm2020it-glitch/SellersFootPrints/actions/runs/46632494885) | Exact lockfile installation succeeded. |
-| TypeScript typecheck | `npm run typecheck` | PASS | [Frontend Checks run #363](https://github.com/naveenm2020it-glitch/SellersFootPrints/actions/runs/46632494885) | Workflow step completed successfully. |
-| Formatting | `npm run format:check` | PASS | [Frontend Checks run #363](https://github.com/naveenm2020it-glitch/SellersFootPrints/actions/runs/46632494885) | Formatting check succeeded. |
-| ESLint | `npm run lint` | PASS | [Frontend Checks run #363](https://github.com/naveenm2020it-glitch/SellersFootPrints/actions/runs/46632494885) | Lint step completed successfully. |
-| Vitest | `npm test -- --run` | PASS — 2 files, 15 tests | [Frontend Checks run #363](https://github.com/naveenm2020it-glitch/SellersFootPrints/actions/runs/46632494885) | All 15 tests passed. |
-| Production bundle | `npm run build` | PASS | [Frontend Checks run #363](https://github.com/naveenm2020it-glitch/SellersFootPrints/actions/runs/46632494885) | `tsc -b && vite build` completed successfully. |
+| Frontend dependency install | `npm ci` | PASS | [Frontend Checks run #369](https://github.com/naveenm2020it-glitch/SellersFootPrints/actions/runs/46633361089) | Exact lockfile installation succeeded. |
+| TypeScript typecheck | `npm run typecheck` | PASS | [Frontend Checks run #369](https://github.com/naveenm2020it-glitch/SellersFootPrints/actions/runs/46633361089) | Workflow step completed successfully. |
+| Formatting | `npm run format:check` | PASS | [Frontend Checks run #369](https://github.com/naveenm2020it-glitch/SellersFootPrints/actions/runs/46633361089) | Formatting check succeeded. |
+| ESLint | `npm run lint` | PASS | [Frontend Checks run #369](https://github.com/naveenm2020it-glitch/SellersFootPrints/actions/runs/46633361089) | Lint step completed successfully. |
+| Vitest | `npm test -- --run` | PASS — 2 files, 15 tests | [Frontend Checks run #369](https://github.com/naveenm2020it-glitch/SellersFootPrints/actions/runs/46633361089) | All 15 tests passed. |
+| Production bundle | `npm run build` | PASS | [Frontend Checks run #369](https://github.com/naveenm2020it-glitch/SellersFootPrints/actions/runs/46633361089) | `tsc -b && vite build` completed successfully. |
 | Responsive mobile layout | Android Chrome portrait review in Light and Dark themes | PASS — owner-confirmed | [Roadmap evidence](../roadmap/MASTER_ROADMAP.md) | Owner-supplied screenshots from the physical device; viewport harness also covered 320px–1440px. |
 | PWA installation and modes | Install preview in Android Chrome; open installed app and same URL in browser | PASS — owner-confirmed | [Roadmap evidence](../roadmap/MASTER_ROADMAP.md) | Standalone mode hides normal Chrome address bar; browser mode shows it; navigation works in both. |
 | Offline app-shell reopen | Cache assets, disable network, reopen installed app | PASS — owner-confirmed | [Roadmap evidence](../roadmap/MASTER_ROADMAP.md) | Does not assert offline report import, market-data processing or analysis. |
@@ -120,15 +120,15 @@ U-13, U-14 and U-15 are complete. All 16 Phase 2-specific items and all 15 unive
 
 The seven non-home navigation destinations remain placeholders by design. NSE import, phone-local market-data storage, analytical engines and backtesting are later-phase deliverables and are not claimed as implemented.
 
-## 7. Open items, defects and blockers
+## 7. Resolved closeout gates, defects and non-blocking observations
 
 | ID | Checklist reference | Description | Severity | Owner/action | Blocking? |
 |---|---|---|---|---|---|
-| CLOSE-01 | U-14 | Merge the owner-approved PR #29 into `main`. | Closeout gate | Maintainer | Yes |
-| CLOSE-02 | U-15 | After merge, record completion date, merge commit SHA, evidence and final roadmap/report links. | Closeout record | Maintainer | Yes |
+| CLOSE-01 | U-14 | Merge the owner-approved PR #29 into `main`. | Closeout gate | CLOSED — merged 1-Dec-2026; SHA `15d8e3e27a494d244f5e47a6f98d6e85a2c93bfb` | No |
+| CLOSE-02 | U-15 | After merge, record completion date, merge commit SHA, evidence and final roadmap/report links. | Closeout record | CLOSED — Master Roadmap and this report updated on `main` | No |
 | OBS-01 | CI maintenance | GitHub Actions run #363 emitted a non-failing Node.js 20 runtime deprecation notice for `actions/checkout@v4` and `actions/setup-node@v4` on the runner. All workflow steps still passed. | LOW | Monitor supported action/runtime updates; update action versions in a separately reviewed maintenance change when appropriate. | No |
 
-No known Phase 2 release-blocking application defect is currently recorded. OBS-01 is a non-blocking CI maintenance warning, not a failed test.
+No known Phase 2 release-blocking application defect is currently recorded. CLOSE-01 and CLOSE-02 are resolved closeout-gate records. OBS-01 is a non-blocking CI maintenance warning, not a failed test.
 
 ## 8. Data/privacy confirmation
 
@@ -140,12 +140,12 @@ No known Phase 2 release-blocking application defect is currently recorded. OBS-
 
 ## 9. Phase decision
 
-- [ ] **COMPLETED:** All applicable phase-specific and universal closeout items are checked; tests and evidence are present; owner approved; PR merged into main.
+- [x] **COMPLETED:** All applicable phase-specific and universal closeout items are checked; tests and evidence are present; owner approved; PR merged into main.
 - [ ] **IN_PROGRESS:** At least one phase-specific item remains open; work can continue.
 - [ ] **BLOCKED:** Work cannot continue until the listed decision or dependency is resolved.
-- [x] **REVIEW_REQUIRED:** Technical work appears complete, but evidence or owner approval is pending.
+- [ ] **REVIEW_REQUIRED:** Technical work appears complete, but evidence or owner approval is pending.
 
-**Decision rationale:** All 16 Phase 2-specific checklist items P02-01–P02-16 have evidence. Universal items U-01–U-13 are satisfied. The owner explicitly approved Phase 2 closeout on 1 December 2026. U-14 (merge of the approved PR into `main`) and U-15 (final post-merge completion record) remain open until the merge succeeds. Phase 2 remains REVIEW_REQUIRED until those post-approval steps are recorded. PR #29 remains open, draft and unmerged. No production deployment or paid infrastructure was authorized or performed.
+**Decision rationale:** All 16 Phase 2-specific checklist items P02-01–P02-16 and all universal items U-01–U-15 are complete with evidence. The owner explicitly approved Phase 2 closeout on 1 December 2026. PR #29 was merged into `main` on 1 December 2026 at 11:12:22 UTC (16:42:22 IST), with merge commit `15d8e3e27a494d244f5e47a6f98d6e85a2c93bfb`. The Master Roadmap records the COMPLETED status, completion date, PR URL, merge SHA, CI evidence and this report link. No production deployment or paid infrastructure was performed.
 
 ## 10. If completed — roadmap update values
 
@@ -154,7 +154,7 @@ Final completion record:
 - **Completion date:** 1 December 2026 (merged at 11:12:22 UTC / 16:42:22 IST)
 - **PR URL:** https://github.com/naveenm2020it-glitch/SellersFootPrints/pull/29
 - **Merge commit SHA:** `15d8e3e27a494d244f5e47a6f98d6e85a2c93bfb`
-- **Test evidence:** [Frontend Checks run #363](https://github.com/naveenm2020it-glitch/SellersFootPrints/actions/runs/46632494885)
+- **Test evidence:** [Frontend Checks run #369](https://github.com/naveenm2020it-glitch/SellersFootPrints/actions/runs/46633361089)
 - **Closeout report link:** [PHASE-2-CLOSEOUT.md](PHASE-2-CLOSEOUT.md)
 - **Owner approval reference:** Explicit owner approval in conversation on 1-Dec-2026: “ok i give approve comple phase 2”.
 
