@@ -194,7 +194,11 @@ function App() {
                 }
               >
                 <span className="status-dot" aria-hidden="true" />
-                {!isOnline ? "OFFLINE" : supportsServiceWorker === false ? "LIMITED" : "READY"}
+                {!isOnline
+                  ? "OFFLINE"
+                  : supportsServiceWorker === false
+                    ? "LIMITED"
+                    : "READY"}
               </span>
             </div>
             <div className="empty-state-icon" aria-hidden="true">
