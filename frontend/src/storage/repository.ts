@@ -383,17 +383,19 @@ export async function clearMarketData(): Promise<
   }
   await tx.done;
 
-  await resumeClearMarketData(operation.operationId);
+  const counts = await resumeClearMarketData(operation.operationId);
   return {
     receiptId: createOperationId(),
     operationType: "clear-market-data",
     targetId: "ALL_MARKET_DATA",
     deletedAt: new Date().toISOString(),
-    counts: operation.counts,
+    counts,
   };
 }
 
-export async function resumeClearMarketData(operationId: string): Promise<void> {
+export async function resumeClearMarketData(
+  operationId: string,
+): Promise<Record<string, number>> {
   const db = await openStorageDatabase();
 
   while (true) {
@@ -406,13 +408,13 @@ export async function resumeClearMarketData(operationId: string): Promise<void> 
 
     if (!current || current.operationType !== "clear-market-data" || current.status !== "active") {
       await tx.done;
-      return;
+      return current?.counts ?? {};
     }
 
     if (current.storeCursor >= CLEAR_MARKET_DATA_STORES.length) {
       await journal.delete(operationId);
       await tx.done;
-      return;
+      return current.counts;
     }
 
     const storeName = CLEAR_MARKET_DATA_STORES[current.storeCursor];
