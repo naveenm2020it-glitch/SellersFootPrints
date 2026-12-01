@@ -90,12 +90,12 @@ describe("service worker app-shell cache", () => {
   it("does not intercept or cache reports, API data or analysis results", async () => {
     const worker = createWorker();
     let fetchHandler: ((event: Record<string, unknown>) => void) | undefined;
-    worker.handlers.get("fetch")?.(({
+    worker.handlers.get("fetch")?.({
       request: new Request(`${origin}/api/analysis-results`),
       respondWith: () => {
         fetchHandler = () => undefined;
       },
-    } as unknown) as Record<string, unknown>);
+    } as unknown as Record<string, unknown>);
 
     expect(fetchHandler).toBeUndefined();
 
