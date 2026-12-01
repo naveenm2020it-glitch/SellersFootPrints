@@ -107,6 +107,23 @@ describe("phone-local IndexedDB foundation", () => {
     expect(stored.manifest?.blobState).toBe("present");
   });
 
+  it("retains local records after closing and reopening the database connection", async () => {
+    await saveSourceReport({
+      sourceId: "reopened-source",
+      sessionId: "reopened-session",
+      fileName: "synthetic.csv",
+      blob: new Blob(["synthetic persistence fixture"]),
+    });
+
+    closeStorageDatabase();
+    const reopenedDatabase = await openStorageDatabase();
+    const report = await getSourceReport("reopened-source");
+
+    expect(reopenedDatabase.version).toBe(1);
+    expect(report.file?.blob.size).toBe(28);
+    expect(report.manifest?.sessionId).toBe("reopened-session");
+  });
+
   it("deletes only the raw Blob and preserves the source manifest", async () => {
     await saveSourceReport({
       sourceId: "source-2",
