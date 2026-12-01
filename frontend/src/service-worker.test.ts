@@ -22,7 +22,8 @@ function createWorker() {
       }
     }),
     put: vi.fn(async (request: Request | string, response: Response) => {
-      const key = typeof request === "string" ? new URL(request, origin).href : request.url;
+      const key =
+        typeof request === "string" ? new URL(request, origin).href : request.url;
       entries.set(key, response);
     }),
   };
@@ -44,7 +45,10 @@ function createWorker() {
   });
   const self = {
     location: { origin },
-    addEventListener: (name: string, handler: (event: Record<string, unknown>) => void) => {
+    addEventListener: (
+      name: string,
+      handler: (event: Record<string, unknown>) => void,
+    ) => {
       handlers.set(name, handler);
     },
     skipWaiting: vi.fn(async () => undefined),
@@ -57,7 +61,7 @@ function createWorker() {
 }
 
 describe("service worker app-shell cache", () => {
-  it("precaches only the app document, manifest, icons and built JS/CSS assets", async () => {
+  it("precaches only the app shell and built JavaScript/CSS assets", async () => {
     const worker = createWorker();
     let installPromise: Promise<void> | undefined;
 
@@ -104,15 +108,18 @@ describe("service worker app-shell cache", () => {
     });
 
     expect(reportIntercepted).toBe(false);
-    expect([...worker.entries.keys()].some((key) => key.includes("analysis-results"))).toBe(
-      false,
+    const cachedAnalysisResult = [...worker.entries.keys()].some((key) =>
+      key.includes("analysis-results"),
     );
-    expect([...worker.entries.keys()].some((key) => key.includes("nse-option-chain"))).toBe(
-      false,
+    const cachedReport = [...worker.entries.keys()].some((key) =>
+      key.includes("nse-option-chain"),
     );
+
+    expect(cachedAnalysisResult).toBe(false);
+    expect(cachedReport).toBe(false);
   });
 
-  it("caches a same-origin JavaScript asset but ignores data files under /assets", async () => {
+  it("caches app JavaScript but ignores data files under /assets", async () => {
     const worker = createWorker();
     const assetRequest = new Request(`${origin}/assets/lazy-789.js`);
     let assetResponse: Promise<Response> | undefined;
