@@ -686,6 +686,33 @@ describe("encrypted local backup export", () => {
     expect(await db.count("operationJournal")).toBe(0);
   });
 
+  it("rejects duplicate record IDs inside one backup without changing the workspace", async () => {
+    const db = await openStorageDatabase();
+    const archiveId = "duplicate-record-id-archive";
+    const now = "2026-12-01T00:00:00.000Z";
+    const record = JSON.stringify({
+      configId: "duplicate-config",
+      version: 1,
+      name: "Synthetic duplicate",
+      configuration: { value: 1 },
+      createdAt: now,
+      updatedAt: now,
+    });
+    const backup = await createEncryptedFixture(
+      {
+        "manifest.json": makeModelManifest(archiveId, 2),
+        "records/modelConfigurations.jsonl": record + "\n" + record + "\n",
+      },
+      archiveId,
+    );
+
+    await expect(
+      restoreEncryptedBackup(backup, TEST_BACKUP_PASSPHRASE),
+    ).rejects.toThrow("duplicate record ID");
+    expect(await db.count("modelConfigurations")).toBe(0);
+    expect(await db.count("operationJournal")).toBe(0);
+  });
+
   it("rejects an empty selection and a malformed backup signature", async () => {
     await expect(
       exportEncryptedBackup({
