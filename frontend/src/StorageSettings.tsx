@@ -509,6 +509,10 @@ export function StorageSettings() {
           Saving, sharing or synchronizing it creates another copy outside browser
           storage. The app cannot delete that copy.
         </p>
+        <p className="card-footnote">
+          Mobile-safe backups are limited to 128 MiB compressed, 64 MiB per entry and 256
+          MiB uncompressed in total. Split larger workspaces into smaller data groups.
+        </p>
       </section>
 
       <section
@@ -562,6 +566,11 @@ export function StorageSettings() {
           The archive is decrypted and validated in this browser. No backup file or
           restored record is uploaded to a server. Keep the app open until the restore
           completes.
+        </p>
+        <p className="card-footnote">
+          Restore accepts backups up to 128 MiB compressed and 256 MiB uncompressed in
+          total. Oversized or suspiciously compressed archives are rejected before data is
+          committed.
         </p>
       </section>
 
