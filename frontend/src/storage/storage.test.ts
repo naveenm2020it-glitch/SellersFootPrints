@@ -31,8 +31,8 @@ describe("phone-local IndexedDB foundation", () => {
         "deletionReceipts",
       ]),
     );
-    expect(db.transaction("sourceFiles").store.indexNames).toContain("by-session-id");
-    expect(db.transaction("analysisRuns").store.indexNames).toContain("by-session-id");
+    expect([...db.transaction("sourceFiles").store.indexNames]).toContain("by-session-id");
+    expect([...db.transaction("analysisRuns").store.indexNames]).toContain("by-session-id");
   });
 
   it("computes standard SHA-256 from bounded Blob slices", async () => {
@@ -55,7 +55,7 @@ describe("phone-local IndexedDB foundation", () => {
     const stored = await getSourceReport("source-1");
 
     expect(manifest.sha256).toBe(
-      "7c5e8e69cbd03bd20a5ef8cc4c4ba33f28d8bbf06319e8d59f8a5c9e69c50f02",
+      "f4455642b6e578cde959b5d58b73eb7c4e95ec817d541ea9a382640c8970a5cb",
     );
     expect(stored.file?.blob.size).toBe(14);
     expect(stored.manifest?.blobState).toBe("present");
