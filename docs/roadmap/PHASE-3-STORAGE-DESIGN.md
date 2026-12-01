@@ -91,7 +91,7 @@ Add these internal stores to support safe operation:
 
 - Use fflate@0.8.3 streaming ZIP support for a fixed allowlisted archive layout. Do not extract archive member paths to the phone's filesystem. Reject unexpected paths, duplicate members, excessive entry counts, invalid lengths and malformed manifests.
 - Encrypt the ZIP stream in bounded 1 MiB chunks using the browser's Web Crypto API: AES-256-GCM with a 128-bit authentication tag. Use a per-backup random salt and PBKDF2-HMAC-SHA-256 with 600,000 iterations to derive the AES key from the user's passphrase. Record the KDF algorithm, iteration count, salt, cipher, archive format version and chunk metadata in the unencrypted header; keep session dates, file names, records and manifest encrypted.
-- Use a new random 96-bit IV for each encrypted chunk and bind the format version, archive ID and chunk sequence as authenticated additional data. Enforce IV uniqueness per key; do not implement a custom cipher or reuse an IV. The implementation must use Web Crypto primitives directly and must pass known-answer, wrong-passphrase and tamper tests.
+- Construct each 96-bit IV from a random 64-bit per-backup prefix plus a monotonically increasing 32-bit big-endian chunk counter. The derived AES key is unique per archive because the PBKDF2 salt is freshly random. This gives unique IVs within the archive without relying on collision-prone random IV selection. Bind the format version, archive ID and chunk sequence as authenticated additional data. Never reset/reuse a counter with the same derived key. Do not implement a custom cipher. The implementation must use Web Crypto primitives directly and must pass known-answer, wrong-passphrase and tamper tests.
 - Never store the passphrase or derived encryption key in IndexedDB, localStorage, app preferences, logs or telemetry. Keep them in memory only for the active export/restore operation.
 - Explain that a lost passphrase makes the backup unrecoverable. Require the user to confirm they have saved the passphrase separately.
 - Use the browser's streaming download path where supported. Where the browser requires a final Blob, build it from bounded output chunks, check available storage estimates first and show a clear size warning; do not claim all mobile browsers can stream directly to Downloads.
@@ -150,6 +150,14 @@ Do not claim to remove the original report copies in the phone's Downloads folde
 - Add regression checks for fetch/XHR/sendBeacon/WebSocket/EventSource egress paths and third-party scripts; review the production build's external script/resource references.
 - No analytics or telemetry package is to be added.
 - Network tests must use synthetic fixtures and verify that application data is not serialized into request URLs, headers or bodies.
+
+### Local-data protection and deletion limitations
+
+- IndexedDB records are not application-level encrypted in v1. This is an intentional scope decision: there is no login or unlock secret in the approved product, and adding one would create a separate key-recovery and offline-unlock system. Local data protection therefore depends on the phone's screen lock, the browser profile and same-origin security. Do not claim that the IndexedDB database itself is encrypted by this application.
+- The app must not include market data in URLs, logs, crash reports, analytics, telemetry, browser Cache API entries or outbound request bodies. Do not add third-party scripts. Keep production resources same-origin unless a separately reviewed non-data dependency is required.
+- Deletion means the PWA removes the targeted records from its IndexedDB stores and all app-visible references. Browser storage is managed by the browser/operating system; the PWA cannot promise forensic secure erasure of underlying flash/storage blocks.
+- Deleting an imported report from this app does not delete copies in Downloads, file-manager folders, backups or other apps. The user must delete those copies separately.
+- Browser site-data clearing, uninstall, device loss, hardware failure or a browser eviction event can still result in data loss. Persistent storage reduces browser-initiated eviction risk when granted; it is not a backup or recovery guarantee.
 
 ## 9. Verification plan and target device
 
